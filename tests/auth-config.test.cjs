@@ -1,0 +1,20 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+test('Auth et API métier utilisent le nouveau projet fourni par le propriétaire',()=>{
+ const ctx={window:{}};
+ vm.runInNewContext(read('auth-config.js'),ctx);
+ const config=ctx.window.RI_AUTH_CONFIG;
+ assert.equal(config.url,'https://avrjcjdmvwgakfzlfqhq.supabase.co');
+ assert.equal(config.key,'sb_publishable__azIacn_wwClOjyp2oprBw_l1V3dEXl');
+ assert.ok(Object.isFrozen(config));
+ const engine=read('engine.js');
+ const ric=engine.match(/const RIC=\{[\s\S]*?\n\};/)[0];
+ const cloud=vm.runInNewContext(ric+'\nRIC',ctx);
+ assert.equal(cloud.url,config.url);
+ assert.equal(cloud.key,config.key);
+ assert.ok(!ric.includes('fsdcxvszvyjquzdjanpo'));
+});
