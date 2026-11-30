@@ -42,13 +42,16 @@ est rapportée par le propriétaire. Aucun code ni mot de passe recueilli.
 Sur capture, le hook Before User Created est marqué activé pour
 `auth_hooks.gmail_before_user_created`. Une seconde capture SQL montre quatre
 résultats `true` : Gmail accepté, Yahoo refusé, suffixe gmail.com.exemple.com
-refusé, anonyme refusé. Ceci vérifie la logique de la fonction appelée directement
-dans SQL Editor, pas encore son exécution par une nouvelle inscription Auth après
-activation ni les permissions du rôle Auth. Le hook Custom Access Token n’est pas
-encore installé/activé d’après les éléments reçus.
+refusé, anonyme refusé. Après activation, le propriétaire confirme une nouvelle
+inscription avec un alias de sa vraie adresse Gmail, la réception du message et
+la validation réussie du code. Le parcours positif Auth avec le hook activé est
+donc confirmé par l’utilisateur. Le rejet d’une inscription non-Gmail via API
+reste à tester : la requête SQL vérifie seulement la fonction, et le formulaire
+refuse les adresses non-Gmail avant tout appel. Le hook Custom Access Token
+n’est pas encore installé/activé d’après les éléments reçus.
 
 Restent notamment à vérifier avant la connexion obligatoire : rejet d’un code
-faux/expiré, intégration du hook aux nouvelles inscriptions et protections des
+faux/expiré, refus Auth des inscriptions non-Gmail et protection des sessions des
 comptes historiques, limites, politiques RLS et schéma métier du nouveau projet. Le service SMTP Gmail n’est pas une garantie de
 capacité de production. La connexion obligatoire reste dans la PR brouillon,
 non déployée.
