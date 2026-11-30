@@ -52,6 +52,8 @@ def exporter():
         'supabase/reconstruction/006_reservation-administrateur.sql',
         'supabase/reconstruction/007_etat-services.sql',
         'supabase/reconstruction/008_essai-sept-jours.sql',
+        'supabase/reconstruction/009_essai-par-installation.sql',
+        'tests/reconstruction-installation.cjs', 'confidentialite.html',
         'supabase/configuration/20261130_tarifs-et-mobile-money.sql',
         'tests/serveur-reconstruction.test.cjs',
         'tests/reconstruction-lot3.cjs',
@@ -74,7 +76,7 @@ def exporter():
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 10
+    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 11
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
@@ -82,7 +84,7 @@ Commit : {commit}
 
 CE FICHIER N'EST PAS UN APK NI UNE SAUVEGARDE DE LA BASE SUPABASE.
 Nouveau serveur reconstruit indépendamment ; aucune donnée privée récupérée.
-Lots métier 001–008 installés sur le vrai Supabase, socle de 4 790 corrections.
+Lots métier 001–009 installés sur le vrai Supabase, socle de 4 790 corrections.
 Publication GitHub Pages autorisée ; état du déploiement à vérifier sur GitHub.
 Tarifs et numéros Mobile Money confirmés : configuration SQL incluse.
 3 mois : 90 jours / 5 000 F CFA ; annuel : 365 jours / 10 000 F CFA.
@@ -90,9 +92,13 @@ Deux comptes Wave affichés ; contrôle manuel avant toute attribution Premium.
 Entrée publique : Gmail + mot de passe à chaque chargement ; ancienne session
 administrateur ignorée et supprimée. Jetons en mémoire seulement. Inscription
 avec confirmation par code numérique inchangée. Aucune donnée serveur effacée.
-Essai unique par compte confirmé : 7 jours depuis confirmation Gmail, datés par
+Essai unique par compte et identifiant d’installation : 7 jours depuis confirmation Gmail, datés par
 le serveur ; après expiration, paiement déclaré ne débloque rien avant validation
 administrateur. Admin exempté. Écran abonnement reste accessible après expiration.
+Un deuxième Gmail est refusé pour l’essai sur la même installation. Un
+abonnement validé reste utilisable. Marqueur navigateur déclaratif, pas une
+identification du téléphone physique : autre navigateur, effacement ou changement
+d’identifiant peuvent contourner ce contrôle. Aucun IMEI ni empreinte matérielle.
 IMPORTANT : fichiers GitHub Pages déjà publics non privatisés, copies déjà
 téléchargées non révocables. Cette étape ne livre pas une protection anti-copie.
 
@@ -142,7 +148,7 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-10-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-11-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

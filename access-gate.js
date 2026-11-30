@@ -5,7 +5,7 @@
  const cloud=window.RICloud,auth=window.RIAuth;
  let permitted=false,owner='',ticket=0,until=0,timer,busy=false,loaded=false,kind='';
  const waiters=new Set(),root=document.createElement('main');root.id='ri-access';
- root.innerHTML='<section class="ria-card"><h1 id="ria-access-title">Vérification de ton accès…</h1><p id="ria-access-status" role="status" aria-live="polite"></p><p id="ria-access-end"></p><button id="ria-access-refresh" type="button">Vérifier mon accès</button><button id="ria-access-out" type="button">Se déconnecter</button><div id="ria-access-payment" hidden><h2>Renouveler mon accès</h2><p>Ton inscription ouvre un essai de 7 jours. Après expiration, un abonnement validé par Fofana Mohamed est nécessaire. Une déclaration ne débloque pas l’application.</p><form id="ria-access-form"><label>Abonnement<select id="ria-access-plan" required></select></label><label>Moyen de paiement<select id="ria-access-op" required></select></label><p id="ria-access-numbers"></p><p>Vérifie le destinataire dans ton application Mobile Money. Un seul versement est nécessaire.</p><label>Numéro qui a envoyé l’argent<input id="ria-access-phone" type="tel" required maxlength="24"></label><label>Référence de transaction<input id="ria-access-ref" required minlength="4" maxlength="160"></label><button type="submit">J’ai payé : envoyer pour vérification</button></form><p id="ria-access-result" role="status"></p><details><summary>J’ai un code remis par l’administrateur</summary><form id="ria-access-code-form"><label>Code d’activation<input id="ria-access-code" required minlength="32" maxlength="32" autocomplete="one-time-code"></label><button>Activer mon code</button></form></details></div></section>';
+ root.innerHTML='<section class="ria-card"><h1 id="ria-access-title">Vérification de ton accès…</h1><p id="ria-access-status" role="status" aria-live="polite"></p><p id="ria-access-end"></p><button id="ria-access-refresh" type="button">Vérifier mon accès</button><button id="ria-access-out" type="button">Se déconnecter</button><div id="ria-access-payment" hidden><h2>Renouveler mon accès</h2><p>Un seul essai de 7 jours est autorisé par installation. Changer de compte Gmail ne redonne pas un essai sur la même installation. Après expiration, un abonnement validé par Fofana Mohamed est nécessaire. Une déclaration ne débloque pas l’application.</p><form id="ria-access-form"><label>Abonnement<select id="ria-access-plan" required></select></label><label>Moyen de paiement<select id="ria-access-op" required></select></label><p id="ria-access-numbers"></p><p>Vérifie le destinataire dans ton application Mobile Money. Un seul versement est nécessaire.</p><label>Numéro qui a envoyé l’argent<input id="ria-access-phone" type="tel" required maxlength="24"></label><label>Référence de transaction<input id="ria-access-ref" required minlength="4" maxlength="160"></label><button type="submit">J’ai payé : envoyer pour vérification</button></form><p id="ria-access-result" role="status"></p><details><summary>J’ai un code remis par l’administrateur</summary><form id="ria-access-code-form"><label>Code d’activation<input id="ria-access-code" required minlength="32" maxlength="32" autocomplete="one-time-code"></label><button>Activer mon code</button></form></details></div></section>';
  const banner=document.createElement('aside');banner.id='ri-access-banner';banner.hidden=true;
  document.body.prepend(root);document.body.appendChild(banner);
  const $=id=>document.getElementById(id);
@@ -32,7 +32,7 @@
   const who=cloud.uid();if(!who||busy)return;busy=true;owner=who;const stamp=ticket;
   const started=performance.now();
   try{const state=await cloud.rpc('mon_statut',{},who);if(stamp!==ticket||cloud.uid()!==who)return;
-   if(state.protocole_acces!=='essai-7j-v1'||typeof state.acces!=='boolean')throw Error('Contrôle d’abonnement indisponible. Réessaie plus tard.');
+   if(state.protocole_acces!=='essai-7j-v1'||state.protocole_installation!=='installation-v1'||typeof state.acces!=='boolean')throw Error('Contrôle d’abonnement indisponible. Réessaie plus tard.');
    const now=Date.parse(state.maintenant),end=Date.parse(state.acces_fin);
    if(!Number.isFinite(now))throw Error('Date serveur invalide.');
    kind=state.acces_type;
@@ -45,6 +45,15 @@
    }else{
     block('Ton essai ou ton abonnement est terminé. Effectue ton paiement puis attends sa validation par l’administrateur.');
     $('ria-access-title').textContent='Accès à renouveler';$('ria-access-end').textContent='Fin de ton essai : '+new Date(state.essai_fin).toLocaleString('fr-FR');
+    if(state.acces_type==='essai_deja_utilise'){
+     $('ria-access-title').textContent='Essai déjà utilisé sur cette installation';
+     $('ria-access-status').textContent='Changer de Gmail ne donne pas une nouvelle semaine gratuite sur cette installation. Un abonnement validé est nécessaire.';
+     $('ria-access-end').textContent='Ton compte et le formulaire de paiement restent accessibles.';
+    }else if(state.acces_type==='installation_requise'){
+     $('ria-access-title').textContent='Installation non reconnue';
+     $('ria-access-status').textContent='Autorise le stockage local dans ton navigateur puis réessaie. Sans identifiant persistant, aucun essai gratuit n’est accordé.';
+     $('ria-access-end').textContent='Un abonnement validé reste utilisable sans nouvel essai.';
+    }
     $('ria-access-payment').hidden=false;if(!loaded)await payment(who,stamp);
    }
   }catch(e){if(stamp===ticket&&cloud.uid()===who){block(e.message);$('ria-access-title').textContent='Accès non vérifié';}}

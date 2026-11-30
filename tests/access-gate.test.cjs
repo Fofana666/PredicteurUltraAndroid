@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..'),script=fs.readFileSync(path.join(root,'access-gate.js'),'utf8');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const status=(acces=true,type='essai',duration=86400000)=>({protocole_acces:'essai-7j-v1',acces,role:type==='admin'?'admin':'eleve',acces_type:type,maintenant:new Date().toISOString(),essai_fin:new Date(Date.now()+duration).toISOString(),acces_fin:type==='admin'?null:new Date(Date.now()+duration).toISOString()});
+const status=(acces=true,type='essai',duration=86400000)=>({protocole_acces:'essai-7j-v1',protocole_installation:'installation-v1',acces,role:type==='admin'?'admin':'eleve',acces_type:type,maintenant:new Date().toISOString(),essai_fin:new Date(Date.now()+duration).toISOString(),acces_fin:type==='admin'?null:new Date(Date.now()+duration).toISOString()});
 async function setup(t,handler=()=>status()){
  const dom=new JSDOM('<html class="ri-access-locked"><body><div id="app">Contenu</div></body></html>',{url:'https://local.test/',runScripts:'outside-only'});t.after(()=>dom.window.close());const w=dom.window,calls=[];let owner='A';
  w.RIAuth={allowed:()=>!!owner,whenVerified:cb=>cb(),signOut(){owner='';w.dispatchEvent(new w.Event('ri-auth-session'));}};
@@ -46,4 +46,9 @@ test('tous les points d’entrée contenus ont le verrou initial et ses scripts'
  for(const file of ['index.html','plus/index.html','unifiee/index.html']){
   const text=fs.readFileSync(path.join(root,file),'utf8');assert.match(text,/class="ri-auth-locked ri-access-locked"/);assert.match(text,/access-gate[.]js/);assert.match(text,/access-gate[.]css/);assert.match(text,/cloud-client[.]js/);
  }
+});
+
+test('deuxième Gmail sur l’installation : message clair et paiement accessible',async t=>{
+ const x=await setup(t,()=>({...status(false,'essai_deja_utilise'),essai_installation:'deja_utilise',acces_fin:null}));
+ assert.equal(x.w.RIAccess.allowed(),false);assert.match(x.$('ria-access-title').textContent,/déjà utilisé/);assert.match(x.$('ria-access-status').textContent,/Changer de Gmail/);assert.equal(x.$('ria-access-payment').hidden,false);
 });

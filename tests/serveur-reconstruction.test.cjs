@@ -233,6 +233,8 @@ test('serveur reconstruit : SQL réel, rôles, RLS, comptes, paiements et codes'
 
  await require('./reconstruction-essai.cjs')({t,db,call,reject,as,ADMIN});
 
+ await require('./reconstruction-installation.cjs')({t,db,call,reject,as,ADMIN});
+
  await t.test('aucune RPC privilégiée exécutable anonymement, search_path fixé',async()=>{
   const rows=(await db.query(`select n.nspname,p.proname,p.proconfig,
    has_function_privilege('anon',p.oid,'execute') as anon_execute
