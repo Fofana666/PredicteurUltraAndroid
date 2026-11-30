@@ -1,10 +1,10 @@
 {
- "v": "fm20261130h",
+ "v": "fm20261130i",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Rétablissement de la lecture des cours complets, des chapitres et des images"
+   "t": "Connexion Gmail avec code — activation serveur requise avant publication"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261130i",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Connexion Gmail avec code — activation serveur requise avant publication"
+    }
+   ]
+  },
   {
    "v": "fm20261130h",
    "date": "2026-11-30",
