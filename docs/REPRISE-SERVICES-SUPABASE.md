@@ -12,8 +12,10 @@ donc plus d'une migration des anciennes données, mais d'une reconstruction
 indépendante des fonctions, dont le périmètre complet reste à réaliser.
 
 Les lots initiaux sont dans [`supabase/reconstruction`](../supabase/reconstruction/README.md) :
-comptes/réglages, puis paiements manuels/codes. Ils sont testés localement en SQL,
-pas installés sur Supabase. Les services non reconstruits restent explicitement
+comptes/réglages, paiements manuels/codes, puis collecte/présence/installations,
+signalements/réponses/corrections et politiques de photos privées. L'import initial
+préserve les 4 790 corrections publiques existantes. Ces lots sont testés localement
+en SQL (Storage simulé), pas installés sur Supabase ni branchés au moteur complet. Les services non reconstruits restent explicitement
 listés ; aucun succès fictif ne doit masquer leur absence. L'application publique
 et ses réglages ne sont pas modifiés par ces scripts dans le dépôt.
 

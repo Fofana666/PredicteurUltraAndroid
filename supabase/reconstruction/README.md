@@ -8,10 +8,11 @@ ni son tableau de bord. Il ne récupère aucun paiement passé ou ancien droit P
 Les comptes déjà créés dans le **nouveau** projet et les hooks Gmail existants ne
 sont pas effacés par ces scripts.
 
-Les deux premiers lots sont exécutés en tests avec PostgreSQL embarqué (PGlite).
-Les identités et rôles Supabase y sont simulés pour tester le SQL, les privilèges et
-RLS. Ce n'est pas un déploiement Supabase, un essai PostgREST, Storage, de fournisseur
-de paiement ni une preuve de résistance aux accès concurrents en production.
+Les quatre premiers lots sont exécutés en tests avec PostgreSQL embarqué (PGlite).
+Les identités, rôles et tables Storage Supabase y sont simulés pour tester le SQL,
+les privilèges et RLS. Ce n'est pas un déploiement Supabase, un essai PostgREST,
+du service Storage, de fournisseur de paiement ni une preuve de résistance aux
+accès concurrents en production.
 
 ## Livrables
 
@@ -19,8 +20,9 @@ de paiement ni une preuve de résistance aux accès concurrents en production.
 |---|---|---|
 | `001_comptes-et-reglages.sql` | Profils privés, deux appareils maximum, statut, configuration publique, plans et annonces publiques, opérations admin gardées | Écrit et testé localement |
 | `002_paiements-manuels-et-codes.sql` | Déclaration de paiement, vérification manuelle par admin, consultation de ses paiements, codes Premium hachés à usage unique | Écrit et testé localement |
-| Statistiques, présence, installations | Collecte authentifiée, limites et lecture admin | À construire |
-| Signalements et corrections | Texte, photos privées, réponses, publication et delta de corrections | À construire |
+| `003_suivi-signalements-corrections.sql` | Événements, présence, installations, choix déclarés, signalements texte, réponses admin, publication/annulation et delta des corrections | SQL écrit et testé localement ; moteur à adapter |
+| `004_photos-privees.sql` | Bucket privé, lecture propriétaire/admin, dépôt sous UUID du compte, pas de substitution | Politiques SQL testées sur tables simulées ; vrai Storage à valider |
+| `tools/generer-socle-reconstruction.cjs` | Import initial des 4 790 corrections publiques existantes, empreinte SHA-256, refus d'écrasement | Génération et import SQL testés ; non installé |
 | Compositions et résultats | Création admin, participation, copies, tentatives et scores | À construire |
 | Contributeurs et évaluations | Invitations, réponses et circuit de validation | À construire |
 | Tableau de bord propriétaire | Nouvelle interface compatible avec ces RPC, sans reprendre le client tiers | À construire |
@@ -61,6 +63,56 @@ brouillon. Les changements de ce dossier ne sont pas installés sur le projet r�
 - Les compteurs de quiz sont déclaratifs, jamais des preuves de paiement/réussite.
 - Les privilèges `SECURITY DEFINER` ont un `search_path` vide et des contrôles
   explicites ; l'exécution anonyme des RPC sensibles est révoquée.
+
+## Lots 3 et 4 : contrats et limites
+
+- `events` et `reports` acceptent les colonnes envoyées par le moteur, y compris
+  `user_id:null`, mais imposent l'UUID du compte confirmé côté serveur. Un UUID
+  différent est refusé. Pas d'envoi anonyme sur ce nouveau serveur.
+- Limites par compte : événements 100/minute et 1 000/heure, signalements 5/heure
+  et 20/jour, présence 12/minute, installations 6/minute, lots de choix 5/minute et
+  30/heure (200 choix maximum par lot). Fenêtres fixes, pas un anti-DDoS global.
+  Prévoir aussi protections API et rétention/purge avant production.
+- Présence/installation sont déclaratives, liées aux deux appareils autorisés.
+  Les événements sont horodatés à réception et ne prouvent ni activité humaine,
+  ni niveau scolaire. `noter_choix` conserve la première déclaration par question
+  et compte ; la clé envoyée par le navigateur n'est jamais une vérité serveur.
+- Seul un administrateur peut répondre via `ri_admin_repondre_signalement`.
+  `mes_reponses_signalements` filtre sur le compte : connaître un appareil ne
+  permet pas de récupérer ses réponses. Pas de suppression/modification directe
+  des signalements par l'élève ; prévoir le parcours d'effacement administratif.
+- `ri_admin_statistiques` fournit des compteurs administratifs, pas un classement
+  certifié. Le nouveau tableau de bord propriétaire reste à construire.
+- Les RPC corrections refusent de répondre avant import du socle public. Ne pas
+  remplir le serveur avec une liste vide qui effacerait les corrections locales.
+  Le générateur lit `corrections.json`, conserve les identifiants et contenus,
+  valide les doublons, puis produit une transaction d'import unique :
+
+  ```sh
+  node tools/generer-socle-reconstruction.cjs .cache/socle-reconstruction.sql
+  ```
+
+  Installer ce SQL **après 003**, dans SQL Editor, avant toute ouverture du moteur.
+  Ne pas ajouter ce fichier généré volumineux au dépôt. Le réimport est refusé si
+  des corrections existent. `ri_admin_publier_correction` et
+  `ri_admin_annuler_correction` journalisent les changements avec curseur monotone ;
+  les annulations sont conservées comme tombstones pour les téléphones hors ligne.
+- Les nouvelles photos utilisent une **clé d'objet**, jamais une URL publique :
+  `<auth.uid()>/YYYY-MM/<uuid>.jpg` dans `signalements`, privé, JPEG, 2 Mio maximum.
+  La référence doit exister dans le bucket et appartenir au compte. Lecture limitée
+  au propriétaire et à l'admin, pas d'UPDATE/upsert ni de suppression élève.
+  Une limite SQL de 50 objets/compte réduit les dépôts orphelins ; ce comptage n'est
+  pas une garantie face aux dépôts simultanés. Prévoir nettoyage et quotas robustes.
+- 004 refuse toute politique Storage tierce existante, au lieu de laisser une
+  politique permissive annuler la protection. Faire une revue avant adaptation.
+  MIME, limite d'octets, téléchargement signé, appels HTTP Storage/PostgREST et
+  éventuel traitement d'images doivent être vérifiés sur le vrai Supabase : la
+  fixture SQL n'exécute ni l'API Storage ni un contrôle des octets JPEG.
+- **Le moteur n'est pas encore branché sur ces contrats privés** : ses appels
+  apikey-only, son ancien chemin photo et ses replis anonymes restent à adapter,
+  avec renouvellement de session et files hors ligne liées au bon compte. Ne pas
+  réduire les permissions serveur pour contourner ce travail. Aucun SQL ni import
+  n'a été installé sur le projet réel, aucun service public n'est activé ici.
 
 ## Avant toute installation réelle
 

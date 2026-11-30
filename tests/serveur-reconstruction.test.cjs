@@ -194,6 +194,8 @@ test('serveur reconstruit : SQL réel, rôles, RLS, comptes, paiements et codes'
   assert.equal((await db.query('select * from public.ri_payments')).rows.length,2);
  });
 
+ await require('./reconstruction-lot3.cjs')({t,db,call,as,reject,A,B,ADMIN,BAD,UNCONFIRMED,ANON});
+
  await t.test('aucune RPC privilégiée exécutable anonymement, search_path fixé',async()=>{
   const rows=(await db.query(`select n.nspname,p.proname,p.proconfig,
    has_function_privilege('anon',p.oid,'execute') as anon_execute
