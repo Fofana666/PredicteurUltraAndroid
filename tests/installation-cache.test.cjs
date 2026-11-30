@@ -48,3 +48,15 @@ test('hors ligne les icônes déjà téléchargées restent disponibles',async()
   events.fetch[0]({request:{url:'https://example.test/app/icons/infirmiere-192-v2.png',method:'GET'},respondWith:p=>{response=p;}});
   assert.equal(await (await response).text(),'icône locale');
 });
+
+test('la page de test Gmail contourne même le cache du portail déjà installé',()=>{
+ const {events}=worker({match:()=>{throw Error('Le portail ne doit pas être lu');}});
+ let intercepted=false;
+ for(const handler of events.fetch)handler({request:{method:'GET',mode:'navigate',url:'https://example.test/app/unifiee/test-gmail.html'},respondWith(){intercepted=true;}});
+ assert.equal(intercepted,false);
+ const html=read('unifiee/test-gmail.html');
+ assert.match(html,/src="\.\.\/test-connexion\/auth-gate.js"/);
+ assert.match(html,/src="\.\.\/test-connexion\/auth-config.js"/);
+ assert.ok(!html.includes('engine.js'));
+ assert.ok(!html.includes('id="splash"'));
+});
