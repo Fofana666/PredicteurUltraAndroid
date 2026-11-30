@@ -2486,8 +2486,9 @@ const _extrasAj=extrasHTML;extrasHTML=function(q){const h=_extrasAj.apply(this,a
    - fonctionne hors ligne : dernières règles gardées sur le téléphone, envois mis en file d'attente.
    Inactif dans le Studio (EDITMODE). Clé publique uniquement : la sécurité est assurée par la base. */
 const RIC={
- url:'https://fsdcxvszvyjquzdjanpo.supabase.co',
- key:'sb_publishable_dZGt5cfkEDeH-z5uoUa8kA_UXGQFkzi',
+ // Auth et API métier doivent viser le même projet (ne jamais envoyer un jeton au précédent).
+ url:window.RI_AUTH_CONFIG.url,
+ key:window.RI_AUTH_CONFIG.key,
  CK:'ri_cloud_v1',QK:'ri_cloud_q',DK:'ri_device_id',VK:'ri_cloud_vu',
  cfg:null,ready:false,busy:false
 };

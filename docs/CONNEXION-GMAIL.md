@@ -20,6 +20,21 @@ réellement privés, il faut les retirer des fichiers publics et les distribuer
 par un serveur / stockage privé avec autorisations et RLS vérifiées côté serveur.
 Les hooks ci-dessous restreignent les comptes et jetons Auth, pas les fichiers Pages.
 
+## Nouveau projet fourni par le propriétaire
+
+La version brouillon utilise désormais `https://avrjcjdmvwgakfzlfqhq.supabase.co`
+et la clé publique fournie par le propriétaire. L’authentification et les appels
+API métier lisent la même configuration `RI_AUTH_CONFIG` pour éviter d’envoyer
+les nouveaux jetons au précédent projet. La clé n’a pas été validée sur le serveur
+réel ; les tests restent locaux et simulés. L’application publiée n’est pas modifiée.
+
+Créer un projet neuf ne copie pas les anciennes tables, fonctions RPC, politiques
+RLS, droits Premium, comptes ni objets Storage. Avant publication, inventorier et
+installer le schéma métier nécessaire, vérifier les politiques et les données à
+migrer avec le propriétaire. Le script `gmail-auth-hooks.sql` ne crée que les hooks
+Auth, pas ce schéma. Ne pas remplacer les anciennes URL d’illustrations hébergées
+par des URL du nouveau projet sans avoir transféré les fichiers correspondants.
+
 ## 1. Réglages Supabase (propriétaire du projet)
 
 Dans le projet indiqué dans `auth-config.js` :
