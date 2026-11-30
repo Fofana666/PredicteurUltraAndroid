@@ -16,12 +16,13 @@ Régénération (avec Pillow installé) :
 python outil/generer_icones.py
 ```
 
-## Connexion Gmail — configuration serveur obligatoire avant publication
+## Connexion Gmail et essai individuel — serveur installé
 
 Cette version du code ajoute une inscription avec mot de passe, vérification par
-code e-mail, connexion et récupération du mot de passe. **Ce code est proposé
-séparément de la publication du logo ; il ne doit pas être déployé tant que le
-serveur n’est pas configuré et testé avec de vrais e-mails.**
+code numérique e-mail, connexion et récupération du mot de passe. Le serveur
+Supabase est installé. Un essai de sept jours depuis confirmation Gmail précède
+un abonnement validé par l’administrateur ; une déclaration de paiement seule
+ne débloque pas l’accès. Lire [les règles et limites](docs/ESSAI-ET-ABONNEMENT.md).
 
 Consulter [le guide de configuration](docs/CONNEXION-GMAIL.md), puis installer les
 [hooks de restriction Gmail](supabase/gmail-auth-hooks.sql) dans le projet Supabase.

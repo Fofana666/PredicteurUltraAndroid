@@ -1,8 +1,8 @@
-# Branchement application ↔ nouveau serveur — étape 09
+# Branchement application ↔ nouveau serveur — étape 10
 
 ## État exact
 
-Les lots SQL 001–007 sont installés sur le vrai Supabase et le socle comporte
+Les lots SQL 001–008 sont installés sur le vrai Supabase et le socle comporte
 4 790 corrections. Le propriétaire a demandé la publication immédiate après
 vérification. La livraison comprend `verification.html` et le choix d’un sujet
 pour créer une composition depuis l’application. L’interface utilise seulement
@@ -27,6 +27,15 @@ restent en mémoire durant la page courante, avec renouvellement serveur ; aucun
 reconnexion n’est nécessaire simplement en changeant d’onglet puis revenant.
 Recharger ou naviguer vers une autre page demande une nouvelle connexion.
 Aucun compte ni réglage commercial serveur n’est effacé par ce changement.
+
+## Essai et abonnement
+
+Le contenu n'est plus ouvert indéfiniment par la simple inscription. Un compte
+confirmé dispose de sept jours depuis sa confirmation, puis doit disposer d'un
+abonnement validé. `access-gate.js` et les RPC protégées utilisent la décision
+serveur ; les paiements et la page propriétaire restent accessibles. Lire
+[les règles et limites](ESSAI-ET-ABONNEMENT.md), notamment les fichiers statiques
+publics et les copies téléchargées non révocables.
 
 ## Ce qui est branché
 
@@ -90,7 +99,7 @@ Aucun compte ni réglage commercial serveur n’est effacé par ce changement.
 ## Livraisons
 
 Continuer à remettre une archive sur le Drive connecté à chaque étape terminée,
-puis donner son lien au propriétaire. L'archive étape 09 contient les fichiers
+puis donner son lien au propriétaire. L'archive étape 10 contient les fichiers
 modifiés de l'application, les données et chapitres JavaScript, les lots serveur,
 le socle, les tests inclus et le bilan. Ce n'est **ni un APK, ni une copie complète
 du catalogue d’images/applis annexes, ni une sauvegarde Supabase**. Ne pas partager le

@@ -35,6 +35,8 @@ def exporter():
     names = [
         'package.json', 'package-lock.json', 'corrections.json',
         'verification.html', 'verification.js', 'tests/verification.test.cjs',
+        'access-gate.js', 'access-gate.css', 'tests/access-gate.test.cjs',
+        'tests/reconstruction-essai.cjs', 'docs/ESSAI-ET-ABONNEMENT.md',
         'index.html', 'engine.js', 'cloud-client.js', 'resource-map.js',
         'auth-config.js', 'auth-gate.js', 'auth-gate.css', 'sw.js', 'version.json',
         'plus/index.html', 'unifiee/index.html',
@@ -49,6 +51,7 @@ def exporter():
         'supabase/reconstruction/005_compositions-et-resultats.sql',
         'supabase/reconstruction/006_reservation-administrateur.sql',
         'supabase/reconstruction/007_etat-services.sql',
+        'supabase/reconstruction/008_essai-sept-jours.sql',
         'supabase/configuration/20261130_tarifs-et-mobile-money.sql',
         'tests/serveur-reconstruction.test.cjs',
         'tests/reconstruction-lot3.cjs',
@@ -71,7 +74,7 @@ def exporter():
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 09
+    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 10
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
@@ -79,7 +82,7 @@ Commit : {commit}
 
 CE FICHIER N'EST PAS UN APK NI UNE SAUVEGARDE DE LA BASE SUPABASE.
 Nouveau serveur reconstruit indépendamment ; aucune donnée privée récupérée.
-Lots métier 001–007 installés sur le vrai Supabase, socle de 4 790 corrections.
+Lots métier 001–008 installés sur le vrai Supabase, socle de 4 790 corrections.
 Publication GitHub Pages autorisée ; état du déploiement à vérifier sur GitHub.
 Tarifs et numéros Mobile Money confirmés : configuration SQL incluse.
 3 mois : 90 jours / 5 000 F CFA ; annuel : 365 jours / 10 000 F CFA.
@@ -87,6 +90,11 @@ Deux comptes Wave affichés ; contrôle manuel avant toute attribution Premium.
 Entrée publique : Gmail + mot de passe à chaque chargement ; ancienne session
 administrateur ignorée et supprimée. Jetons en mémoire seulement. Inscription
 avec confirmation par code numérique inchangée. Aucune donnée serveur effacée.
+Essai unique par compte confirmé : 7 jours depuis confirmation Gmail, datés par
+le serveur ; après expiration, paiement déclaré ne débloque rien avant validation
+administrateur. Admin exempté. Écran abonnement reste accessible après expiration.
+IMPORTANT : fichiers GitHub Pages déjà publics non privatisés, copies déjà
+téléchargées non révocables. Cette étape ne livre pas une protection anti-copie.
 
 CONSTRUIT ET TESTÉ LOCALEMENT
 1. Comptes Gmail confirmés, profils privés, appareils et réglages.
@@ -117,7 +125,8 @@ RESTANT AVANT ACTIVATION COMPLÈTE
 - Wave automatique et configuration fournisseur, rétention et quotas robustes.
 - Vérifications de bout en bout sur téléphone avec le compte propriétaire confirmé.
 - Effectuer une vérification réelle opérateur avant chaque validation de paiement.
-- Les règles d’accès gratuit/Premium des contenus restent inchangées par ces tarifs.
+- Les règles sont désormais Premium par défaut, avec essai individuel de 7 jours.
+- Déplacer les fichiers publics vers un stockage privé pour protéger leurs URL.
 
 NE PAS COLLER TOUS LES FICHIERS AVEUGLÉMENT DANS SUPABASE.
 Lire supabase/reconstruction/README.md. Les hooks Gmail existants ne doivent pas
@@ -133,7 +142,7 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-09-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-10-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

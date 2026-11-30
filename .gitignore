@@ -5,3 +5,6 @@ coverage/
 !.env.example
 
 .cache/
+
+# Documents de livraison privés (envoyés au Drive, pas au site public).
+/livraisons/

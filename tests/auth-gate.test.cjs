@@ -117,7 +117,7 @@ test('déconnexion locale immédiate, même si le serveur ne répond pas', async
 test('tous les points d’entrée ont un verrou sans flash de contenu', () => {
   for (const file of ['index.html','plus/index.html','unifiee/index.html']) {
     const html = fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-    assert.match(html,/<html[^>]+class="ri-auth-locked"/);
+    assert.match(html,/<html[^>]+class="ri-auth-locked(?: ri-access-locked)?"/);
     assert.match(html,/auth-config\.js/);assert.match(html,/auth-gate\.js/);
     assert.ok(html.indexOf('auth-config.js')<html.indexOf('auth-gate.js'));
   }
