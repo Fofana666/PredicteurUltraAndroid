@@ -78,7 +78,7 @@ function otherMats(){return MAT.filter(m=>!m.off&&!isBase(m))}
 
 /* ---------- palettes (7, dont 3 blanches), police, formes ---------- */
 const PALETTES_DEF=[
- {n:'INFAS émeraude & orange',h1:'#0E3B33',h2:'#17594C',acc:'#E8772E',acc2:'#2BB39A',bg:'#F4F1EA'},
+ {n:'Vert médical',h1:'#0A3D2C',h2:'#12634A',acc:'#0E7A5F',acc2:'#2BB39A',bg:'#EAF2EE'},
  {n:'Bleu nuit & or',h1:'#0E1F45',h2:'#23407E',acc:'#E89B00',acc2:'#4C8DFF',bg:'#EEF2FA'},
  {n:'Bordeaux & ambre',h1:'#45101F',h2:'#7A1E35',acc:'#E8902E',acc2:'#F2C14E',bg:'#F8F1EE'},
  {n:'Rouge & noir',h1:'#141414',h2:'#4A1015',acc:'#D7263D',acc2:'#FF7A7A',bg:'#F6F1F1'},
@@ -813,7 +813,7 @@ function musicHTML(ou){const L=musicList();if(!L.length)return EDITMODE?`<div cl
 B('home.music','Cours en musique',()=>musicHTML(0));BLK['home.music'].oneui=()=>musicHTML(1);
 
 /* ---------- 4. SERVICE CLIENT & COMMUNAUTÉ (liens saisis dans l'éditeur) ---------- */
-const COMMU=[['wa_chan','📢','Intégrer la chaîne WhatsApp','Nouveautés et annonces','#128C7E'],['wa_g1','💬','Intégrer le groupe WhatsApp','Entraide entre étudiants','#25D366'],['wa_g2','💬','Intégrer le 2e groupe WhatsApp','Entraide entre étudiants','#25D366'],['tg','✈️','Intégrer le groupe Telegram','Documents et discussions','#229ED9'],['wa_aux','🩹','Intégrer le groupe des auxiliaires','Entraide entre auxiliaires','#0E7490'],['admin','✉️','Écrire à l’administrateur de l’application','Poser une question, signaler un problème','#E8772E']];
+const COMMU=[['tg','✈️','Intégrer le groupe Telegram','Documents et discussions','#229ED9'],['admin','✉️','Écrire à l’administrateur de l’application','Poser une question, signaler un problème','#E8772E']];
 const linkOk=u=>/^(https:\/\/|mailto:|tel:)/i.test(u||'');
 function commuHTML(ou,big){const c=(E.content&&E.content.commu)||{};const H=big?T('cm.big','🤝 REJOINS LA COMMUNAUTÉ'):T('cm.h','🤝 Service client & communauté');
  const L=COMMU.filter(x=>(x[0]!=='wa_g2'&&x[0]!=='wa_aux')||linkOk(c[x[0]]));
