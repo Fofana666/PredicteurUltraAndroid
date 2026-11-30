@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="ri-auth-locked">
 <head>
+<style>html.ri-auth-locked body > :not(#ri-auth):not(script):not(style):not(link):not(noscript){display:none!important}</style>
+<script src="../auth-config.js?v=5c52e92c" defer></script>
+<script src="../auth-gate.js?v=9ab534c4" defer></script>
+
 <meta charset="utf-8">
 <title>RÉVISION INFAS+ · Préparation D.E</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b1d51">
-<meta name="description" content="RÉVISION INFAS+ — formules, scores, QCM et sujets d'examen blanc pour préparer le Diplôme d'État infirmier. Fonctionne hors-ligne.">
+<meta name="description" content="RÉVISION INFAS+ — formules, scores, QCM et sujets d'examen blanc pour préparer le Diplôme d'État infirmier. Connexion Gmail vérifiée requise.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Révision INFAS">
@@ -805,6 +809,7 @@ img{max-width:100%;display:block}
 </style>
 </head>
 <body>
+<noscript>Active JavaScript pour te connecter avec ton adresse Gmail.</noscript>
   <!-- écran de démarrage -->
   <div id="splash" style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:linear-gradient(150deg,#0b1d51,#183a9e 60%,#2f6bdc);color:#fff;transition:opacity .4s">
     <div style="text-align:center;padding:24px">
@@ -5341,7 +5346,7 @@ function vueProfil() {
 
     <button class="linkrow" data-action="reset" style="color:#b91c1c"><span class="em">♻️</span> Réinitialiser ma progression <span class="chev">›</span></button>
 
-    <p class="center muted" style="margin-top:18px">${APP.ecole} · v${APP.version} · PWA hors-ligne</p>
+    <p class="center muted" style="margin-top:18px">${APP.ecole} · v${APP.version} · Compte Gmail vérifié</p>
     ${renderNav("profil")}`;
 }
 
