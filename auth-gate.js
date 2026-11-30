@@ -8,7 +8,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = {gmail, confirmed}; return; }
   const config = global.RI_AUTH_CONFIG;
   let session = null, verified = false, mode = 'login', email = '', busy = false;
-  let retryAt = 0, refreshTimer, generation = 0, recovery = null;
+  let retryAt = 0, refreshTimer, generation = 0, recovery = null, refreshFlight = null;
   const waiters = new Set();
   const root = document.createElement('main');
   root.id = 'ri-auth';
@@ -90,7 +90,7 @@
   }
   function schedule() {
     clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(() => restore(session), Math.max(1000, session.expires_at * 1000 - Date.now() - 60000));
+    refreshTimer = setTimeout(() => getSession(), Math.max(1000, session.expires_at * 1000 - Date.now() - 60000));
   }
   async function restore(candidate) {
     const ticket = ++generation;
@@ -103,6 +103,15 @@
       const checked = await validate(candidate);
       if (ticket === generation) accept(checked);
     } catch (error) { if (ticket === generation) lock(candidate ? explain(error) : ''); }
+  }
+  async function getSession() {
+    if (refreshFlight) { await refreshFlight; return allowed() ? session : null; }
+    if (!verified || !session) return null;
+    if (session.expires_at * 1000 - Date.now() < 60000) {
+      refreshFlight = restore(session);
+      try { await refreshFlight; } finally { refreshFlight = null; }
+    }
+    return allowed() ? session : null;
   }
   const field = (label, type, id, autocomplete, extra = '') => `<label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" autocomplete="${autocomplete}" required ${extra}>`;
   function draw(message = '') {
@@ -187,13 +196,13 @@
   const scriptUrl = document.currentScript?.src || new URL('auth-gate.js', location.href).href;
   const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = new URL('auth-gate.css?v=' + encodeURIComponent(config?.styleVersion || '1'), scriptUrl).href; document.head.appendChild(style);
   document.body.prepend(root);
-  global.RIAuth = {allowed, show, lock, whenVerified(callback) { if (allowed()) callback(); else waiters.add(callback); },
+  global.RIAuth = {allowed, show, lock, getSession, currentSession: () => (verified || refreshFlight) ? session : null, whenVerified(callback) { if (allowed()) callback(); else waiters.add(callback); },
     async signOut() { const token = session?.access_token; lock('Tu es déconnecté.'); if (token) { try { await request('logout', {}, token); } catch (_) {} } }
   };
   locked(); draw();
   let stored = null; try { stored = JSON.parse(localStorage.getItem(config.sessionKey)); } catch (_) {}
   restore(stored);
   setInterval(updateCooldown, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && session && !allowed()) restore(session); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && session) getSession(); });
   global.addEventListener('storage', event => { if (event.key === config.sessionKey) { let next = null; try { next = JSON.parse(event.newValue); } catch (_) {} restore(next); } });
 })(typeof window === 'undefined' ? globalThis : window);

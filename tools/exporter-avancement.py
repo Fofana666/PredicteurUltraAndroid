@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Archive privée du chantier serveur, pas de l'application ni des comptes.
+"""Archive privée du chantier serveur et du branchement, sans données de comptes.
 Exige un checkout propre et les dépendances npm déjà installées. Ne contacte Drive
 ni Supabase. Les fichiers sont sélectionnés explicitement pour éviter les secrets.
 """
@@ -34,6 +34,11 @@ def exporter():
     seed = run('node', '-e', "const fs=require('fs');process.stdout.write(require('./tools/generer-socle-reconstruction.cjs').genererSocle(fs.readFileSync('corrections.json','utf8')))")
     names = [
         'package.json', 'package-lock.json', 'corrections.json',
+        'index.html', 'engine.js', 'cloud-client.js', 'resource-map.js',
+        'auth-config.js', 'auth-gate.js', 'auth-gate.css', 'sw.js', 'version.json',
+        'plus/index.html', 'unifiee/index.html',
+        'tests/cloud-client.test.cjs', 'tests/cloud-moteur.test.cjs', 'tests/auth-gate.test.cjs',
+        'docs/BRANCHEMENT-APPLICATION.md', 'tools/synchroniser-cache.cjs',
         'supabase/gmail-auth-hooks.sql',
         'supabase/reconstruction/README.md',
         'supabase/reconstruction/001_comptes-et-reglages.sql',
@@ -48,11 +53,19 @@ def exporter():
         'docs/CONNEXION-GMAIL.md',
         'docs/REPRISE-SERVICES-SUPABASE.md',
     ]
-    files = {name: (ROOT / name).read_bytes() for name in names}
+    # Seulement les scripts locaux explicites du HTML, pas les cours/images ni
+    # une exploration récursive du workspace (qui pourrait inclure des secrets).
+    html = (ROOT / 'index.html').read_text()
+    for src in re.findall(r'<script[^>]+src="([^"?]+[.]js)(?:[?][^"]*)?"', html):
+        asset = (ROOT / src).resolve()
+        if not asset.is_relative_to(ROOT) or not asset.is_file():
+            raise SystemExit('Ressource JavaScript invalide : ' + src)
+        names.append(src)
+    files = {name: (ROOT / name).read_bytes() for name in dict.fromkeys(names)}
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — AVANCEMENT SERVEUR, ÉTAPE 05
+    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 06
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
@@ -71,18 +84,21 @@ CONSTRUIT ET TESTÉ LOCALEMENT
 5. Politiques SQL du bucket photos privé (service Storage réel non testé).
 6. Compositions : création/clôture admin, tentatives par compte, chronomètre
    serveur, barème privé, remise idempotente et note calculée côté serveur.
+7. Moteur branché en brouillon : transport authentifié, session renouvelée par
+   RIAuth, files séparées par compte, photos privées et réponses réelles aux compos.
+8. Fichier HTML et scripts/données JavaScript de démarrage inclus. Ce paquet ne
+   contient pas le catalogue complet des cours, illustrations, applis et icônes.
 
 TESTS
 Dépôt complet : {summary['pass']}/{summary['tests']} tests réussis, {summary['fail']} échec.
-Le journal complet est joint. Dans cette archive, les seuls tests inclus sont
-ceux du serveur : npm ci puis npm test (PostgreSQL PGlite).
+Le journal complet est joint. Cette archive inclut les tests SQL, transport/Auth
+et moteur branché, mais pas tous les tests du catalogue du dépôt complet.
+Commande : npm ci puis npm test (PostgreSQL PGlite + jsdom, HTTP simulé).
 Auth/rôles et tables Storage sont simulés ; pas de test HTTP Supabase/Storage,
 SMTP réel, paiement opérateur ou concurrence en production lors de cette étape.
 Calculer une note au serveur ne certifie pas un examen sans aide extérieure.
 
 RESTANT AVANT ACTIVATION COMPLÈTE
-- Brancher le moteur sur les RPC privées et le nouveau protocole compositions.
-- Lier les files hors ligne au bon compte et gérer renouvellement/expiration.
 - Contributions, essais/offres avancées, tableau de bord propriétaire.
 - Wave automatique et configuration fournisseur, rétention et quotas robustes.
 - Installer/revoir le schéma sur le vrai Supabase, puis tests de bout en bout.
@@ -96,12 +112,12 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
     files['LIRE-AVANT-UTILISATION.txt'] = bilan.encode()
     manifest = {
         'date_utc': now.isoformat(), 'commit': commit, 'branche': branche,
-        'portee': 'chantier-serveur-sans-donnees-privees', 'tests_depot': summary,
+        'portee': 'serveur-et-branchement-sans-donnees-privees', 'tests_depot': summary,
         'fichiers': {name: {'octets': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-serveur-etape-05-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-06-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

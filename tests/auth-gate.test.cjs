@@ -160,3 +160,13 @@ test('le cache PWA référence les ressources d’authentification actuelles', (
     }
   }
 });
+
+test('les services métier partagent le même renouvellement de session vérifiée', async t => {
+ const ui=await setup(t,call=>({data:call.path==='user'?user:tokens}),tokens);
+ await tick();assert.equal(ui.w.RIAuth.currentSession().user.id,user.id);
+ ui.w.RIAuth.currentSession().expires_at=Math.floor(Date.now()/1000)+1;
+ const result=await Promise.all([ui.w.RIAuth.getSession(),ui.w.RIAuth.getSession(),ui.w.RIAuth.getSession()]);
+ assert.equal(ui.calls.filter(c=>c.path==='token?grant_type=refresh_token').length,1);
+ assert.ok(result.every(s=>s.user.id===user.id));
+ ui.w.RIAuth.lock();assert.equal(ui.w.RIAuth.currentSession(),null);assert.equal(await ui.w.RIAuth.getSession(),null);
+});

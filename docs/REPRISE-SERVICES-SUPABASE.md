@@ -17,7 +17,8 @@ signalements/réponses/corrections et politiques de photos privées. L'import in
 préserve les 4 790 corrections publiques existantes. Ces lots sont testés localement
 en SQL (Storage simulé), pas installés sur Supabase ni branchés au moteur complet.
 Le lot 005 ajoute les compositions avec tentatives, chrono et notation au serveur ;
-il exige un nouveau flux démarrage/remise côté moteur, non encore branché. Les
+le flux authentifié démarrage/remise est désormais branché dans le brouillon et
+testé localement (pas encore sur Supabase réel). Voir BRANCHEMENT-APPLICATION.md. Les
 archives d'avancement doivent désormais être livrées sur le Drive du propriétaire. Les services non reconstruits restent explicitement
 listés ; aucun succès fictif ne doit masquer leur absence. L'application publique
 et ses réglages ne sont pas modifiés par ces scripts dans le dépôt.

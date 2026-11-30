@@ -56,9 +56,10 @@ function typeCls(q){return q.s?'cas':q.t}
 
 /* ---------- progression de l'étudiant ---------- */
 let S;
-function load(){let d={};try{d=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}
+function progressKey(){return window.RICloud?.uid()?RICloud.key(SKEY):SKEY}
+function load(){let d={};try{d=JSON.parse(localStorage.getItem(progressKey())||'{}')||{}}catch(e){}
  return Object.assign({name:'',avatar:'🧑🏾‍⚕️',fil:'',niv:'',extra:[],onb:false,start:'',xp:0,streak:{last:'',count:0},qs:{},diff:{},fav:{},exams:[],cur:null,hours:{},theme:null,lastMat:'',sujMode:'suj',lt:{},sess:{},done:[]},d)}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(progressKey(),JSON.stringify(S))}catch(e){}}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function touchStreak(){const t=today();if(S.streak.last===t)return;const y=new Date(Date.now()-864e5);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.count=(S.streak.last===ys)?S.streak.count+1:1;S.streak.last=t;save()}
 function levels(){return[[0,Tx('level.1','Recrue')],[500,Tx('level.2','Externe')],[1500,Tx('level.3','Interne')],[3500,Tx('level.4','Major de promo')],[6000,Tx('level.5','Chef de clinique')],[10000,Tx('level.6','Professeur')],[16000,Tx('level.7','Légende de l’INFAS')]]}
@@ -678,7 +679,7 @@ B('profile.colors','Couleurs (étudiant)',()=>{const P=PALETTES();return `<div c
  <div class="lbl3">${T('profile.icons','Style des icônes')}</div><div class="icsel">${[['emoji',Tx('ic.emoji','Emoji couleur')],['fin',Tx('ic.fin','Traits fins')],['epais',Tx('ic.epais','Traits épais')],['rond',Tx('ic.rond','Pastilles')]].map(o=>`<button class="${icoStyle()===o[0]?'on':''}" onclick="S.icons='${o[0]}';save();buildNav();render()"><span class="icp">${o[0]==='emoji'?'🏠 📁 🕒':`<svg class="ico ico-${o[0]}" viewBox="0 0 24 24"><use href="#i-home"/></svg><svg class="ico ico-${o[0]}" viewBox="0 0 24 24"><use href="#i-folder"/></svg><svg class="ico ico-${o[0]}" viewBox="0 0 24 24"><use href="#i-clock"/></svg>`}</span>${esc(o[1])}</button>`).join('')}</div></div>`},{after:r=>{$$('[data-th]',r).forEach(b=>b.onclick=()=>{S.theme={pal:+b.dataset.th};save();applyLook();render()});const d=$('#pDef',r);if(d)d.onclick=()=>{S.theme=null;save();applyLook();render()}}});
 B('profile.data','Mes données',()=>`<div class="card sf"><h3>${T('profile.data','💾 Mes données')}</h3><div class="small muted" style="margin-bottom:10px">${T('profile.data.help','Ta progression est enregistrée sur cet appareil. Exporte-la pour la transférer sur un autre téléphone.')}</div>
  <button class="btn" onclick="if(!EDITMODE)exportData()">${T('profile.export','⬇️ Exporter ma progression')}</button><button class="btn light" onclick="if(!EDITMODE)$('#imp').click()">${T('profile.import','⬆️ Importer une progression')}</button>
- <button class="btn ghost" onclick="if(!EDITMODE)askRI('${jsq(Tx('profile.reset.confirm','Effacer toute ta progression ?'))}',function(){localStorage.removeItem(SKEY);S=load();applyLook();tab('home')})">${T('profile.reset','🗑️ Réinitialiser')}</button></div>`);
+ <button class="btn ghost" onclick="if(!EDITMODE)askRI('${jsq(Tx('profile.reset.confirm','Effacer toute ta progression ?'))}',function(){localStorage.removeItem(progressKey());S=load();applyLook();tab('home')})">${T('profile.reset','🗑️ Réinitialiser')}</button></div>`);
 function download(name,text,type){const b=new Blob([text],{type:type||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function exportData(){download(APPID+'-progression-'+today()+'.json',JSON.stringify(S),'application/json')}
 
@@ -2493,7 +2494,10 @@ const RIC={
  cfg:null,ready:false,busy:false
 };
 (function(){
- const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ const prive=k=>/^ri_(?:cloud_(?:q$|rq$|pay$|statut$|vu$|open$)|compo_|inst_sig$|pay_tel$|wave_attente$|rep_vus$|tps$|ch[vq]$|essai_fait$|of_)/.test(k);
+ const publicKey=k=>k===RIC.CK?'ri-config:'+new URL(RIC.url).hostname:k;
+ const LS={get(k,d){try{if(prive(k))return RICloud.store.get(k,d);const v=localStorage.getItem(publicKey(k));return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{if(prive(k)){RICloud.store.set(k,v);return}localStorage.setItem(publicKey(k),JSON.stringify(v))}catch(e){}}};
  RIC.LS=LS;
  RIC.cfg=LS.get(RIC.CK,null)||{regles:{},defaut:'gratuit',version:0,plans:[],annonces:[],t:0};
  RIC.TTL=3*3600e3;
@@ -2506,7 +2510,7 @@ const RIC={
   window.fetch=function(u,o){const a=typeof u==='string'?u:(u&&u.url)||'';if(!RIC.url||a.indexOf(RIC.url)!==0)return _f(u,o);
    if(RIC.pause()&&a.indexOf('/rpc/compo_')<0)return Promise.resolve(new Response('{"message":"Supabase en pause (quota)"}',{status:402,headers:{'Content-Type':'application/json'}}));return _f(u,o).then(vu402)}}
  async function get(path){const r=vu402(await fetch(RIC.url+'/rest/v1/'+path,{headers:H(),cache:'no-store'}));if(!r.ok)throw new Error(r.status+' '+path);return r.json()}
- async function post(table,rows){const r=vu402(await fetch(RIC.url+'/rest/v1/'+table,{method:'POST',headers:Object.assign(H(),{Prefer:'return=minimal'}),body:JSON.stringify(rows)}));if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));return true}
+ async function post(table,rows,owner){if(!['events','reports'].includes(table))throw new Error('Table non autorisée');await RICloud.request('/rest/v1/'+table,{body:rows,headers:{Prefer:'return=minimal'},owner});return true}
  RIC.post=post;
 
  /* ---------- règles d'accès ---------- */
@@ -2571,21 +2575,13 @@ const RIC={
   (function w(){if(++n>120)return;if(!window.PORTAIL_READY||typeof S==='undefined'){setTimeout(w,250);return}
    track('arrivee_vitrine',{via,j,nouveau:S&&S.onb?0:1})})()}catch(e){}})();
  let flushing=false;
- /* 29/11/2026 (egress Supabase) : statistiques envoyées par lots (30 en attente, 5 min après la plus ancienne, ou quand l'élève quitte l'appli),
-    au lieu d'un envoi par statistique (« connexion » part tout de suite, avec celles en attente : nom changé visible au tableau de bord). Une statistique refusée par Supabase (401/403 : nom pas encore autorisé) est écartée,
-    et son nom est mis de côté 24 h : plus de renvois un par un. */
- const RK='ri_cloud_ev_refus',refusL=()=>{const R=LS.get(RK,{}),t=Date.now();Object.keys(R).forEach(k=>{if(t-R[k]>24*3600e3)delete R[k]});return R};
- async function flush(force){if(flushing||!navigator.onLine||RIC.pause())return;let q=LS.get(RIC.QK,[]);if(!q.length)return;
-  const R=refusL();if(q.some(e=>R[e.nom])){q=q.filter(e=>!R[e.nom]);LS.set(RIC.QK,q);if(!q.length)return}
+ /* Files authentifiées : aucun abandon sur 401/403/quota ou schéma absent. */
+ async function flush(force){const owner=RICloud.uid();if(!owner||flushing||!navigator.onLine||RIC.pause())return;const q=LS.get(RIC.QK,[]);if(!q.length)return;
   const vieux=Date.parse(q[0].created_at)||0;if(force!==true&&q.length<30&&Date.now()-vieux<5*60e3)return;
   flushing=true;const lot=q.slice(0,100);
-  try{await post('events',lot.map(e=>Object.assign({user_id:null},e)));LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(lot.length))}
-  catch(e){if(/^4\d\d /.test(e.message)&&!/^402 /.test(e.message)){   /* lot refusé : un envoi par nom de statistique (quelques envois, pas un par ligne) */
-    const noms=[...new Set(lot.map(x=>x.nom))],R2=refusL();let refus=0;
-    for(const n of noms){const L=lot.filter(x=>x.nom===n);try{await post('events',L.map(x=>Object.assign({user_id:null},x)))}catch(e2){if(!/^4\d\d /.test(e2.message)||/^402 /.test(e2.message))break;R2[n]=Date.now();refus+=L.length}}
-    LS.set(RK,R2);if(!RIC.pause())LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(lot.length));if(refus)console.warn('RI cloud : '+refus+' statistique(s) refusée(s)')}
-   else console.warn('RI cloud : statistiques en attente',e)}
-  flushing=false}
+  try{await post('events',lot.map(e=>Object.assign({user_id:null},e)),owner);
+   RICloud.store.set(RIC.QK,RICloud.store.get(RIC.QK,[],owner).slice(lot.length),owner);}
+  catch(e){console.warn('RI cloud : statistiques conservées en attente',e.message)}finally{flushing=false}}
  RIC.flush=flush;
  window.addEventListener('online',()=>{if(!RIC.off()){refresh(false);flush(true)}});
  /* retour dans l'appli (téléphone rallumé, onglet revenu) : relire les réglages Gratuit / Premium du tableau de bord, sans redessiner l'écran en cours */
@@ -2606,18 +2602,14 @@ const RIC={
     puis le signalement est enregistré : le tableau de bord le reçoit, et l'administrateur est prévenu sur WhatsApp. */
  function rirPhoto(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('photo')),'image/jpeg',.78)}catch(e){ko(e)}};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('photo illisible'))};im.src=u})}
  function rirB64(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(b)})}
- async function rirDepot(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  const d=new Date(),path=d.toISOString().slice(0,7)+'/'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+'.jpg';
-  const h={apikey:RIC.key,'Content-Type':'image/jpeg','x-upsert':'false'};try{const t=await token();if(t)h.Authorization='Bearer '+t}catch(e){}
-  const r=await fetch(RIC.url+'/storage/v1/object/signalements/'+path,{method:'POST',headers:h,body:u});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));return path}
+ async function rirDepot(b64,owner,path){return RICloud.photo(b64,owner,path)}
  function rirEleve(){const st=RIC.statut||{},n=[st.prenom,st.nom].filter(Boolean).join(' ')||(S&&S.name)||'';const f=(S&&[S.fil,S.niv].filter(Boolean).join(' '))||'';return(n||f)?(n||'Élève')+(f?' · '+f:'')+(RIC.session?'':' (sans compte)'):''}
  /* envoi : la photo d'abord (si besoin), puis la ligne ; si la base n'a pas encore les colonnes photo / eleve, on renvoie sans elles */
- async function rirEnvoyer(it){const row=Object.assign({},it.row);
-  if(it.b64&&!row.photo){try{row.photo=await rirDepot(it.b64);it.row.photo=row.photo}catch(e){if(!/^4\d\d /.test(e.message))throw e;row.message=(row.message+' [📷 photo non reçue par le serveur]').slice(0,1100);it.row.message=row.message}delete it.b64}
+ async function rirEnvoyer(it,owner=RICloud.uid()){const row=Object.assign({},it.row);
+  if(it.b64&&!row.photo){it.path=it.path||owner+'/'+new Date().toISOString().slice(0,7)+'/'+crypto.randomUUID()+'.jpg';
+   row.photo=await rirDepot(it.b64,owner,it.path);it.row.photo=row.photo;delete it.b64;}
   if(!row.photo)delete row.photo;if(!row.eleve)delete row.eleve;
-  try{await post('reports',[row])}
-  catch(e){if(!/^4\d\d /.test(e.message)||!/photo|eleve|column/i.test(e.message))throw e;
-   const r2=Object.assign({},row);if(r2.photo)r2.message=(r2.message+'\n[📷 photo : '+r2.photo+']').slice(0,1100);if(r2.eleve)r2.message=(r2.message+'\n['+r2.eleve+']').slice(0,1200);delete r2.photo;delete r2.eleve;await post('reports',[r2])}}
+  await post('reports',[row],owner)}
  RIC.report=function(qid){const q=QI[qid];if(!q)return;if((window.riNosig?riNosig(qid):(RIC.cfg.nosig||{})[qid])){toast('Cette question a déjà été vérifiée par l’enseignant ✅');return}let o=$('#rirep');if(o)o.remove();o=document.createElement('div');o.id='rirep';o.className='pmod';let photo=null,b64=null;
   const m=(typeof matOf==='function'&&matOf(q.m))||{};
   o.innerHTML=`<div class="pbox"><h3>⚑ Signaler une erreur</h3><div class="muted small" style="margin-bottom:8px"><b>${esc(m.short||m.title||q.m)}</b> · ${esc(q.q).slice(0,240)}</div>
@@ -2636,12 +2628,16 @@ const RIC={
   $('#rirepOk',o).onclick=async()=>{const msg=$('#rirepT',o).value.trim();if(msg.length<3&&!b64){toast('Décris l’erreur en quelques mots.');return}
    const b=$('#rirepOk',o);b.disabled=true;b.textContent='Envoi…';
    const row={user_id:null,mat:String(q.m).slice(0,80),qid:String(qid).slice(0,120),question:String((q.s?q.s+' — ':'')+q.q).slice(0,2000),message:(msg||'(voir la photo)').slice(0,1000),statut:'nouveau',note:'',appareil:device(),eleve:rirEleve().slice(0,120)};
-   const it={row,b64};track('signalement',{photo:!!b64});
-   try{if(!navigator.onLine)throw new Error('hors ligne');await rirEnvoyer(it);o.remove();toast('Merci ! Ton signalement a été envoyé ✅')}
-   catch(e){const L=LS.get('ri_cloud_rq',[]);L.push(it);try{LS.set('ri_cloud_rq',L.slice(-20))}catch(x){it.b64=null;LS.set('ri_cloud_rq',L.slice(-20))}o.remove();toast('Hors ligne : le signalement partira dès le retour de la connexion')}}};
- async function flushReports(){const L=LS.get('ri_cloud_rq',[]);if(!L.length||!navigator.onLine)return;const reste=[];
-  for(const x of L){const it=x&&x.row?x:{row:x};try{await rirEnvoyer(it)}catch(e){if(!/^4\d\d /.test(e.message))reste.push(it)}}
-  LS.set('ri_cloud_rq',reste)}
+   const owner=RICloud.uid();if(!owner){toast('Connecte-toi pour envoyer un signalement.');return}
+   const it={id:crypto.randomUUID(),row,b64};track('signalement',{photo:!!b64});
+   try{if(!navigator.onLine)throw new Error('hors ligne');await rirEnvoyer(it,owner);o.remove();toast('Merci ! Ton signalement a été envoyé ✅')}
+   catch(e){try{const L=RICloud.store.get('ri_cloud_rq',[],owner);if(L.length>=20)throw new Error('File pleine');L.push(it);RICloud.store.set('ri_cloud_rq',L,owner);o.remove();toast('Signalement conservé pour ton compte. Envoi en attente : '+e.message)}catch(x){b.disabled=false;b.textContent='Réessayer';$('#rirepM',o).textContent='Stockage local plein : ton signalement n’a pas été sauvegardé. Garde cet écran ouvert.';}}}};
+ let reportsBusy=false;
+ async function flushReports(){const owner=RICloud.uid();if(!owner||reportsBusy||!navigator.onLine)return;const L=RICloud.store.get('ri_cloud_rq',[],owner);if(!L.length)return;
+  reportsBusy=true;const faits=new Set();try{for(const x of L){if(RICloud.uid()!==owner)break;
+   try{await rirEnvoyer(x,owner);faits.add(x.id)}catch(e){break}}
+   RICloud.store.set('ri_cloud_rq',RICloud.store.get('ri_cloud_rq',[],owner).filter(x=>!faits.has(x.id)),owner);
+  }finally{reportsBusy=false}}
 
  /* ---------- branchements dans le moteur (sans modifier les fonctions d'origine) ---------- */
  if(typeof myMats==='function'){const _myMats=myMats;myMats=function(){const L=_myMats.apply(this,arguments);return RIC.off()?L:L.filter(m=>!RIC.hidden('matiere:'+m.id))};}
@@ -2669,14 +2665,21 @@ const RIC={
 
  /* ---------- comptes élèves (e-mail + mot de passe, ou Google) ---------- */
  const SK='ri_cloud_session',STK='ri_cloud_statut';
- RIC.session=LS.get(SK,null);RIC.statut=LS.get(STK,null);
- window.addEventListener('ri-auth-session',event=>{RIC.session=event.detail.session;RIC.statut=null;
-  if(window.PORTAIL_READY){if(RIC.session){render();RIC.syncCompte().catch(()=>{})}else{const a=$('#app');if(a)a.innerHTML='';}}});
+ RIC.session=window.RIAuth.currentSession?.()||null;RIC.statut=RIC.session?LS.get(STK,null):null;
+ RIC.owner=()=>RICloud.uid();
+ let compteActuel=RIC.session?.user?.id||'';
+ window.addEventListener('ri-auth-session',event=>{const prochain=event.detail.session?.user?.id||'',change=prochain!==compteActuel;
+  compteActuel=prochain;RIC.session=event.detail.session;RIC.statut=null;
+  if(change){RIC.paiements=[];window.__riReps=[];document.querySelectorAll('.pmod').forEach(n=>n.remove());
+   if(window.PORTAIL_READY){FILS=null;clearInterval(FILT);S=load();VIEW=S.onb?'home':'welcome';}
+   window.dispatchEvent(new Event('ri-cloud-account-change'));}
+  if(RIC.session){setTimeout(()=>{if(!window.PORTAIL_READY||RICloud.uid()!==prochain)return;render();RIC.syncCompte().catch(()=>{});if(change){flush(true);flushReports();}},0);}
+  else if(window.PORTAIL_READY){const a=$('#app');if(a)a.innerHTML='';}});
  function frAuth(m){m=String(m||'');
   if(/Invalid login credentials/i.test(m))return'E-mail ou mot de passe incorrect.';
   if(/already registered|already been registered|already exists/i.test(m))return'Un compte existe déjà avec cet e-mail : connecte-toi.';
   if(/at least 6|Password should/i.test(m))return'Mot de passe : 6 caractères minimum.';
-  if(/Email not confirmed/i.test(m))return'Confirme d’abord ton e-mail (ouvre le lien reçu), puis connecte-toi.';
+  if(/Email not confirmed/i.test(m))return'Confirme ton adresse avec le code numérique reçu par e-mail, puis connecte-toi.';
   if(/rate limit|too many|security purposes/i.test(m))return'Trop d’essais : réessaie dans quelques minutes.';
   if(/valid email|invalid format|Unable to validate email/i.test(m))return'Adresse e-mail invalide.';
   if(/Signups not allowed|signup is disabled/i.test(m))return'Les inscriptions sont fermées pour le moment.';
@@ -2690,21 +2693,20 @@ const RIC={
  RIC.sauverAcces=async function(){try{const t=await token();const r=await fetch(RIC.url+'/auth/v1/user/identities/authorize?provider=google&skip_http_redirect=true&redirect_to='+encodeURIComponent(location.origin+location.pathname),{headers:Object.assign(H(),{Authorization:'Bearer '+t})});const j=await r.json().catch(()=>({}));
   if(j&&j.url){location.href=j.url;return}toast('La sauvegarde avec Google n’est pas encore ouverte. Garde ton code : l’administrateur peut le réactiver.')}catch(e){toast('Pas de connexion internet.')}};
  function logoutLocal(){if(window.RIAuth)window.RIAuth.lock('Reconnecte-toi pour accéder à l’application.');RIC.session=null;RIC.statut=null;try{localStorage.removeItem(SK);localStorage.removeItem(STK)}catch(e){}}
- async function token(){const s=RIC.session;if(!s)return null;if(s.expires_at*1000-Date.now()>60e3)return s.access_token;if(!navigator.onLine)return null;
-  try{const j=await authCall('token?grant_type=refresh_token',{refresh_token:s.refresh_token});keepSession(j,s.email);return RIC.session.access_token}
-  catch(e){if(/invalid|expired|not found|revoked/i.test(e.message))logoutLocal();return null}}
- RIC.rpc=async function(fn,args){const t=await token();if(!t)throw new Error('Session expirée');const r=await fetch(RIC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign(H(),{Authorization:'Bearer '+t}),body:JSON.stringify(args||{})});const x=await r.text();if(!r.ok)throw new Error(x.slice(0,200));return x?JSON.parse(x):null};
+ async function token(){const session=await window.RIAuth.getSession();RIC.session=session;return session?.access_token||null}
+ RIC.rpc=(fn,args,owner)=>RICloud.rpc(fn,args,owner);
  function devName(){const u=navigator.userAgent||'';const m=u.match(/;\s*([^;()]+?)\s+Build\//)||u.match(/(iPhone|iPad|Android|Windows|Macintosh|Linux)/);return(m?m[1]:'Appareil').trim().slice(0,40)}
  RIC.syncCompte=async function(){if(!RIC.session||RIC.off()||!navigator.onLine)return;
-  try{if(!RIC.session.email){const t=await token();if(t){const u=await authCall('user',null,t);RIC.session.email=u.email||'';LS.set(SK,RIC.session)}}
-   const a=await RIC.rpc('enregistrer_appareil',{p_appareil:device(),p_nom:devName()});
+  const owner=RICloud.uid();if(!owner)return;const rpc=(fn,args)=>RIC.rpc(fn,args,owner);
+  try{
+   const a=await rpc('enregistrer_appareil',{p_appareil:device(),p_nom:devName()});
    if(a&&!a.ok){if(a.raison==='appareils'){logoutLocal();render();RIC.info('Compte déjà utilisé sur 2 appareils','Pour l’utiliser ici, demande à l’administrateur de retirer un ancien téléphone de ton compte.');return}
     if(a.raison==='bloque'){RIC.statut={statut:'bloque'};LS.set(STK,RIC.statut);render();toast('Compte bloqué : contacte l’administrateur.');return}}
-   if(S&&S.onb){const nm=String(S.name||'').trim().split(/\s+/);await RIC.rpc('maj_mon_profil',{p_prenom:nm[0]||'',p_nom:nm.slice(1).join(' '),p_filiere:S.fil?filBase(S.fil):'',p_annee:S.niv||'',p_programme:null}).catch(()=>{})}
-   const st=await RIC.rpc('mon_statut',{});RIC.statut=Object.assign({t:Date.now()},st||{});LS.set(STK,RIC.statut);
-   try{const prevPrem=RIC.isPremium();RIC.paiements=(await RIC.rpc('mes_paiements',{}))||[];LS.set('ri_cloud_pay',RIC.paiements)}catch(e){}
-   render()}
-  catch(e){console.warn('RI compte',e)}};
+   if(S&&S.onb){const nm=String(S.name||'').trim().split(/\s+/);await rpc('maj_mon_profil',{p_prenom:nm[0]||'',p_nom:nm.slice(1).join(' '),p_filiere:S.fil?filBase(S.fil):'',p_annee:S.niv||'',p_programme:null}).catch(()=>{})}
+   const st=await rpc('mon_statut',{});RIC.statut=Object.assign({t:Date.now()},st||{});LS.set(STK,RIC.statut);
+   try{const prevPrem=RIC.isPremium();RIC.paiements=(await rpc('mes_paiements',{}))||[];LS.set('ri_cloud_pay',RIC.paiements)}catch(e){}
+   RIC.erreurServeur='';render();return true}
+  catch(e){RIC.erreurServeur=e.message;console.warn('RI compte',e.message);return false}};
  RIC.google=function(){if(window.RIAuth)window.RIAuth.show()};
  /* Les retours OAuth ne créent plus de session : passage obligatoire par RIAuth. */
  try{if(/(?:access_token|refresh_token|error_description)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -2713,11 +2715,15 @@ const RIC={
  RIC.compte=function(mode){if(!window.RIAuth||!window.RIAuth.allowed()){if(window.RIAuth)window.RIAuth.show();return}let o=$('#ricpt');if(o)o.remove();o=document.createElement('div');o.id='ricpt';o.className='pmod';mode=mode||'creer';
   if(RIC.session){const s=RIC.statut||{};const prem=RIC.isPremium();
    const PA=(RIC.paiements||LS.get('ri_cloud_pay',[])).slice(0,3).map(p=>`<div class="muted small" style="margin:4px 0">${p.statut==='a_verifier'?(p.operateur==='wave'&&/^cos-/.test(p.reference||'')?'⏳ Paiement Wave en attente':'⏳ En vérification'):p.statut==='valide'?'✅ Validé':'❌ Refusé'} · ${esc(p.plan_nom)} · ${fcfa(p.montant_xof)} · ${esc((OPS[p.operateur]||[p.operateur])[0])}${p.statut==='refuse'&&p.motif?' — '+esc(p.motif):''}</div>`).join('');
-   o.innerHTML=`<div class="pbox"><h3>👤 Mon compte</h3><div class="li" style="cursor:default"><span class="em">${RIC.estAnon()?'📱':'✉️'}</span><span class="tx"><b>${RIC.estAnon()?esc([s.prenom,s.nom].filter(Boolean).join(' ')||(S&&S.name)||'Élève')+' · accès sur ce téléphone':esc(RIC.session.email||'Compte connecté')}</b><small>${s.statut==='bloque'?'Compte bloqué : contacte l’administrateur':prem?(finPremium()?'⭐ Premium jusqu’au '+esc(finPremium()):'⭐ Premium'):'Version gratuite'}</small></span></div>${PA?`<div style="margin:8px 0"><b class="small">Mes paiements</b>${PA}</div>`:''}${!prem&&RIC.payOuvert()?`<button class="btn coral" style="width:100%;margin:6px 0" onclick="document.getElementById('ricpt').remove();RIC.payer()">💳 Passer Premium</button>`:''}<button class="btn light" style="width:100%;margin:6px 0" onclick="document.getElementById('ricpt').remove();RIC.code()">🎟️ J’ai un code d’activation</button>${RIC.estAnon()?`<div class="ri-envoi" style="margin:8px 0"><b class="small">⚠️ Ton accès est enregistré sur ce téléphone seulement.</b><div class="muted small" style="margin-top:4px">Si tu changes de téléphone ou effaces le navigateur, écris à l’administrateur avec ton code : il le réactivera. Pour ne rien perdre, tu peux aussi le relier à Google.</div><button class="btn light" style="width:100%;margin-top:8px" onclick="RIC.sauverAcces()">🔒 Sauvegarder mon accès avec Google</button></div>`:'<div class="muted small" style="margin:8px 0">Ton compte garde ton accès Premium. Il fonctionne sur 2 téléphones au maximum.</div>'}<div class="row2"><button class="btn light" id="ricRef">🔄 Actualiser</button><button class="btn light" id="ricOut">Se déconnecter</button></div><button class="btn light" style="width:100%;margin-top:8px" id="ricX">Fermer</button></div>`;
-   document.body.appendChild(o);$('#ricX',o).onclick=()=>o.remove();$('#ricRef',o).onclick=async()=>{await RIC.syncCompte();o.remove();toast(RIC.isPremium()?'⭐ Premium actif':'Compte à jour')};
+   o.innerHTML=`<div class="pbox"><h3>👤 Mon compte</h3><div class="li" style="cursor:default"><span class="em">${RIC.estAnon()?'📱':'✉️'}</span><span class="tx"><b>${RIC.estAnon()?esc([s.prenom,s.nom].filter(Boolean).join(' ')||(S&&S.name)||'Élève')+' · accès sur ce téléphone':esc(RIC.session.email||'Compte connecté')}</b><small>${s.statut==='bloque'?'Compte bloqué : contacte l’administrateur':prem?(finPremium()?'⭐ Premium jusqu’au '+esc(finPremium()):'⭐ Premium'):'Version gratuite'}</small></span></div>${PA?`<div style="margin:8px 0"><b class="small">Mes paiements</b>${PA}</div>`:''}${!prem&&RIC.payOuvert()?`<button class="btn coral" style="width:100%;margin:6px 0" onclick="document.getElementById('ricpt').remove();RIC.payer()">💳 Passer Premium</button>`:''}<button class="btn light" style="width:100%;margin:6px 0" onclick="document.getElementById('ricpt').remove();RIC.code()">🎟️ J’ai un code d’activation</button>${RIC.estAnon()?`<div class="ri-envoi" style="margin:8px 0"><b class="small">⚠️ Ton accès est enregistré sur ce téléphone seulement.</b><div class="muted small" style="margin-top:4px">Si tu changes de téléphone ou effaces le navigateur, écris à l’administrateur avec ton code : il le réactivera. Pour ne rien perdre, tu peux aussi le relier à Google.</div><button class="btn light" style="width:100%;margin-top:8px" onclick="RIC.sauverAcces()">🔒 Sauvegarder mon accès avec Google</button></div>`:'<div class="muted small" style="margin:8px 0">Ton compte garde ton accès Premium. Il fonctionne sur 2 téléphones au maximum.</div>'}<button class="btn light" style="width:100%;margin:6px 0" onclick="RIC.importerProgressionLocale()">📂 Reprendre mon ancienne progression sur cet appareil</button><div class="row2"><button class="btn light" id="ricRef">🔄 Actualiser</button><button class="btn light" id="ricOut">Se déconnecter</button></div><button class="btn light" style="width:100%;margin-top:8px" id="ricX">Fermer</button></div>`;
+   document.body.appendChild(o);$('#ricX',o).onclick=()=>o.remove();$('#ricRef',o).onclick=async()=>{const ok=await RIC.syncCompte();if(!ok){RIC.info('Synchronisation indisponible',RIC.erreurServeur||'Serveur non installé ou indisponible.');return}o.remove();toast(RIC.isPremium()?'⭐ Premium actif':'Compte à jour')};
    $('#ricOut',o).onclick=async()=>{const bo=$('#ricOut',o);if(RIC.estAnon()&&!bo.dataset.ok){bo.dataset.ok=1;bo.textContent='⚠️ Ton Premium sera perdu sur ce téléphone · toucher encore';return}try{const t=await token();if(t)await fetch(RIC.url+'/auth/v1/logout',{method:'POST',headers:Object.assign(H(),{Authorization:'Bearer '+t})})}catch(e){}logoutLocal();o.remove();render();toast('Déconnecté')};return}
   if(window.RIAuth)window.RIAuth.show();
  };
+ RIC.importerProgressionLocale=function(){if(!RICloud.uid())return;let ancien;try{ancien=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
+  if(!ancien){toast('Aucune ancienne progression locale trouvée.');return}
+  askRI('Ces données peuvent appartenir à une autre personne utilisant ce téléphone. Remplacer la progression locale de ton compte par cet ancien fichier ? Aucun paiement ni droit Premium ne sera importé.',function(){
+   localStorage.setItem(progressKey(),JSON.stringify(ancien));S=load();render();toast('Progression locale importée dans ton compte sur cet appareil.');});};
  function chipCompte(){if(RIC.session){const prem=RIC.isPremium();return `<button class="ri-acc ${prem?'p':''}" onclick="RIC.compte()">${prem?(finPremium()?'⭐ Premium · jusqu’au '+esc(finPremium()):'⭐ Premium'):'👤 Mon compte'}</button>`}return `<button class="ri-acc" onclick="RIC.compte('creer')">${RIC.cfg.google?'👤 Me connecter avec Google':'👤 Créer mon compte · se connecter'}</button>`}
 
 
@@ -2733,7 +2739,7 @@ const RIC={
  /* retour depuis Wave : on nettoie l'adresse et on suit l'activation quelques minutes */
  RIC.retourWave=function(){const m=location.search.match(/[?&]wave=(ok|erreur)/);if(!m)return;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   if(m[1]==='erreur'){RIC.info('Paiement non abouti','Le paiement Wave n’a pas été finalisé. Aucun montant n’a été validé : tu peux réessayer depuis « Passer Premium ».');return}
-  RIC.info('Paiement Wave reçu ✅','Ton accès Premium s’active dans quelques secondes, dès que Wave confirme le paiement.');let n=0;
+  RIC.info('Vérification du paiement','Le retour depuis Wave ne prouve pas un versement. Seule une validation du paiement peut activer ton accès.');let n=0;
   const t=setInterval(async()=>{n++;try{await RIC.syncCompte();await RIC.verifPaiement()}catch(e){}if(RIC.isPremium()||n>40){clearInterval(t);if(RIC.isPremium()){try{render()}catch(e){}toast('⭐ Premium activé')}}},3000)};
  setTimeout(()=>RIC.retourWave(),1500);
  /* ---------- code d'activation à usage unique (créé par l'administrateur dans le tableau de bord) ---------- */
@@ -2744,9 +2750,9 @@ const RIC={
   const msg=`Bonjour, je suis ${nom||'un élève'}${S&&S.fil?' ('+[S.fil,S.niv].filter(Boolean).join(' ')+')':''} sur Révision INFAS. J’ai payé ${P?'le '+P.nom+' ('+fcfa(P.prix_xof)+')':'mon accès Premium'}. Pouvez-vous m’envoyer mon code d’activation ? Numéro qui a payé : `;
   const wa=RIC.waAdmin(msg);
   o.innerHTML=`<div class="pbox"><h3>🎟️ Activer mon accès Premium</h3>
-   <div class="small" style="margin-bottom:8px">Tape le code reçu de l’administrateur (ex. <b>RI-7K4P-2M9X</b>).</div>
+   <div class="small" style="margin-bottom:8px">Tape le code reçu de l’administrateur (32 caractères, reçus de Fofana Mohamed).</div>
    ${RIC.session?'':`<label class="small" for="ricodeN" style="display:block;margin-bottom:4px"><b>Ton nom et prénom</b></label><input class="tin" id="ricodeN" autocomplete="name" maxlength="80" placeholder="Ex. Kouassi Awa" value="${esc(nom)}" style="margin-bottom:10px"><label class="small" for="ricodeT" style="display:block;margin-bottom:4px"><b>Ton code</b></label>`}
-   <input class="tin" id="ricodeT" autocapitalize="characters" autocomplete="one-time-code" placeholder="Ex. RI-7K4P-2M9X" maxlength="24" style="text-transform:uppercase;letter-spacing:1px;font-weight:700">
+   <input class="tin" id="ricodeT" autocapitalize="characters" autocomplete="one-time-code" placeholder="Colle ton code de 32 caractères" maxlength="80" style="text-transform:uppercase;letter-spacing:1px;font-weight:700">
    <div id="ricodeM" class="small" style="margin-top:8px;color:#c0392b"></div>
    <button class="btn coral" style="width:100%;margin-top:10px" id="ricodeOk">Activer mon code</button>
    <div class="ri-envoi" style="margin-top:14px"><div><b>Tu as déjà payé ?</b></div><div class="muted small" style="margin-top:4px">Écris à l’administrateur pour recevoir ton code d’activation Premium.</div>
@@ -2764,14 +2770,14 @@ const RIC={
   $('#ricodeOk',o).onclick=async()=>{const v=T.value.trim();if(v.replace(/[^0-9a-z]/gi,'').length<4){M.textContent=RAISON.format;return}const b=$('#ricodeOk',o);b.disabled=true;b.textContent='Vérification…';M.textContent='';
    if(!(await invite())){b.disabled=false;b.textContent='Activer mon code';return}
    const nomE=(N&&N.value.trim())||[(RIC.statut||{}).prenom,(RIC.statut||{}).nom].filter(Boolean).join(' ')||(S&&S.name)||'';
-   try{let r;try{r=await RIC.rpc('utiliser_code',{p_code:v,p_nom:nomE})}catch(e){if(!/function|PGRST202|404/.test(String(e&&e.message)))throw e;r=await RIC.rpc('utiliser_code',{p_code:v})}if(r&&r.ok){track('code_active',{plan:r.plan});o.remove();try{await RIC.syncCompte()}catch(e){}if(typeof render==='function')render();
+   try{const r=await RIC.rpc('utiliser_code',{p_code:v,p_nom:nomE});if(r&&r.ok){track('code_active',{plan:r.plan});o.remove();try{await RIC.syncCompte()}catch(e){}if(typeof render==='function')render();
      toast(`⭐ Premium activé : ${r.plan||'pass'} jusqu’au ${new Date(r.fin).toLocaleDateString('fr-FR')}`)}
     else{M.textContent=RAISON[r&&r.raison]||'Code refusé.';b.disabled=false;b.textContent='Activer mon code'}}
    catch(e){M.textContent=/function|404|PGRST/.test(String(e&&e.message))?'L’activation par code n’est pas encore ouverte.':'Pas de connexion : réessaie dans un instant.';b.disabled=false;b.textContent='Activer mon code'}}};
  RIC.payer=function(planId){if(!RIC.session){RIC.code(planId);return}if(!RIC.payOuvert()){RIC.code();return}
   const c=RIC.cfg.paiement,ops=Object.keys(OPS).filter(k=>opOk(c,k)),plans=RIC.cfg.plans;let plan=planId&&plans.find(p=>p.id===planId)?planId:plans[0].id,op=ops[0];
   let o=$('#ripayer');if(o)o.remove();o=document.createElement('div');o.id='ripayer';o.className='pmod';document.body.appendChild(o);
-  const draw=()=>{const P=plans.find(p=>p.id===plan),num=(c.numeros||{})[op]||'',auto=op==='wave'&&waveOn(c),lien=op==='wave'&&P.prix_xof>0?(c.wave_lien||'https://pay.wave.com/m/M_ci_kAcBVdk53ehz/c/ci/')+'?amount='+P.prix_xof:'';
+  const draw=()=>{const P=plans.find(p=>p.id===plan),num=(c.numeros||{})[op]||'',auto=op==='wave'&&waveOn(c),lien=op==='wave'&&P.prix_xof>0?(/^https:\/\/pay[.]wave[.]com\//.test(c.wave_lien||'')?c.wave_lien+'?amount='+P.prix_xof:''):'';
    o.innerHTML=`<div class="pbox"><h3>💳 Payer mon accès Premium</h3>
     <button class="ri-lien" id="riCodeOn" style="display:block;margin:0 0 8px">🎟️ J’ai déjà un code d’activation</button>
     <div class="small" style="font-weight:700;margin:6px 0">1. Choisis ton pass</div>
@@ -2877,16 +2883,11 @@ ${auto?`    <div class="ri-envoi"><div>Tu paies <b>${fcfa(P.prix_xof)}</b> direc
  /* « En ce moment » : 29/11/2026 (egress Supabase) : un seul signal de présence (je_suis_la_tout = je_suis_la + je_suis_la_nom),
     toutes les 4 min tant que l'appli est ouverte et visible (le tableau de bord compte les 5 dernières minutes).
     Fonction pas encore créée dans Supabase (SQL supabase/egress/1_un_seul_signal.sql) : les deux anciens signaux, 24 h avant de réessayer. */
- let lastPres=0;const PV='ri_cloud_pres_ancien';
- RIC.presence=async function(force){if(RIC.off()||RIC.pause()||document.hidden||!navigator.onLine)return;const now=Date.now();if(!force&&now-lastPres<220e3)return;lastPres=now;
-  try{const h=H();if(RIC.session){try{const t=await token();if(t)h.Authorization='Bearer '+t}catch(e){}}
-   const nom=String(S&&S.name||'').trim().slice(0,60)||null,fil=S&&S.fil||null,niv=S&&S.niv||null,fb=fil?filBase(fil):null,app=device();
-   const env=(fn,b,hh)=>fetch(RIC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:hh||h,body:JSON.stringify(b),keepalive:true}).then(vu402);
-   if(now-LS.get(PV,0)>24*3600e3){let r=await env('je_suis_la_tout',{p_appareil:app,p_nom:nom,p_fil:fil,p_filiere:fb,p_niv:niv});
-    if(!r.ok&&h.Authorization&&r.status===401)r=await env('je_suis_la_tout',{p_appareil:app,p_nom:nom,p_fil:fil,p_filiere:fb,p_niv:niv},H());
-    if(r.ok||r.status!==404)return;LS.set(PV,now)}
-   if(RIC.pause())return;
-   await env('je_suis_la',{p_appareil:app,p_filiere:fb,p_annee:niv});await env('je_suis_la_nom',{p_appareil:app,p_nom:nom,p_fil:fil,p_niv:niv})}catch(e){}};
+ let lastPres=0;
+ RIC.presence=async function(force){if(RIC.off()||RIC.pause()||document.hidden||!navigator.onLine||!RICloud.uid())return;const now=Date.now();if(!force&&now-lastPres<220e3)return;
+  try{const nom=String(S&&S.name||'').trim().slice(0,60),fil=S&&S.fil||'',niv=S&&S.niv||'',fb=fil?filBase(fil):'';
+   const r=await RIC.rpc('je_suis_la_tout',{p_appareil:device(),p_nom:nom,p_fil:fil,p_filiere:fb,p_niv:niv});if(r?.ok)lastPres=now;}catch(e){}};
+ window.addEventListener('ri-cloud-account-change',()=>{lastPres=0;});
  setTimeout(()=>RIC.presence(true),3000);setInterval(()=>RIC.presence(),240e3);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)RIC.presence()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)RIC.verifPaiement()});window.addEventListener('focus',()=>RIC.verifPaiement());
@@ -3379,8 +3380,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  let C=null;                       // compo en cours : {code,titre,mid,k,mode,chrono_min,date_limite,nom,ids,t0,etat}
  const enFil=()=>!!(C&&C.lance&&FILS&&FILS.mode==='compo'&&FILS.compo===C.code);
  window.riCompo=()=>C;
- async function rpc(fn,args){const r=await fetch(RIC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:RIC.key,'Content-Type':'application/json'},body:JSON.stringify(args)});
-  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));return r.json()}
+ const rpc=(fn,args,owner)=>RIC.rpc(fn,args,owner);
  const fmtDate=d=>{try{return new Date(d).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return String(d)}};
 
  /* ---------- accès : la gratuité ne vaut que pour le sujet du lien, pendant la compo ---------- */
@@ -3415,25 +3415,28 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  window.riCompoAutres=voirAutres;
 
  /* ---------- ouvrir un lien ---------- */
- async function ouvrir(code){C=C||{code};[0,800,1600,3000,5000].forEach(t=>setTimeout(cacherNote,t));boite(`<h3>${T('cp.load','⏳ Ouverture de la composition…')}</h3>`);let d;
-  try{const P=PRE&&PRE.code===code?PRE.p:null;PRE=null;d=await (P||rpc('compo_lire',{p_code:code,p_appareil:RIC.device()}))}
+ async function ouvrir(code){const owner=RICloud.uid();if(!owner){RIAuth.show();return}C=C||{code,owner};[0,800,1600,3000,5000].forEach(t=>setTimeout(cacherNote,t));boite(`<h3>${T('cp.load','⏳ Ouverture de la composition…')}</h3>`);let d;
+  try{const P=PRE&&PRE.code===code?PRE.p:null;PRE=null;d=await (P||rpc('compo_lire',{p_code:code,p_appareil:RIC.device()},owner));if(RICloud.uid()!==owner)return}
   catch(e){if(/^402 /.test(e.message||''))message(T('cp.q.h','⏳ Composition momentanément indisponible'),T('cp.q','Le serveur des compositions est surchargé pour le moment. Réessaie un peu plus tard avec le même lien.'),code);
    else message(T('cp.err.h','📶 Composition indisponible'),T('cp.err','Impossible d’ouvrir la composition. Vérifie ta connexion Internet puis réessaie.'),code);return}
   if(!d||!d.ok){LS.set(PK,'');
    if(d&&d.raison==='terminee')message(T('cp.fin.h','⏰ Composition terminée'),(d.titre?'<b>'+esc(d.titre)+'</b><br>':'')+T('cp.fin','Cette composition est close : il n’est plus possible de composer.'));
    else message(T('cp.inv.h','🔗 Lien invalide'),T('cp.inv','Cette composition n’existe pas. Vérifie le lien reçu.'));return}
   if(/^xaux/i.test(d.mid||'')&&!(S&&S.fil==='AUX')){LS.set(PK,'');message(T('cp.aux.h','🩹 Composition des auxiliaires'),T('cp.aux','Cette composition est réservée aux élèves inscrits « Auxiliaire de santé ». Choisis cette filière dans ton profil pour la faire.'));return}
+  if(d.protocole!=='serveur-v1'||!Array.isArray(d.qids)){message('Mise à jour du serveur requise','Cette composition ne fournit pas le protocole de notation attendu.');return}
   const m=MATI[d.mid];if(!m){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.nos','Le sujet de cette composition n’est plus dans l’appli.'));return}
   try{const p=typeof plusPret==='function'&&plusPret(d.mid);if(p)await p}catch(e){}
   const L=sujets(d.mid);let k=-1;
   if(d.sujet_titre){if(L[d.k]&&sujTitre(d.mid,d.k)===d.sujet_titre)k=d.k;else k=L.findIndex((x,i)=>sujTitre(d.mid,i)===d.sujet_titre)}else if(L[d.k])k=d.k;
   if(k<0){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.nos','Le sujet de cette composition n’est plus dans l’appli.'));return}
-  if(d.deja){LS.set(PK,'');C={code:d.code,mid:d.mid,k};message(T('cp.deja.h','✅ Compo déjà effectuée'),(d.titre?'<b>'+esc(d.titre)+'</b><br>':'')+T('cp.deja','Tu as déjà effectué cette composition sur ce téléphone.')+ouHTML(d.mid,k));return}
+  if(d.deja){LS.set(PK,'');C={code:d.code,mid:d.mid,k};message(T('cp.deja.h','✅ Compo déjà effectuée'),(d.titre?'<b>'+esc(d.titre)+'</b><br>':'')+T('cp.deja','Tu as atteint la limite de tentatives pour ce compte.')+ouHTML(d.mid,k));return}
   const ids=L[k].filter(id=>QI[id]&&!(typeof isNC==='function'&&isNC(QI[id])));
+  if(JSON.stringify(ids)!==JSON.stringify(d.qids)||ids.some(id=>!['qcm','vf'].includes(QI[id].t))){message('Sujet différent de la composition','La liste des questions ne correspond pas au serveur. Actualise l’application ou contacte Fofana Mohamed.');return}
   const dec=Date.parse(d.maintenant)?Date.parse(d.maintenant)-Date.now():0;
-  C={code:d.code,titre:d.titre||'',mid:d.mid,k,mode:d.mode||'gratuit',chrono_min:d.chrono_min||0,fin:d.date_limite?Date.parse(d.date_limite)-dec:0,ids,sujet:sujTitre(d.mid,k),
+  C={owner,code:d.code,titre:d.titre||'',mid:d.mid,k,mode:d.mode||'gratuit',chrono_min:d.chrono_min||0,fin:d.date_limite?Date.parse(d.date_limite)-dec:0,ids,sujet:sujTitre(d.mid,k),
    v2:'recompo' in d,recompo:!!d.recompo,essais:+d.essais||0,meilleure:d.meilleure!=null?+d.meilleure:null};
   presenter()}
+ window.riCompoOuvrir=ouvrir;
  function presenter(){const m=MATI[C.mid],nom=String(LS.get(NK,'')||S.name||'').trim();
   const mode=C.mode==='gratuit'?T('cp.m.g','🎁 Composition gratuite : réponses et explications ouvertes'):C.mode==='reponses'?T('cp.m.r','🎁 Réponses gratuites · explications réservées aux élèves Premium'):'';
   const o=boite(`<div class="muted small" style="font-weight:700;letter-spacing:.04em">${T('cp.lbl','📝 COMPOSITION')}</div><h3 style="margin-top:4px">${esc(C.titre||C.sujet)}</h3>
@@ -3442,16 +3445,29 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    <label class="small" style="font-weight:700" for="cpNom">${T('cp.nom','Ton nom et prénom')}</label>
    <input class="tin" id="cpNom" maxlength="80" autocomplete="name" value="${esc(nom)}" placeholder="${esc(Tx('cp.nom.ph','Ex. Koné Awa'))}" style="width:100%;margin:6px 0 4px">
    ${C.recompo&&C.essais?`<div class="fb good" style="margin:0 0 8px;padding:8px 10px"><div class="small">${T('cp.deja.n','🔁 Tu as déjà composé {n} fois{m}.',{n:C.essais,m:C.meilleure!=null?Tx('cp.deja.m',' · meilleure note {x}/20',{x:String(C.meilleure).replace('.',',')}):''})}</div></div>`:''}
-   <div class="muted small" style="margin-bottom:10px">${C.recompo?T('cp.info.re','Ta note sera enregistrée avec ce nom. Tu peux recomposer autant de fois que tu veux : chaque copie est enregistrée.'):T('cp.info','Ta note sera enregistrée avec ce nom. Une seule compo par téléphone.')}</div>
+   <div class="muted small" style="margin-bottom:10px">${C.recompo?T('cp.info.re','Chaque tentative est enregistrée sur ton compte, dans la limite fixée par l’administrateur.'):T('cp.info','Ta note sera enregistrée avec ce nom. Une seule tentative par compte.')}</div>
    <button class="btn coral" data-cp="go" style="width:100%">${T('cp.go','▶ Commencer la composition')}</button>${autresBtn()}`);
   lier(o);const inp=$('#cpNom',o);$('[data-cp="go"]',o).onclick=()=>{const v=String(inp.value||'').replace(/\s+/g,' ').trim();if(v.length<2){toast(Tx('cp.nom.vide','Écris ton nom pour commencer'));inp.focus();return}lancer(v)}}
- function lancer(nom){C.nom=nom;LS.set(NK,nom);LS.set(PK,'');if(C.fin&&C.fin<Date.now()){message(T('cp.fin.h','⏰ Composition terminée'),T('cp.fin','Cette composition est close : il n’est plus possible de composer.'));C=null;return}
-  fermer();C.lance=true;C.t0=Date.now();
-  startFil(C.mid,C.ids.slice(),(C.titre?C.titre+' · ':'')+C.sujet,'compo',C.k,{min:C.chrono_min||0});
-  if(!FILS||FILS.mode!=='compo'){C=null;return}          /* mode « normal » sans accès : l'offre Premium s'est affichée */
-  FILS.compo=C.code;if(C.fin&&(!FILS.end||C.fin<FILS.end))FILS.end=C.fin;
-  if(!FILS.min&&FILS.end)FILS.min=Math.max(1,Math.round((FILS.end-Date.now())/60000));
-  filChrono();render();window.scrollTo(0,0)}
+ async function lancer(nom){const active=C;if(!active||active.demarrage)return;active.demarrage=true;LS.set(NK,nom);
+  try{const d=await rpc('compo_demarrer',{p_code:active.code,p_appareil:RIC.device(),p_nom:nom},active.owner);
+   if(C!==active||RICloud.uid()!==active.owner)return;
+   if(!d?.ok){message('Démarrage refusé',d?.raison==='essais'?'La limite de tentatives de ce compte est atteinte.':d?.raison==='appareils'?'Ce compte utilise déjà deux appareils.':'Cette composition est terminée ou indisponible.');return}
+   if(JSON.stringify(d.qids)!==JSON.stringify(active.ids))throw new Error('Le sujet du serveur a changé. Contacte Fofana Mohamed.');
+   const dec=Date.parse(d.maintenant)-Date.now(),fin=Date.parse(d.fin_autorisee)-dec;
+   if(!Number.isFinite(fin)||fin<=Date.now())throw new Error('Le temps de cette tentative est écoulé.');
+   const saved=LS.get('ri_compo_tentative:'+d.tentative,null);
+   Object.assign(active,{nom,tentative:d.tentative,lance:true,fin,t0:Date.parse(d.debut_at)-dec});
+   LS.set(PK,active.code);fermer();
+   startFil(active.mid,active.ids.slice(),(active.titre?active.titre+' · ':'')+active.sujet,'compo',active.k,{min:active.chrono_min||0});
+   if(!FILS||FILS.mode!=='compo')return;
+   if(saved&&JSON.stringify(saved.ids)===JSON.stringify(active.ids)){FILS.ans=saved.ans||{};FILS.ok=Object.values(FILS.ans).filter(a=>a.ok&&!a.pending).length;}
+   FILS.compo=active.code;FILS.end=fin-2000; // marge d'envoi, jamais une prolongation côté serveur
+   filChrono();render();window.scrollTo(0,0);
+  }catch(e){if(C===active)message('Composition non démarrée',esc(e.message),active.code)}finally{active.demarrage=false}}
+ function sauvegarder(){if(!enFil()||!C.tentative||RICloud.uid()!==C.owner)return;
+  LS.set('ri_compo_tentative:'+C.tentative,{ids:C.ids,ans:FILS.ans});}
+ const _repCompo=filRep;filRep=function(){const r=_repCompo.apply(this,arguments);sauvegarder();return r};
+ window.addEventListener('ri-cloud-account-change',()=>{C=null;fermer();});
 
  /* ---------- première visite : le sujet s'ouvre sans passer par l'écran d'accueil ---------- */
  const _render=render;render=function(){if(C&&C.lance&&VIEW==='fil'&&FILS&&FILS.mode==='compo'&&!S.onb&&SCREENS.fil){const o=SCREENS.fil.onb;SCREENS.fil.onb=1;try{return _render.apply(this,arguments)}finally{SCREENS.fil.onb=o}}return _render.apply(this,arguments)};
@@ -3460,34 +3476,38 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  function nb(){const ids=FILS.ids.filter(id=>QI[id]&&!(typeof isNC==='function'&&isNC(QI[id])));return{n:ids.length,ok:ids.filter(id=>FILS.ans[id]&&FILS.ans[id].ok&&!FILS.ans[id].pending).length}}
  function file(){return LS.get(QK,[])}
  let occupe=0,encore=0;
- async function vider(){if(occupe){encore=1;return}if(!file().length)return;occupe=1;try{do{encore=0;const L=file(),faits=new Set();
-   for(const x of L){const moi=C&&C.envoi&&C.envoi.p_code===x.p_code;
-    try{const r=await rpc(x.p_cle?'compo_envoyer_copie':'compo_envoyer',x);faits.add(x.p_code+'|'+x.p_appareil+'|'+(x.p_cle||''));if(moi)C.etat=r&&r.ok?(r.deja?'deja':'ok'):(r&&r.raison==='terminee'?'terminee':'refus')}
-    catch(e){if(moi)C.etat='err'}}
-   if(faits.size)LS.set(QK,file().filter(x=>!faits.has(x.p_code+'|'+x.p_appareil+'|'+(x.p_cle||''))))}while(encore&&file().length)}finally{occupe=0}maj()}
- function envoyer(){const s=nb();const x={p_code:C.code,p_appareil:RIC.device(),p_nom:C.nom,p_bonnes:s.ok,p_total:Math.max(1,s.n),p_duree_s:Math.round((Date.now()-C.t0)/1000)};
-  if(C.v2)x.p_cle=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  C.envoi=x;C.etat='envoi';C.note=Math.round(s.ok/Math.max(1,s.n)*200)/10;LS.set(QK,file().filter(y=>C.recompo?y.p_cle!==x.p_cle:y.p_code!==x.p_code).concat([x]));vider()}
+ async function vider(){const owner=RICloud.uid();if(!owner)return;if(occupe){encore=1;return}if(!file().length)return;occupe=1;
+  try{do{encore=0;const L=RICloud.store.get(QK,[],owner),faits=new Set();
+   for(const x of L){if(RICloud.uid()!==owner)break;const active=C,moi=active?.tentative===x.p_tentative;
+    try{const r=await rpc('compo_remettre',x,owner);if(r?.ok||r?.raison==='terminee')faits.add(x.p_tentative);
+     if(moi&&C===active){active.etat=r?.ok?'ok':r?.raison==='terminee'?'terminee':'refus';if(r?.ok){active.note=r.note;active.bonnes=r.bonnes;active.total=r.total;}}}
+    catch(e){if(moi&&C===active){active.etat='err';active.erreur=e.message;}break}}
+   if(faits.size)RICloud.store.set(QK,RICloud.store.get(QK,[],owner).filter(x=>!faits.has(x.p_tentative)),owner);
+  }while(encore&&RICloud.uid()===owner&&file().length)}finally{occupe=0}maj()}
+ function envoyer(){if(!C?.tentative||RICloud.uid()!==C.owner)return;
+  try{sauvegarder();const x={p_tentative:C.tentative,p_reponses:RICloud.reponses(C.ids,QI,FILS.ans)};
+   C.envoi=x;C.etat='envoi';LS.set(QK,file().filter(y=>y.p_tentative!==x.p_tentative).concat([x]));vider();
+  }catch(e){C.etat='err';C.erreur=e.message;}}
  function maj(){const b=document.getElementById('filBilan');if(b&&enFil())b.innerHTML=filBilanHTML()}
  window.riCompoRenvoyer=()=>{if(C)C.etat='envoi';maj();vider()};
  window.riCompoRemettre=()=>{if(!enFil()||FILS.fin)return;const o=$('#riremise');if(o)o.remove();FILS.expire=true;clearInterval(FILT);render()};
  const _fin=filFin;filFin=function(){const avant=FILS&&FILS.fin;const r=_fin.apply(this,arguments);if(enFil()&&FILS.fin&&!avant&&!C.envoi)envoyer();return r};
  const _bil=filBilanHTML;filBilanHTML=function(){if(!enFil())return _bil.apply(this,arguments);const h=_bil.apply(this,arguments);
   if(!FILS.fin)return h+`<div class="center" style="margin-top:10px"><button class="btn light" onclick="riCompoDemanderRemise()">${T('cp.remettre','🏁 Terminer la compo maintenant')}</button></div>`;
-  const s=nb(),sc=Math.round(s.ok/Math.max(1,s.n)*200)/10,e=C.etat;
+  const s=nb(),sc=C.note??Math.round(s.ok/Math.max(1,s.n)*200)/10,e=C.etat;
   const st=e==='ok'||e==='deja'?`<div class="fb good" style="margin-top:10px"><div class="h">${T('cp.ok','✅ Compo effectuée avec succès avec la note de {n}/20',{n:String(sc).replace('.',',')})}</div>${ouHTML(C.mid,C.k)}</div>`
-   :e==='err'?`<div class="fb bad" style="margin-top:10px"><div class="h">${T('cp.ko','📶 Compo effectuée avec la note de {n}/20 · pas de connexion : la note sera enregistrée dès le retour du réseau',{n:String(sc).replace('.',',')})}</div><button class="btn light" style="margin-top:8px" onclick="riCompoRenvoyer()">${T('cp.re','🔄 Réessayer')}</button></div>`
+   :e==='err'?`<div class="fb bad" style="margin-top:10px"><div class="h">Copie conservée sur ce compte, mais non enregistrée au serveur. Une remise après l’échéance sera refusée. ${esc(C.erreur||'Réessaie avant la fin du temps.')}</div><button class="btn light" style="margin-top:8px" onclick="riCompoRenvoyer()">${T('cp.re','🔄 Réessayer')}</button></div>`
    :e==='terminee'?`<div class="fb bad" style="margin-top:10px"><div class="h">${T('cp.tard','⏰ Compo terminée après la clôture : la note n’a pas été enregistrée')}</div></div>`
    :e==='refus'?`<div class="fb bad" style="margin-top:10px"><div class="h">${T('cp.refus','⚠️ La note n’a pas pu être enregistrée')}</div></div>`
    :`<div class="muted small" style="margin-top:10px">${T('cp.envoi','⏳ Enregistrement de ta note…')}</div>`;
-  return `<div class="card sf center"><h3>${T('cp.fini','🏁 Composition terminée')}</h3><div class="muted small">${esc(C.nom)}</div><div style="font-size:28px;font-weight:800">${sc}/20</div><div class="muted">${T('fil.score','{ok} bonne(s) réponse(s) sur {n}',{ok:s.ok,n:s.n})}</div>${st}
+  return `<div class="card sf center"><h3>${T('cp.fini','🏁 Composition terminée')}</h3><div class="muted small">${esc(C.nom)}</div><div style="font-size:28px;font-weight:800">${sc}/20</div><div class="muted">${C.note!=null?'Note calculée par le serveur':'Estimation locale — non validée'} · ${T('fil.score','{ok} bonne(s) réponse(s) sur {n}',{ok:C.bonnes??s.ok,n:C.total??s.n})}</div>${st}
    ${C.recompo&&!(C.fin&&C.fin<Date.now())?`<button class="btn" style="margin-top:12px;width:100%" onclick="riCompoRecomposer()">${T('cp.recomp','🔄 Recomposer ce sujet')}</button>`
     :`<button class="btn" id="riReprendre" style="margin-top:12px;width:100%" onclick="riCompoReprendre()">${T('cp.reprendre','🔁 Reprendre ce sujet')}</button><div class="muted small" style="margin-top:4px">${T('cp.reprendre.s','Pour t’entraîner : ta note de compo reste celle-ci.')}</div>`}
    <button class="btn coral" style="margin-top:8px;width:100%" onclick="riCompoAutres()">${T('cp.autres','📚 Voir d’autres sujets')}</button></div>`};
  /* compo « recomposer plusieurs fois » : nouvelle copie, même nom, même chrono ; la copie précédente reste enregistrée (ou en file d'envoi) */
- window.riCompoRecomposer=function(){if(!C||!C.recompo||!enFil()||!FILS.fin)return;const nom=C.nom;
+ window.riCompoRecomposer=function(){if(!C||!C.recompo||!enFil()||!FILS.fin||C.etat!=='ok')return;const nom=C.nom;
   if(C.envoi&&C.note!=null&&(C.meilleure==null||C.note>C.meilleure))C.meilleure=C.note;C.essais=(C.essais||0)+1;
-  C.envoi=null;C.etat=null;C.lance=false;clearInterval(FILT);FILS=null;lancer(nom)};
+  C.envoi=null;C.etat=null;C.note=null;C.tentative=null;C.lance=false;clearInterval(FILT);FILS=null;lancer(nom)};
  /* « Reprendre ce sujet » (compo sans recomposition) : les mêmes questions en entraînement, sur la même page, en haut ; rien n'est envoyé */
  window.riCompoReprendre=function(){if(!C||!enFil()||!FILS.fin)return;const mid=C.mid,ids=C.ids.slice(),k=C.k,lab=(C.titre?C.titre+' · ':'')+C.sujet;
   C=null;fermer();if(NOTE){document.body.appendChild(NOTE);NOTE=null}clearInterval(FILT);FILS=null;LS.set(PK,'');
@@ -3502,19 +3522,14 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  const _rec=filRecommencer;filRecommencer=function(){if(enFil())return;return _rec.apply(this,arguments)};
 
  /* ---------- au démarrage : lien ?compo=CODE (gardé si la page se recharge avant de commencer) ---------- */
- let code='';try{code=String(new URLSearchParams(location.search).get('compo')||'').trim().toUpperCase()}catch(e){}
- if(code&&/^[A-Z0-9]{4,12}$/.test(code)){LS.set(PK,code);try{const u=new URLSearchParams(location.search);u.delete('compo');history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:'')+location.hash)}catch(e){}}
- else code=String(LS.get(PK,'')||'');
- /* lien de compo : la fiche est demandée tout de suite (pendant que l'appli se charge), le sujet est préchargé,
-    et une fenêtre « Ouverture… » s'affiche dès que la page existe */
  let PRE=null;
- if(code&&/^[A-Z0-9]{4,12}$/.test(code)&&!window.PORTAIL_EDITOR){try{PRE={code,p:rpc('compo_lire',{p_code:code,p_appareil:RIC.device()})};
-   PRE.p.then(d=>{try{if(d&&d.ok&&d.mid&&typeof plusPret==='function')plusPret(d.mid)}catch(e){}}).catch(()=>{})}catch(e){PRE=null}
-  const tot=()=>{if(!document.body){setTimeout(tot,30);return}if(!window.PORTAIL_READY&&!$('#ricompo'))boite(`<h3>${T('cp.load','⏳ Ouverture de la composition…')}</h3>`)};tot()}
- (function w(){if(!window.PORTAIL_READY){setTimeout(w,60);return}
-  if((typeof EDITMODE!=='undefined'&&EDITMODE)||window.PORTAIL_EDITOR)return;   /* Studio : pas de compo */
-  setTimeout(vider,1500);addEventListener('online',vider);
-  if(code&&/^[A-Z0-9]{4,12}$/.test(code))ouvrir(code)})();
+ function lien(){let code=String(new URLSearchParams(location.search).get('compo')||LS.get(PK,'')||'').trim().toUpperCase();
+  if(/^[A-F0-9]{12}$/.test(code)){LS.set(PK,code);ouvrir(code)}}
+ (function w(){if(!window.PORTAIL_READY){setTimeout(w,100);return}
+  if((typeof EDITMODE!=='undefined'&&EDITMODE)||window.PORTAIL_EDITOR)return;
+  vider();addEventListener('online',vider);lien();})();
+ let compteCompo=RICloud.uid();
+ window.addEventListener('ri-auth-session',()=>{const next=RICloud.uid(),change=next!==compteCompo;compteCompo=next;if(window.PORTAIL_READY&&next&&change){vider();lien();}});
 })();
 
 /* ======================= APPLI INSTALLÉE OU NON (supabase/installations) =======================
@@ -3533,9 +3548,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  async function signaler(force){if(RIC.off()||!navigator.onLine)return;const mode=isStandalone()?'icone':'navigateur',inst=etat(),k=mode+'|'+inst,L=RIC.LS.get('ri_inst_sig',{})||{};
   if(!force&&L.k===k&&Date.now()-(L.t||0)<6*36e5)return;
   const args={p_appareil:RIC.device(),p_mode:mode,p_installe:inst,p_plateforme:isIOS()?'ios':/android/i.test(navigator.userAgent)?'android':'autre'};
-  try{let ok=false;if(RIC.session&&RIC.rpc){try{await RIC.rpc('app_installee',args);ok=true}catch(e){}}
-   if(!ok){const r=await fetch(RIC.url+'/rest/v1/rpc/app_installee',{method:'POST',headers:{apikey:RIC.key,'Content-Type':'application/json'},body:JSON.stringify(args)});ok=r.ok}
-   if(ok)RIC.LS.set('ri_inst_sig',{k,t:Date.now()})}catch(e){}}
+  try{const r=await RIC.rpc('app_installee',args);if(r?.ok)RIC.LS.set('ri_inst_sig',{k,t:Date.now()})}catch(e){}}
  addEventListener('beforeinstallprompt',()=>{RELATED=false;if(S.installed){S.installed=0;save()}setTimeout(()=>signaler(),3000)});   /* Chrome propose l'installation : l'appli n'est pas (plus) installée */
  addEventListener('appinstalled',()=>{RELATED=true;setTimeout(()=>signaler(true),500)});
  setInterval(()=>{if(!document.hidden)instAsk()},6e5);
@@ -3808,8 +3821,8 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    RÉPONSES AUX SIGNALEMENTS · l'administrateur répond depuis le tableau de bord ; l'élève qui a signalé la voit à l'accueil
    ========================================================= */
 (function(){
- const LK='ri_tps';let vu=Date.now();
- const lire=()=>{try{return +(localStorage.getItem(LK)||0)||0}catch(e){return 0}},ecrire=v=>{try{localStorage.setItem(LK,String(Math.max(0,Math.round(v))))}catch(e){}};
+ const LK='ri_tps';let vu=Date.now();window.addEventListener('ri-cloud-account-change',()=>{vu=Date.now();});
+ const lire=()=>RIC.LS.get(LK,0),ecrire=v=>RIC.LS.set(LK,Math.max(0,Math.round(v)));
  function compter(){if(document.hidden){vu=Date.now();return}const t=Date.now(),d=Math.min(60,(t-vu)/1000);vu=t;if(d>0)ecrire(lire()+d)}
  function envoyer(min){try{compter();const v=lire();if(v<(min||300)||typeof RIC==='undefined'||!RIC.track||(RIC.off&&RIC.off()))return;ecrire(0);RIC.track('temps',{s:Math.min(3600,Math.round(v))})}catch(e){}}
  setInterval(()=>{compter();if(lire()>=300)envoyer(300)},30e3);
@@ -3817,14 +3830,13 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  window.riTemps={compter,envoyer,lire};
 
  const VK='ri_rep_vus';
- const vus=()=>{try{return JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){return[]}};
- let dern=0,enCours=false;
+ const vus=()=>RIC.LS.get(VK,[]);
+ let dern=0,enCours=false;window.addEventListener('ri-cloud-account-change',()=>{dern=0;});
  async function verifier(force){try{
   if(enCours||typeof RIC==='undefined'||!RIC.url||!RIC.key||(RIC.off&&RIC.off())||!navigator.onLine)return;const t=Date.now();if(!force&&t-dern<10*60e3)return;dern=t;enCours=true;
-  const r=await fetch(RIC.url+'/rest/v1/rpc/mes_reponses_signalements',{method:'POST',headers:{apikey:RIC.key,'Content-Type':'application/json'},body:JSON.stringify({p_appareil:RIC.device()})});
-  if(!r.ok)return;const L=await r.json();if(!Array.isArray(L))return;const V=vus();window.__riReps=L;const n=L.filter(x=>x&&x.id&&!V.includes(x.id));if(n.length)montrer(n)}catch(e){}finally{enCours=false}}
- function montrer(L){const x=L[0];if(!x||document.getElementById('rirepo'))return;
-  if(/[?&]compo=/.test(location.search)||document.getElementById('rinom')||!(S&&S.onb)){setTimeout(()=>montrer(L),8000);return}
+  const L=await RIC.rpc('mes_reponses_signalements',{p_appareil:RIC.device()});if(!Array.isArray(L))return;const V=vus();window.__riReps=L;const n=L.filter(x=>x&&x.id&&!V.includes(x.id));if(n.length)montrer(n)}catch(e){}finally{enCours=false}}
+ function montrer(L,owner=RICloud.uid()){if(!owner||RICloud.uid()!==owner)return;const x=L[0];if(!x||document.getElementById('rirepo'))return;
+  if(/[?&]compo=/.test(location.search)||document.getElementById('rinom')||!(S&&S.onb)){setTimeout(()=>montrer(L,owner),8000);return}
   const m=(typeof matOf==='function'&&matOf(x.mat))||{},cor=x.type==='corrigee';
   const o=document.createElement('div');o.id='rirepo';o.className='pmod';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML=`<div class="pbox"><div style="font-size:38px;text-align:center;line-height:1">📩</div>
@@ -3835,7 +3847,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    <div style="background:var(--tint,#f3f6f5);border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.45;white-space:pre-wrap">${esc(x.reponse||'')}</div>
    <div class="row2" style="margin-top:14px"><button class="btn coral" id="rirepoOk">${esc(Tx('rep.ok','J’ai compris'))}</button>${x.qid&&QI[x.qid]?`<button class="btn light" id="rirepoQ">${esc(Tx('rep.voir','Voir la question'))}</button>`:''}</div></div>`;
   document.body.appendChild(o);
-  const fini=()=>{const V=vus();if(!V.includes(x.id))V.push(x.id);try{localStorage.setItem(VK,JSON.stringify(V.slice(-200)))}catch(e){}o.remove();try{RIC.track&&RIC.track('reponse_lue',{type:x.type||''})}catch(e){}const reste=L.slice(1);if(reste.length)setTimeout(()=>montrer(reste),600)};
+  const fini=()=>{if(RICloud.uid()!==owner){o.remove();return}const V=vus();if(!V.includes(x.id))V.push(x.id);RIC.LS.set(VK,V.slice(-200));o.remove();try{RIC.track&&RIC.track('reponse_lue',{type:x.type||''})}catch(e){}const reste=L.slice(1);if(reste.length)setTimeout(()=>montrer(reste,owner),600)};
   document.getElementById('rirepoOk').onclick=fini;
   const bq=document.getElementById('rirepoQ');if(bq)bq.onclick=()=>{fini();try{const q=QI[x.qid];if(typeof startFil==='function'&&q)startFil(q.m,[x.qid],Tx('rep.q','Question signalée'))}catch(e){}};
  }
@@ -3895,19 +3907,19 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
   if(typeof RIC==='undefined'||!RIC.url||!RIC.key||!navigator.onLine||(typeof EDITMODE!=='undefined'&&EDITMODE)||(!LECTURE&&RIC.off&&RIC.off()))return;const t=Date.now();if(!force&&t-derC<10*60e3)return;derC=t;
   /* seulement ce qui a changé depuis la dernière liste (corrections_depuis, supabase/outils/3_corrections_delta.sql) ;
      liste complète si aucune liste gardée, si elle a plus de 7 jours, si le nombre ne correspond pas, ou si la fonction manque */
-  const H={apikey:RIC.key,'Content-Type':'application/json'};let cur=lireC(),meta=null;try{meta=JSON.parse(localStorage.getItem(CK+'_t')||'null')}catch(e){}
+  const owner=RICloud.uid();if(!owner)return;let cur=lireC(),meta=null;try{meta=JSON.parse(localStorage.getItem(CK+'_t')||'null')}catch(e){}
   /* socle livré avec l'appli (corrections.json, tools/corrections_socle.py) : pas de liste complète depuis Supabase (données Supabase),
      seulement les corrections publiées ou annulées depuis sa date */
   if(!Array.isArray(cur)||!meta||!meta.t||t-(meta.at||0)>7*864e5){try{const rs=await fetch('corrections.json');if(rs.ok){const so=await rs.json();
    if(so&&so.t&&Array.isArray(so.a)&&so.a.length===so.n){cur=so.a;meta={t:so.t,at:t,socle:1}}}}catch(e){}}
-  const dep=p=>fetch(RIC.url+'/rest/v1/rpc/corrections_depuis',{method:'POST',headers:H,body:JSON.stringify({p_t:p})}).catch(()=>({ok:false}));   /* erreur réseau ou fonction absente : liste complète comme avant */
+  const dep=p=>RIC.rpc('corrections_depuis',{p_t:p},owner).then(j=>({ok:true,json:async()=>j})).catch(()=>({ok:false}));   /* erreur réseau ou fonction absente : liste complète comme avant */
   let L=null,nt=null;const neuf=!Array.isArray(cur)||!meta||!meta.t||t-(meta.at||0)>7*864e5;
   let r=await dep(neuf?null:meta.t);
   if(r.ok){let j=await r.json();
    if(j&&Array.isArray(j.a)&&!neuf){const M=new Map(cur.map(x=>[x.qid,x]));(j.r||[]).forEach(q=>M.delete(q));j.a.forEach(x=>M.set(x.qid,x));L=[...M.values()].sort((a,b)=>a.id-b.id);
     if(L.length!==j.n){L=null;r=await dep(null);j=r.ok?await r.json():null;if(j&&Array.isArray(j.a)){L=j.a;nt={t:j.t,at:t}}}else nt={t:j.t,at:meta.at}}
    else if(j&&Array.isArray(j.a)){L=j.a;nt={t:j.t,at:t}}}
-  if(!L){r=await fetch(RIC.url+'/rest/v1/rpc/corrections_actives',{method:'POST',headers:H,body:'{}'}).catch(()=>({ok:false}));
+  if(!L){r=await RIC.rpc('corrections_actives',{},owner).then(j=>({ok:true,json:async()=>j})).catch(()=>({ok:false}));
    if(r.ok){L=await r.json().catch(()=>null);if(!Array.isArray(L))L=null;nt=null}
    /* Supabase injoignable ou bloqué : le socle seul (les corrections publiées jusqu'à la dernière version de l'appli) */
    if(!L&&meta&&meta.socle&&Array.isArray(cur)){L=cur;nt={t:meta.t,at:0,socle:1}}
@@ -3919,7 +3931,7 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
  setTimeout(()=>charger(true),1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)charger(false)});
 
  const LT='ABCDEFGH',VK='ri_chv',QK='ri_chq';
- const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}},ecr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const lire=(k,d)=>RIC.LS.get(k,d),ecr=(k,v)=>RIC.LS.set(k,v);
  function cle(q){if(q.t==='vf')return q.v?'V':'F';if(q.t!=='qcm')return'';const a=Array.isArray(q.am)&&q.am.length?q.am:[q.a];return a.filter(i=>i!=null&&i>=0).map(i=>LT[i]).sort().join('')}
  function choix(q,x){if(!x)return'';if(q.t==='vf')return x.sel===1||x.sel===true?'V':x.sel===0||x.sel===false?'F':'';if(q.t!=='qcm')return'';
   if(Array.isArray(x.ms))return x.ms.map(i=>LT[i]).filter(Boolean).sort().join('');return typeof x.sel==='number'&&x.sel>=0?LT[x.sel]||'':''}
@@ -3927,8 +3939,8 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
    if(c&&k){V[q.id]=1;ecr(VK,V);const L=lire(QK,[]);L.push({q:q.id,c,k});ecr(QK,L.slice(-400));if(L.length>=20)envoyer()}}}}catch(e){}return _fr.apply(this,arguments)};
  let enC=false;
  async function envoyer(){try{if(enC||LECTURE||typeof RIC==='undefined'||!RIC.url||!RIC.key||!navigator.onLine||(RIC.off&&RIC.off()))return;const L=lire(QK,[]);if(!L.length)return;enC=true;const lot=L.slice(0,200);
-  const r=await fetch(RIC.url+'/rest/v1/rpc/noter_choix',{method:'POST',headers:{apikey:RIC.key,'Content-Type':'application/json'},body:JSON.stringify({p_lot:lot}),keepalive:true});
-  if(r.ok){const R=lire(QK,[]);ecr(QK,R.slice(lot.length))}}catch(e){}finally{enC=false}}
+  const owner=RICloud.uid();await RIC.rpc('noter_choix',{p_lot:lot},owner);
+  if(RICloud.uid()===owner){const R=lire(QK,[]);ecr(QK,R.slice(lot.length))}}catch(e){}finally{enC=false}}
  window.riChoix={envoyer,cle,choix};
  setInterval(envoyer,180e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)envoyer()});
 })();

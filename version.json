@@ -1,10 +1,10 @@
 {
- "v": "fm20261130k",
+ "v": "fm20261130l",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Connexion Gmail en attente de configuration serveur"
+   "t": "Branchement des services sécurisé — installation serveur requise"
   }
  ],
  "mats": {

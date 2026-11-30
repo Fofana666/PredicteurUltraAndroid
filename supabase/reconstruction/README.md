@@ -20,10 +20,10 @@ accès concurrents en production.
 |---|---|---|
 | `001_comptes-et-reglages.sql` | Profils privés, deux appareils maximum, statut, configuration publique, plans et annonces publiques, opérations admin gardées | Écrit et testé localement |
 | `002_paiements-manuels-et-codes.sql` | Déclaration de paiement, vérification manuelle par admin, consultation de ses paiements, codes Premium hachés à usage unique | Écrit et testé localement |
-| `003_suivi-signalements-corrections.sql` | Événements, présence, installations, choix déclarés, signalements texte, réponses admin, publication/annulation et delta des corrections | SQL écrit et testé localement ; moteur à adapter |
+| `003_suivi-signalements-corrections.sql` | Événements, présence, installations, choix déclarés, signalements texte, réponses admin, publication/annulation et delta des corrections | SQL et branchement moteur testés localement ; non déployés |
 | `004_photos-privees.sql` | Bucket privé, lecture propriétaire/admin, dépôt sous UUID du compte, pas de substitution | Politiques SQL testées sur tables simulées ; vrai Storage à valider |
 | `tools/generer-socle-reconstruction.cjs` | Import initial des 4 790 corrections publiques existantes, empreinte SHA-256, refus d'écrasement | Génération et import SQL testés ; non installé |
-| `005_compositions-et-resultats.sql` | Création/clôture admin, lecture authentifiée, tentatives, chrono serveur, remise idempotente et notes calculées au serveur, résultats privés paginés | Écrit et testé localement ; nouveau protocole à brancher au moteur |
+| `005_compositions-et-resultats.sql` | Création/clôture admin, lecture authentifiée, tentatives, chrono serveur, remise idempotente et notes calculées au serveur, résultats privés paginés | SQL et nouveau protocole moteur testés localement ; non déployés |
 | Contributeurs et évaluations | Invitations, réponses et circuit de validation | À construire |
 | Tableau de bord propriétaire | Nouvelle interface compatible avec ces RPC, sans reprendre le client tiers | À construire |
 | Essais/offres avancées, codes partagés | Durées et règles à définir/tester sans abus | À construire |
@@ -108,11 +108,11 @@ brouillon. Les changements de ce dossier ne sont pas installés sur le projet r�
   MIME, limite d'octets, téléchargement signé, appels HTTP Storage/PostgREST et
   éventuel traitement d'images doivent être vérifiés sur le vrai Supabase : la
   fixture SQL n'exécute ni l'API Storage ni un contrôle des octets JPEG.
-- **Le moteur n'est pas encore branché sur ces contrats privés** : ses appels
-  apikey-only, son ancien chemin photo et ses replis anonymes restent à adapter,
-  avec renouvellement de session et files hors ligne liées au bon compte. Ne pas
-  réduire les permissions serveur pour contourner ce travail. Aucun SQL ni import
-  n'a été installé sur le projet réel, aucun service public n'est activé ici.
+- Le moteur utilise désormais un transport authentifié commun, des files liées
+  au compte et des clés photo sous UUID. Le branchement est testé localement,
+  **pas activé sur Supabase ni publié sur le site public**. Voir
+  [`docs/BRANCHEMENT-APPLICATION.md`](../../docs/BRANCHEMENT-APPLICATION.md).
+
 
 ## Lot 5 : compositions, tentatives et résultats
 
@@ -156,30 +156,32 @@ questions locales doivent être comparées à la liste `qids` du serveur au dém
 pour éviter de noter une autre version du sujet. La sélection/copie du barème dans
 le futur tableau de bord reste à construire et à valider pédagogiquement.
 
-**Branchement du moteur encore à faire** : ses anciens `compo_envoyer` et
-`compo_envoyer_copie` envoient uniquement des compteurs calculés dans le navigateur.
-Ils ne sont pas reproduits comme de faux services de notation. Il faut remplacer
-ce flux par démarrage/remise authentifiés, gérer UUID/reprise/expiration, files par
-compte et adapter les textes (« par compte », pas « par téléphone »). Les modes de
-gratuité d'un sujet sont des règles du moteur, pas une protection des fichiers
-publics. Ne pas publier le portail complet sur ce seul lot.
+**Branchement du moteur réalisé en brouillon** : il n'appelle plus les anciens
+`compo_envoyer` / `compo_envoyer_copie` basés sur des compteurs client. Il utilise
+la liste `qids`, le démarrage/reprise et la remise des choix réels, puis affiche la
+note retournée par le serveur. Le bilan hors ligne ne promet pas une acceptation
+après l'échéance. Ce flux est testé sur le vrai moteur dans jsdom, avec réponses
+HTTP simulées, pas sur le serveur Supabase réel. Ne pas publier le portail complet
+avant installation et validation de bout en bout.
+
 
 ## Archives d'avancement sur Drive
 
 À la demande du propriétaire, chaque prochaine étape terminée doit être accompagnée
 d'un lien Drive vers une archive datée du serveur et d'un bilan honnête. Il s'agit
-**du chantier serveur**, pas d'un APK ni d'une sauvegarde des données Supabase.
+**du chantier serveur et de son branchement**, pas d'un APK ni d'une sauvegarde des données Supabase.
 L'archive reste privée dans le Drive connecté ; ne pas ouvrir le partage public.
 
 `python3 tools/exporter-avancement.py` exige un dépôt propre, relance les tests
 complets et produit dans `.cache/livraisons/` un ZIP avec une liste explicite de
-fichiers : lots SQL, hooks, documentation, tests SQL, dépendances, socle public et
+fichiers : moteur/HTML et données JavaScript de démarrage, lots SQL, hooks,
+documentation, tests serveur/Auth/branchement, dépendances, socle public et
 son import généré, bilan et manifeste SHA-256. Pas de `.env`, `.git`, secret,
 `node_modules`, ancien export privé ou gros catalogue de cours. Envoyer ensuite
 ce ZIP avec le connecteur Drive et donner le lien retourné par le service.
 L'exporteur ne dépose rien sur Drive et ne déploie aucun SQL lui-même.
 
-Dans l'archive seule, `npm ci && npm test` exécute les tests **du serveur** inclus ;
+Dans l'archive seule, `npm ci && npm test` exécute les tests **serveur/Auth/branchement** inclus ;
 le bilan distingue ce sous-ensemble des tests complets exécutés dans le dépôt.
 
 ## Avant toute installation réelle
