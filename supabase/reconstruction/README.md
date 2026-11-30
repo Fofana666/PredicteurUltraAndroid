@@ -8,7 +8,7 @@ ni son tableau de bord. Il ne récupère aucun paiement passé ou ancien droit P
 Les comptes déjà créés dans le **nouveau** projet et les hooks Gmail existants ne
 sont pas effacés par ces scripts.
 
-Les quatre premiers lots sont exécutés en tests avec PostgreSQL embarqué (PGlite).
+Les cinq premiers lots sont exécutés en tests avec PostgreSQL embarqué (PGlite).
 Les identités, rôles et tables Storage Supabase y sont simulés pour tester le SQL,
 les privilèges et RLS. Ce n'est pas un déploiement Supabase, un essai PostgREST,
 du service Storage, de fournisseur de paiement ni une preuve de résistance aux
@@ -23,7 +23,7 @@ accès concurrents en production.
 | `003_suivi-signalements-corrections.sql` | Événements, présence, installations, choix déclarés, signalements texte, réponses admin, publication/annulation et delta des corrections | SQL écrit et testé localement ; moteur à adapter |
 | `004_photos-privees.sql` | Bucket privé, lecture propriétaire/admin, dépôt sous UUID du compte, pas de substitution | Politiques SQL testées sur tables simulées ; vrai Storage à valider |
 | `tools/generer-socle-reconstruction.cjs` | Import initial des 4 790 corrections publiques existantes, empreinte SHA-256, refus d'écrasement | Génération et import SQL testés ; non installé |
-| Compositions et résultats | Création admin, participation, copies, tentatives et scores | À construire |
+| `005_compositions-et-resultats.sql` | Création/clôture admin, lecture authentifiée, tentatives, chrono serveur, remise idempotente et notes calculées au serveur, résultats privés paginés | Écrit et testé localement ; nouveau protocole à brancher au moteur |
 | Contributeurs et évaluations | Invitations, réponses et circuit de validation | À construire |
 | Tableau de bord propriétaire | Nouvelle interface compatible avec ces RPC, sans reprendre le client tiers | À construire |
 | Essais/offres avancées, codes partagés | Durées et règles à définir/tester sans abus | À construire |
@@ -113,6 +113,74 @@ brouillon. Les changements de ce dossier ne sont pas installés sur le projet r�
   avec renouvellement de session et files hors ligne liées au bon compte. Ne pas
   réduire les permissions serveur pour contourner ce travail. Aucun SQL ni import
   n'a été installé sur le projet réel, aucun service public n'est activé ici.
+
+## Lot 5 : compositions, tentatives et résultats
+
+Le protocole `serveur-v1` ne reçoit **pas** un nombre de bonnes réponses à croire
+sur parole. Le barème, créé explicitement par l'administrateur, reste privé :
+
+1. `ri_admin_creer_composition(p_titre,p_mid,p_k,p_sujet_titre,p_questions,
+   p_chrono_min,p_date_limite,p_mode='gratuit',p_max_essais=1)` crée un lien aléatoire
+   de 12 caractères. `p_questions` est une liste ordonnée de `{qid,cle}`, par exemple
+   `[{"qid":"question-1","cle":"AC"},{"qid":"question-2","cle":"V"}]`.
+   Les réponses multiples sont comparées exactement, ordre indifférent ; 1 point
+   par question, 0 pour une réponse manquante/fausse, note arrondie sur 20 à 0,1.
+2. `compo_lire(p_code,p_appareil)` donne la fiche et les identifiants de questions,
+   jamais les clés ni les copies des autres. La connaissance du code n'évite pas
+   l'authentification Gmail. Les codes ne constituent pas une liste d'invités :
+   tout compte confirmé non bloqué disposant du lien peut composer.
+3. `compo_demarrer(p_code,p_appareil,p_nom)` retourne un UUID de tentative, l'heure
+   serveur et l'échéance minimale entre chrono et date limite. Une tentative en
+   cours est reprise, pas recréée ni prolongée par un autre appareil. Les départs
+   sont limités par compte, de 1 à 100 selon la configuration admin, y compris
+   ceux abandonnés/expirés. Le réglage est immuable après création, hors clôture.
+4. `compo_remettre(p_tentative,p_reponses)` reçoit un objet `{qid:"choix"}`.
+   Les champs inconnus, types incorrects et choix invalides sont refusés ; une
+   copie déjà rendue renvoie le même résultat sans être modifiée. La remise est
+   refusée après clôture/échéance **serveur**, même si elle attendait hors ligne.
+   Aucun simple horodatage de téléphone ne peut prolonger le temps autorisé.
+5. `ri_admin_resultats_composition(p_id,p_offset=0,p_limite=100)` renvoie
+   `{copies,total,offset,limite}`, 200 copies/page maximum. Les copies personnelles
+   restent lisibles par leur propriétaire, celles d'autrui seulement par l'admin.
+   `ri_admin_fermer_composition(p_id)` clôture immédiatement la composition.
+
+Les créations/clôtures sont auditées. La création et la remise sont transactionnelles ;
+les tentatives et remises sont sérialisées par verrou SQL de la composition. Cela
+est testé séquentiellement en PostgreSQL embarqué, **pas sous charge concurrente
+sur Supabase**. Limites par compte/minute : lecture 30, démarrage 10, remise 15.
+
+**Calcul serveur n'est pas certification d'examen** : les questions/corrections
+sont encore publiques dans l'application, l'identité réelle n'est pas vérifiée et
+une aide extérieure reste possible. Aucun score n'accorde un droit Premium. Les
+questions locales doivent être comparées à la liste `qids` du serveur au démarrage
+pour éviter de noter une autre version du sujet. La sélection/copie du barème dans
+le futur tableau de bord reste à construire et à valider pédagogiquement.
+
+**Branchement du moteur encore à faire** : ses anciens `compo_envoyer` et
+`compo_envoyer_copie` envoient uniquement des compteurs calculés dans le navigateur.
+Ils ne sont pas reproduits comme de faux services de notation. Il faut remplacer
+ce flux par démarrage/remise authentifiés, gérer UUID/reprise/expiration, files par
+compte et adapter les textes (« par compte », pas « par téléphone »). Les modes de
+gratuité d'un sujet sont des règles du moteur, pas une protection des fichiers
+publics. Ne pas publier le portail complet sur ce seul lot.
+
+## Archives d'avancement sur Drive
+
+À la demande du propriétaire, chaque prochaine étape terminée doit être accompagnée
+d'un lien Drive vers une archive datée du serveur et d'un bilan honnête. Il s'agit
+**du chantier serveur**, pas d'un APK ni d'une sauvegarde des données Supabase.
+L'archive reste privée dans le Drive connecté ; ne pas ouvrir le partage public.
+
+`python3 tools/exporter-avancement.py` exige un dépôt propre, relance les tests
+complets et produit dans `.cache/livraisons/` un ZIP avec une liste explicite de
+fichiers : lots SQL, hooks, documentation, tests SQL, dépendances, socle public et
+son import généré, bilan et manifeste SHA-256. Pas de `.env`, `.git`, secret,
+`node_modules`, ancien export privé ou gros catalogue de cours. Envoyer ensuite
+ce ZIP avec le connecteur Drive et donner le lien retourné par le service.
+L'exporteur ne dépose rien sur Drive et ne déploie aucun SQL lui-même.
+
+Dans l'archive seule, `npm ci && npm test` exécute les tests **du serveur** inclus ;
+le bilan distingue ce sous-ensemble des tests complets exécutés dans le dépôt.
 
 ## Avant toute installation réelle
 
