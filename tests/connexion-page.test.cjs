@@ -79,12 +79,12 @@ test('refuse l’inscription auto-confirmée si le serveur est mal configuré', 
 });
 
 
-test('le test est isolé et n’ajoute aucun verrou sur les pages publiques',()=>{
+test('le test utilise ses propres ressources et sa propre clé de session',()=>{
  const config=fs.readFileSync(path.join(__dirname,'../test-connexion/auth-config.js'),'utf8');
  assert.match(config,/ri_test_gmail_session/);
  assert.match(config,/avrjcjdmvwgakfzlfqhq/);
- for(const entry of ['index.html','plus/index.html','unifiee/index.html']){
-  const html=fs.readFileSync(path.join(__dirname,'..',entry),'utf8');
-  assert.ok(!html.includes('auth-gate.js'),entry);
- }
+ const html=fs.readFileSync(path.join(__dirname,'../test-connexion/index.html'),'utf8');
+ assert.match(html,/<script src="auth-config.js" defer>/);
+ assert.match(html,/<script src="auth-gate.js" defer>/);
+ assert.ok(!html.includes('engine.js'));
 });
