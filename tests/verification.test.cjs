@@ -38,3 +38,11 @@ test('code affiché une fois, pas stocké, effacé à la déconnexion',async t=>
  const x=await setup(t);x.set('code-form','expire','2026-12-01T00:00');await x.submit('code-form');assert.match(x.form('code-output').textContent,/A{32}/);assert.equal(x.w.localStorage.length,0);
  x.form('logout').click();assert.equal(x.form('code-output').textContent,'');assert.equal(x.form('admin').hidden,true);assert.equal(x.form('payments').textContent,'');
 });
+
+test('configuration des deux comptes Wave : numéro complet et enregistrement distinct',async t=>{
+ const x=await setup(t);x.set('payment-settings','wave','+2250574252584');x.set('payment-settings','wave_secondaire','+22578443038');
+ await x.submit('payment-settings');assert.match(x.form('status').textContent,/10 chiffres/);assert.ok(!x.calls.some(c=>c.url?.includes('on_conflict=cle')));
+ x.set('payment-settings','wave_secondaire','+2250778443038');x.set('payment-settings','orange','+2250778443038');x.set('payment-settings','mtn','+2250574252584');
+ await x.submit('payment-settings');const call=x.calls.find(c=>c.url?.includes('on_conflict=cle'));assert.ok(call);
+ assert.equal(call.body[0].valeur.wave_secondaire,'+2250778443038');assert.equal(call.body[0].valeur.numeros.wave,'+2250574252584');assert.equal(call.body[0].valeur.wave_auto,false);
+});

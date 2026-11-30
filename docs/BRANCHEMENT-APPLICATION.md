@@ -13,7 +13,8 @@ s’inscrire/confirmer l’adresse réservée pour accéder à ses contrôles.
 Les scénarios réels SQL ont réussi puis été annulés : aucun faux paiement,
 Premium, code utilisable ou compte administrateur de test n’a été conservé.
 Les parcours réels du téléphone, SMTP, photos et fournisseur restent à vérifier.
-Les paiements sont fermés sans les vrais tarifs/coordonnées du propriétaire.
+Les tarifs et coordonnées Mobile Money ont ensuite été confirmés par le propriétaire ;
+configuration dans `supabase/configuration/20261130_tarifs-et-mobile-money.sql`.
 Contributions, essais avancés et Wave automatique restent à construire.
 
 ## Ce qui est branché
