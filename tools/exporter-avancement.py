@@ -40,6 +40,8 @@ def exporter():
         'index.html', 'engine.js', 'cloud-client.js', 'resource-map.js',
         'auth-config.js', 'auth-gate.js', 'auth-gate.css', 'sw.js', 'version.json',
         'plus/index.html', 'unifiee/index.html',
+        'tests/android-test.test.cjs', 'tools/transporter-apk-test.py', 'tools/exporter-avancement.py',
+        '.github/workflows/android-test.yml', 'docs/ANDROID-LIVRAISON-TEST.md',
         'tests/cloud-client.test.cjs', 'tests/cloud-moteur.test.cjs', 'tests/auth-gate.test.cjs',
         'docs/BRANCHEMENT-APPLICATION.md', 'tools/synchroniser-cache.cjs',
         'supabase/gmail-auth-hooks.sql',
@@ -62,6 +64,8 @@ def exporter():
         'docs/CONNEXION-GMAIL.md',
         'docs/REPRISE-SERVICES-SUPABASE.md',
     ]
+    # Seulement les sources Android suivies par Git, jamais les keystores/builds.
+    names.extend(run('git', 'ls-files', 'android').splitlines())
     # Seulement les scripts locaux explicites du HTML, pas les cours/images ni
     # une exploration récursive du workspace (qui pourrait inclure des secrets).
     html = (ROOT / 'index.html').read_text()
@@ -76,13 +80,18 @@ def exporter():
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 11
+    bilan = f'''RÉVISION INFAS — SERVEUR ET ANDROID DE TEST, ÉTAPE 12
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
 Commit : {commit}
 
-CE FICHIER N'EST PAS UN APK NI UNE SAUVEGARDE DE LA BASE SUPABASE.
+CE ZIP DE SOURCES N'EST PAS UN APK NI UNE SAUVEGARDE SUPABASE.
+L'APK de test signé est livré séparément, avec sa notice et son empreinte SHA-256.
+GOOGLE PLAY INTEGRITY NON CONFIGURÉ : pas d'attestation active dans cet APK.
+Le propriétaire a choisi le test sans compte Google Play Console.
+Clé Keystore propre à l'installation, aucun IMEI ; ni preuve native vérifiée par
+le serveur, ni identité matérielle garantie après réinstallation/réinitialisation.
 Nouveau serveur reconstruit indépendamment ; aucune donnée privée récupérée.
 Lots métier 001–009 installés sur le vrai Supabase, socle de 4 790 corrections.
 Publication GitHub Pages autorisée ; état du déploiement à vérifier sur GitHub.
@@ -102,7 +111,7 @@ d’identifiant peuvent contourner ce contrôle. Aucun IMEI ni empreinte matéri
 IMPORTANT : fichiers GitHub Pages déjà publics non privatisés, copies déjà
 téléchargées non révocables. Cette étape ne livre pas une protection anti-copie.
 
-CONSTRUIT ET TESTÉ LOCALEMENT
+CONSTRUIT ET TESTÉ (JAVASCRIPT LOCAL ; ANDROID SUR GITHUB ACTIONS)
 1. Comptes Gmail confirmés, profils privés, appareils et réglages.
 2. Paiements à vérifier manuellement et codes Premium à usage unique.
 3. Statistiques déclaratives, présence, installations, signalements et réponses.
@@ -113,8 +122,10 @@ CONSTRUIT ET TESTÉ LOCALEMENT
 7. Moteur branché : transport authentifié, session renouvelée par
    RIAuth, files séparées par compte, photos privées et réponses réelles aux compos.
 8. Console propriétaire : comptes, paiements, codes, signalements et compositions.
-9. Fichier HTML et scripts/données JavaScript de démarrage et chapitres différés inclus.
-   Ce paquet ne contient pas les illustrations, applis annexes et icônes.
+9. Projet Android WebView de test, logo infirmière et diagnostic Keystore.
+10. Fichier HTML et scripts/données JavaScript de démarrage et chapitres différés inclus.
+   Ce paquet ne contient pas les illustrations, applis annexes ni icônes web.
+   Les icônes Android compilables sont incluses.
 
 TESTS
 Dépôt complet : {summary['pass']}/{summary['tests']} tests réussis, {summary['fail']} échec.
@@ -127,6 +138,8 @@ test HTTP Storage, SMTP réel, paiement opérateur ou concurrence lors de cette 
 Calculer une note au serveur ne certifie pas un examen sans aide extérieure.
 
 RESTANT AVANT ACTIVATION COMPLÈTE
+- Configuration Play Console, signature de production et vraie attestation serveur.
+- Parcours réels de l’APK sur un téléphone Android.
 - Contributions et essais/offres avancées.
 - Wave automatique et configuration fournisseur, rétention et quotas robustes.
 - Vérifications de bout en bout sur téléphone avec le compte propriétaire confirmé.
@@ -143,12 +156,12 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
     files['LIRE-AVANT-UTILISATION.txt'] = bilan.encode()
     manifest = {
         'date_utc': now.isoformat(), 'commit': commit, 'branche': branche,
-        'portee': 'serveur-et-branchement-sans-donnees-privees', 'tests_depot': summary,
+        'portee': 'serveur-et-android-test-sans-donnees-privees', 'tests_depot': summary,
         'fichiers': {name: {'octets': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-11-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-12-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
