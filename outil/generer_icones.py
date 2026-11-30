@@ -28,3 +28,9 @@ maskable.paste(portrait.resize((288, 288), Image.Resampling.LANCZOS), (112, 112)
 for filename in ('infirmiere-maskable-512-v2.png', 'icon-maskable-512.png'):
     maskable.save(icons / filename, optimize=True)
 print('Icônes Android, iPhone et notifications régénérées.')
+
+# Aperçu de partage WhatsApp : nouveau chemin pour les caches sociaux, ancien
+# chemin actualisé aussi pour les clients qui référencent encore partage.jpg.
+share = portrait.resize((630, 630), Image.Resampling.LANCZOS)
+for filename in ('partage-infirmiere-v2.jpg', 'partage.jpg'):
+    share.save(ROOT / filename, quality=92, optimize=True)
