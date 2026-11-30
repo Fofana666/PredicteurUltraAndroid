@@ -3490,7 +3490,7 @@ function vueAccueil() {
     <div class="acc-streak"><span>🔥</span><b>${ETAT.streak} j</b></div>
   </div>
 
-  <button class="acc-contact" data-action="contact-admin">📞 Contacter l'administrateur <span>›</span></button>
+  <button class="acc-contact" data-action="contact-admin">📞 Contacter Fofana Mohamed <span>›</span></button>
 
   <div class="acc-count">
     <div class="j">J-${jours}</div>
@@ -3651,20 +3651,10 @@ function vueAccueil() {
     <button class="acc-row g" data-action="share"><span class="ic">🍯</span><span class="t">Partager l'application</span><span class="chev">›</span></button>
   </div>
 
-  <div class="card acc-block acc-center">
-    <h3 class="acc-h up">🤝 Rejoins la communauté</h3>
-    <button class="acc-row t" data-action="contact-admin"><span class="ic">📣</span><span class="t">RÉVISION INFAS IDE/SF · CHAÎNE</span><span class="chev">›</span></button>
-    <button class="acc-row g" data-action="contact-admin"><span class="ic">💬</span><span class="t">RÉVISION INFAS IDE/SF · GROUPE</span><span class="chev">›</span></button>
-    <button class="acc-row g" data-action="contact-admin"><span class="ic">🗨️</span><span class="t">Intégrer le 2e groupe WhatsApp</span><span class="chev">›</span></button>
-    <button class="acc-row t" data-action="tg"><span class="ic">📨</span><span class="t">Groupe Telegram — Révision INFAS</span><span class="chev">›</span></button>
-    <button class="acc-row t" data-action="contact-admin"><span class="ic">✏️</span><span class="t">Intégrer le groupe des auxiliaires</span><span class="chev">›</span></button>
-    <button class="acc-row o" data-action="contact-admin"><span class="ic">✉️</span><span class="t">L'administrateur</span><span class="chev">›</span></button>
-  </div>
-
   <div class="card acc-block acc-wa">
-    <h3 class="acc-h sm">📞 Contacter l'administrateur</h3>
-    <p class="acc-desc">Une question, un souci ? Écris-moi directement sur WhatsApp.</p>
-    <button class="acc-wabtn" data-action="wa">💬 Entrer en contact avec toi</button>
+    <h3 class="acc-h sm">📞 Contacter Fofana Mohamed</h3>
+    <p class="acc-desc">Une question, un souci ? Écris-moi sur WhatsApp au 05 74 25 25 84.</p>
+    <button class="acc-wabtn" data-action="wa">💬 Contacter Fofana Mohamed</button>
     <button class="acc-wabtn" data-action="wa-group">👥 Je veux être dans un groupe WhatsApp</button>
     <button class="acc-wabtn" data-action="contact-admin">❓ J'ai une question sur l'appli</button>
   </div>
@@ -5332,20 +5322,10 @@ function vueProfil() {
       <button class="linkrow" data-action="share"><span class="em">🍯</span> Partager l'application <span class="chev">›</span></button>
     </div>
 
-    <div class="section-title"><span class="bar"></span>🤝 Rejoins la communauté</div>
-    <div class="card">
-      <button class="linkrow" data-action="contact-admin"><span class="em">📣</span> RÉVISION INFAS IDE/SF · CHAÎNE <span class="chev">›</span></button>
-      <button class="linkrow" data-action="contact-admin"><span class="em">💬</span> RÉVISION INFAS IDE/SF · GROUPE <span class="chev">›</span></button>
-      <button class="linkrow" data-action="contact-admin"><span class="em">🗨️</span> Intégrer le 2e groupe WhatsApp <span class="chev">›</span></button>
-      <button class="linkrow" disabled style="opacity:.55"><span class="em">📨</span> Intégrer le groupe Telegram <span class="chev" style="font-size:10px">Bientôt</span></button>
-      <button class="linkrow" data-action="contact-admin"><span class="em">✏️</span> Intégrer le groupe des auxiliaires <span class="chev">›</span></button>
-      <button class="linkrow" data-action="contact-admin"><span class="em">✉️</span> L'administrateur <span class="chev">›</span></button>
-    </div>
-
     <div class="card" style="border:1.5px solid #86efac">
-      <div style="font-size:13.5px;font-weight:900;margin-bottom:10px">📞 Contacter l'administrateur</div>
-      <p class="muted" style="margin:0 0 10px">Une question, un souci ? Écris-moi directement sur WhatsApp.</p>
-      <button class="btn ok" style="margin-bottom:8px" data-action="wa">💬 Entrer en contact avec toi</button>
+      <div style="font-size:13.5px;font-weight:900;margin-bottom:10px">📞 Contacter Fofana Mohamed</div>
+      <p class="muted" style="margin:0 0 10px">Une question, un souci ? Écris-moi sur WhatsApp au 05 74 25 25 84.</p>
+      <button class="btn ok" style="margin-bottom:8px" data-action="wa">💬 Contacter Fofana Mohamed</button>
       <button class="btn ok" style="margin-bottom:8px" data-action="wa-group">👥 Je veux être dans un groupe WhatsApp</button>
       <button class="btn ok" data-action="contact-admin">❓ J'ai une question sur l'appli</button>
     </div>
@@ -5888,7 +5868,6 @@ function binder() {
       if (a === "contact-admin") window.open("https://wa.me/2250574252584?text=Bonjour", "_blank");
       if (a === "wa") window.open("https://wa.me/2250574252584?text=Bonjour%2C%20une%20question%20sur%20R%C3%A9vision%20INFAS", "_blank");
       if (a === "wa-group") window.open("https://wa.me/2250574252584?text=Bonjour%2C%20je%20veux%20%C3%AAtre%20dans%20un%20groupe%20WhatsApp%20de%20R%C3%A9vision%20INFAS", "_blank");
-      if (a === "tg") window.open("https://t.me/+2250574252584", "_blank");
       if (a === "share") partagerApp();
       if (a === "install") installerPWA();
       if (a === "quit-sujet") {

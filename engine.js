@@ -813,15 +813,10 @@ function musicHTML(ou){const L=musicList();if(!L.length)return EDITMODE?`<div cl
 B('home.music','Cours en musique',()=>musicHTML(0));BLK['home.music'].oneui=()=>musicHTML(1);
 
 /* ---------- 4. SERVICE CLIENT & COMMUNAUTÉ (liens saisis dans l'éditeur) ---------- */
-const COMMU=[['tg','✈️','Intégrer le groupe Telegram','Documents et discussions','#229ED9'],['admin','✉️','Écrire à l’administrateur de l’application','Poser une question, signaler un problème','#E8772E']];
+// Les anciens groupes et chaînes ne sont plus proposés. Le contact reste séparé.
+const ADMIN_CONTACT={name:'Fofana Mohamed',number:'2250574252584',display:'05 74 25 25 84'};
 const linkOk=u=>/^(https:\/\/|mailto:|tel:)/i.test(u||'');
-function commuHTML(ou,big){const c=(E.content&&E.content.commu)||{};const H=big?T('cm.big','🤝 REJOINS LA COMMUNAUTÉ'):T('cm.h','🤝 Service client & communauté');
- const L=COMMU.filter(x=>(x[0]!=='wa_g2'&&x[0]!=='wa_aux')||linkOk(c[x[0]]));
- const soon=Tx('cm.soon','Bientôt disponible');
- const btns=L.map(([k,e,n,s,col])=>linkOk(c[k])?`<a class="cmb" href="${esc(c[k])}" ${/^https/i.test(c[k])?'target="_blank" rel="noopener"':''} style="--cc:${col}"><span class="ce">${e}</span><span class="ct"><b>${esc(c[k+'_n']||n)}</b><small>${esc(s)}</small></span><span class="go">›</span></a>`
-  :`<button class="cmb cmsoon" style="--cc:${col}" onclick="toast('${jsq(soon+' ⏳')}')"><span class="ce">${e}</span><span class="ct"><b>${esc(n)}</b><small>⏳ ${esc(soon)}</small></span></button>`).join('');
- const note=c.note?`<div class="muted small" style="margin-top:6px">${esc(c.note)}</div>`:'';
- return ou?`<div class="ou-card cmcard">${ouHead(H)}${btns}${note}</div>`:`<div class="card sf cmcard${big?' cmbig':''}"><h3>${H}</h3>${btns}${note}</div>`}
+function commuHTML(){return ''}
 B('profile.commu','Service client & communauté',()=>commuHTML(0));BLK['profile.commu'].oneui=()=>commuHTML(1);
 B('home.commu','Rejoins la communauté (bas de l’accueil)',()=>commuHTML(0,1));BLK['home.commu'].oneui=()=>commuHTML(1,1);
 
@@ -2763,7 +2758,7 @@ const RIC={
   const t=setInterval(async()=>{n++;try{await RIC.syncCompte();await RIC.verifPaiement()}catch(e){}if(RIC.isPremium()||n>40){clearInterval(t);if(RIC.isPremium()){try{render()}catch(e){}toast('⭐ Premium activé')}}},3000)};
  setTimeout(()=>RIC.retourWave(),1500);
  /* ---------- code d'activation à usage unique (créé par l'administrateur dans le tableau de bord) ---------- */
- RIC.contact=function(){const c=RIC.cfg.paiement||{};return String(c.contact||(c.numeros&&(c.numeros.wave||c.numeros.orange||c.numeros.mtn||c.numeros.moov))||'').replace(/[^0-9+]/g,'')};
+ RIC.contact=function(){return ADMIN_CONTACT.number};
  RIC.waAdmin=function(texte){let n=RIC.contact().replace(/^\+/,'');if(!n)return'';if(/^0\d{9}$/.test(n))n='225'+n;else if(/^\d{8,10}$/.test(n)&&!/^225/.test(n))n='225'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(texte)};
  RIC.code=function(planId){let o=$('#ricode');if(o)o.remove();o=document.createElement('div');o.id='ricode';o.className='pmod';document.body.appendChild(o);
   const st=RIC.statut||{},nom=[st.prenom,st.nom].filter(Boolean).join(' ')||(S&&S.name)||'',P=(RIC.cfg.plans||[]).find(p=>p.id===planId);
@@ -4170,8 +4165,14 @@ window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
 /* ======================= CONTACTER L'ADMINISTRATEUR (accueil, réglé au tableau de bord › Annonces) =======================
    Carte en haut de l'accueil : chaque bouton ouvre WhatsApp avec un message prêt (et le nom de l'élève si demandé). */
 (function(){if(typeof RIC==='undefined')return;
- const C=()=>{const c=RIC.cfg&&RIC.cfg.contact;if(!c||!c.actif)return null;let n=String(c.numero||'').replace(/\D/g,'');if(n.length===10)n='225'+n;if(!/^\d{8,15}$/.test(n))return null;
-  const M=(Array.isArray(c.messages)?c.messages:[]).slice(0,3).filter(x=>x&&x.b&&x.m);return M.length?{c,n,M}:null};
+ const C=()=>{
+  const c={actif:true,nom:true,position:'haut',
+   titre:'📞 Contacter '+ADMIN_CONTACT.name,
+   texte:'Une question, un souci ? Écris-moi sur WhatsApp au '+ADMIN_CONTACT.display+'.'};
+  const M=[{b:'💬 Contacter '+ADMIN_CONTACT.name,m:'Bonjour Fofana Mohamed, je souhaite vous contacter.'},
+   {b:'👥 Je veux être dans un groupe WhatsApp',m:'Bonjour Fofana Mohamed, je souhaite rejoindre un groupe WhatsApp de Révision INFAS.'},
+   {b:'❓ J’ai une question sur l’appli',m:'Bonjour Fofana Mohamed, j’ai une question sur Révision INFAS.'}];
+  return {c,n:ADMIN_CONTACT.number,M}};
  window.riContact=function(i){const k=C();if(!k||!k.M[i])return;let m=String(k.M[i].m);const nom=(typeof S!=='undefined'&&S&&S.name)?String(S.name).trim():'';if(k.c.nom!==false&&nom)m+='\n— '+nom;
   try{if(RIC.track)RIC.track('contact_whatsapp',{i})}catch(e){}window.open('https://wa.me/'+k.n+'?text='+encodeURIComponent(m),'_blank','noopener')};
  B('home.contact','Contacter l’administrateur (accueil)',()=>{const k=C();if(!k)return'';const c=k.c;
