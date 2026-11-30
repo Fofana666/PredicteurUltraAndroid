@@ -72,6 +72,15 @@ les nouveaux jetons au précédent projet. Le propriétaire confirme un parcours
 réel réussi dans la page de test ; les tests automatisés restent locaux et simulés.
 Le portail public reste sans connexion obligatoire.
 
+Une capture de l’inventaire SQL des tables du schéma `public` affiche zéro ligne.
+Le nouveau projet ne contient donc aucune table dans ce schéma au moment du test.
+Cela n’inventorie pas les autres schémas ni les fonctions RPC. Le dépôt contient
+le script des hooks Auth, mais pas de migration du schéma métier complet. Le
+moteur appelle notamment `access_rules`, `app_settings`, `plans`, `announcements`,
+`events`, `reports` et de nombreuses RPC (comptes, paiements, compositions,
+signalements, corrections). Publier le brouillon tel quel viserait ces API sur
+un projet non préparé. Les fichiers locaux des cours/quiz ne sont pas effacés.
+
 Créer un projet neuf ne copie pas les anciennes tables, fonctions RPC, politiques
 RLS, droits Premium, comptes ni objets Storage. Avant publication, inventorier et
 installer le schéma métier nécessaire, vérifier les politiques et les données à
