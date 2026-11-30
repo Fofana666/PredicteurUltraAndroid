@@ -4467,7 +4467,7 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
    « Télécharger » : Android/ordinateur avec Chrome → fenêtre d'installation du navigateur ; iPhone → mode d'emploi Safari
    (« Sur l'écran d'accueil ») ; sinon → mode d'emploi. « Partager » : message WhatsApp avec le lien de l'appli. */
 (function(){
- const lienApp=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+ const lienApp=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'?partage=infirmiere-v2';
  function guide(){if($('#instAsk'))$('#instAsk').remove();const and=/android/i.test(navigator.userAgent);const d=document.createElement('div');d.id='instAsk';d.className='nfask instask';
   d.innerHTML=`<div class="nfab"><img loading="lazy" decoding="async" src="icons/infirmiere-192-v2.png" alt="" class="instic" onerror="this.style.display='none'"><div><b>${esc(Tx('tl.gt','📲 Installer Révision INFAS'))}</b></div></div><div class="insios">${and
    ?esc(Tx('tl.and','Dans Chrome : touche les trois points ⋮ en haut à droite, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si ce choix n’apparaît pas, l’application est déjà installée : cherche l’icône Révision INFAS sur ton écran d’accueil.'))
