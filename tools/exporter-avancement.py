@@ -71,7 +71,7 @@ def exporter():
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 08
+    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 09
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
@@ -84,6 +84,9 @@ Publication GitHub Pages autorisée ; état du déploiement à vérifier sur Git
 Tarifs et numéros Mobile Money confirmés : configuration SQL incluse.
 3 mois : 90 jours / 5 000 F CFA ; annuel : 365 jours / 10 000 F CFA.
 Deux comptes Wave affichés ; contrôle manuel avant toute attribution Premium.
+Entrée publique : Gmail + mot de passe à chaque chargement ; ancienne session
+administrateur ignorée et supprimée. Jetons en mémoire seulement. Inscription
+avec confirmation par code numérique inchangée. Aucune donnée serveur effacée.
 
 CONSTRUIT ET TESTÉ LOCALEMENT
 1. Comptes Gmail confirmés, profils privés, appareils et réglages.
@@ -130,7 +133,7 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-08-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-09-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

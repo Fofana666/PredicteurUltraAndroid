@@ -156,13 +156,18 @@ la livraison dans la boîte principale plutôt que les spams ne peut pas être g
 - Un compte Gmail existant mais non confirmé peut demander un nouveau code.
 - Un compte confirmé peut se reconnecter, renouveler sa session et se déconnecter.
 - Une ancienne session invitée/non Gmail n’ouvre plus l’interface.
-- Recharger une session sauvegardée appelle `/user` pour confirmer son identité.
-  Hors ligne ou serveur indisponible : accès refusé avec message, pas de faux succès.
+- Site public : `rememberSession: false`. Chaque nouveau chargement affiche Gmail +
+  mot de passe, même si une ancienne session administrateur était enregistrée.
+  Aucun jeton de connexion n’est sauvegardé dans localStorage/sessionStorage.
+  La connexion explicite et le renouvellement en mémoire vérifient `/user`.
+  Hors ligne ou serveur indisponible : accès refusé, pas de faux succès.
+- Le retour depuis le cache arrière/avant du navigateur redemande la connexion.
+- Une connexion dans un autre onglet ne connecte pas cet onglet automatiquement.
 - Les pages `/plus/` et `/unifiee/` affichent aussi le verrou.
-- Se déconnecter dans un onglet verrouille les autres onglets.
-- La progression locale existante n’est pas effacée. Elle reste propre au navigateur,
-  pas au compte : sur un appareil partagé, elle peut être visible par l’utilisateur
-  suivant. Une isolation/synchronisation multi-compte nécessiterait une migration.
+- Un événement de suppression de session dans un autre onglet verrouille l’interface.
+  Chaque page ouverte conserve sa propre session en mémoire tant qu’elle est chargée.
+- La progression est séparée par compte sur le téléphone. L’ancienne progression
+  locale nécessite un import explicite ; aucun paiement ou Premium n’est importé.
 
 ## 3. Développement et publication
 
@@ -175,9 +180,12 @@ python -m http.server 8000 --bind 0.0.0.0
 Les clés présentes dans `auth-config.js` sont des clés **publiques** Supabase.
 Ne jamais ajouter une clé `service_role`. Le gate est chargé sur les trois pages,
 et le moteur attend une identité vérifiée avant de démarrer. Le verrou est remis
-à la déconnexion ou à l’expiration ; les sessions sauvegardées sont vérifiées par
-le serveur à chaque ouverture. Cette exigence nécessite Internet même pour rouvrir
-l’application installée. Le cache PWA ne doit pas contourner la connexion.
+à la déconnexion ou à l’expiration. Le site public ne restaure plus les anciennes
+sessions : une connexion explicite est nécessaire à chaque chargement, y compris
+après actualisation ou passage vers la page de vérification. Les jetons restent
+en mémoire seulement ; changer d’onglet sans recharger ne déconnecte pas.
+La page historique `test-connexion/` garde son comportement de test indépendant.
+Cette exigence nécessite Internet même pour rouvrir l’application installée. Le cache PWA ne doit pas contourner la connexion.
 
 Après validation des essais réels, publier par PR vers `main`, puis vérifier le
 déploiement GitHub Pages et l’installation PWA sur un vrai téléphone.

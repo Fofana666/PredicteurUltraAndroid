@@ -7,6 +7,7 @@
   // Export sans DOM pour les tests unitaires.
   if (typeof module !== 'undefined' && module.exports) { module.exports = {gmail, confirmed}; return; }
   const config = global.RI_AUTH_CONFIG;
+  const rememberSession = config?.rememberSession !== false;
   let session = null, verified = false, mode = 'login', email = '', busy = false;
   let retryAt = 0, refreshTimer, generation = 0, recovery = null, refreshFlight = null;
   const waiters = new Set();
@@ -84,7 +85,10 @@
   function accept(candidate) {
     generation++; session = candidate; verified = true; recovery = null;
     // Aucun mot de passe ni code n’est enregistré dans le navigateur.
-    try { localStorage.setItem(config.sessionKey, JSON.stringify(session)); } catch (_) {}
+    if (rememberSession) { try { localStorage.setItem(config.sessionKey, JSON.stringify(session)); } catch (_) {} }
+    else clearStored();
+    // Le formulaire masqué ne doit pas conserver le mot de passe saisi dans le DOM.
+    root.querySelectorAll('input[type=password], #ria-code').forEach(input => { input.value = ''; });
     root.hidden = true; document.documentElement.classList.remove('ri-auth-locked');
     schedule(); notify(); for (const callback of waiters) callback(); waiters.clear();
   }
@@ -121,7 +125,7 @@
     const titles = {login:'Bienvenue', signup:'Créer mon compte', verify:'Vérifier mon adresse', resend:'Recevoir un nouveau code', forgot:'Mot de passe oublié', 'recovery-code':'Vérifier le code de récupération', 'reset-password':'Nouveau mot de passe'};
     const actions = {login:'Se connecter', signup:'Recevoir mon code', verify:'Valider mon code', resend:'Envoyer le code', forgot:'Envoyer un code de récupération', 'recovery-code':'Vérifier le code', 'reset-password':'Enregistrer et accéder à l’application'};
     root.innerHTML = `<section class="ria-card"><a class="ria-brand" href="#" aria-label="Révision INFAS">✚ RÉVISION INFAS</a><p class="ria-owner">Fofana Mohamed</p><h1>${titles[mode]}</h1>
-      <p class="ria-intro">${otp ? 'Saisis le code envoyé à <strong>' + escape(email) + '</strong>. Vérifie aussi les spams.' : reset ? 'Choisis un nouveau mot de passe pour ton compte.' : 'Connecte-toi avec ton adresse Gmail vérifiée pour accéder à l’application.'}</p>
+      <p class="ria-intro">${otp ? 'Saisis le code envoyé à <strong>' + escape(email) + '</strong>. Vérifie aussi les spams.' : reset ? 'Choisis un nouveau mot de passe pour ton compte.' : 'Connecte-toi avec ton adresse Gmail vérifiée pour accéder à l’application. Première visite ? Choisis « Créer un compte » pour définir ton mot de passe et recevoir ton code numérique.'}</p>
       <form id="ria-form">${!otp && !reset ? field('Adresse Gmail','email','ria-email','email',`value="${escape(email)}" placeholder="exemple@gmail.com" maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false"`) : ''}
       ${(!otp && !emailOnly) ? field(reset ? 'Nouveau mot de passe' : 'Mot de passe','password','ria-password', signup || reset ? 'new-password' : 'current-password',`${signup || reset ? 'minlength="8"' : ''} maxlength="128"`) : ''}
       ${signup || reset ? field('Confirmer le mot de passe','password','ria-confirm','new-password','minlength="8" maxlength="128"') : ''}
@@ -201,8 +205,17 @@
   };
   locked(); draw();
   let stored = null; try { stored = JSON.parse(localStorage.getItem(config.sessionKey)); } catch (_) {}
-  restore(stored);
+  if (rememberSession) restore(stored);
+  else { clearStored(); draw('Connexion requise à chaque nouveau chargement. Aucun compte n’est ouvert automatiquement sur cet appareil.'); }
   setInterval(updateCooldown, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && session) getSession(); });
-  global.addEventListener('storage', event => { if (event.key === config.sessionKey) { let next = null; try { next = JSON.parse(event.newValue); } catch (_) {} restore(next); } });
+  global.addEventListener('storage', event => {
+    if (event.key !== config.sessionKey && event.key !== null) return;
+    if (!rememberSession) { if (!event.newValue) lock('Tu es déconnecté.'); return; }
+    let next = null; try { next = JSON.parse(event.newValue); } catch (_) {} restore(next);
+  });
+  // Un retour arrière depuis le cache mémoire du navigateur ne rouvre pas le compte.
+  global.addEventListener('pageshow', event => {
+    if (!rememberSession && event.persisted) lock('Reconnecte-toi pour rouvrir ton compte.');
+  });
 })(typeof window === 'undefined' ? globalThis : window);
