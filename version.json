@@ -1,5 +1,5 @@
 {
- "v": "48b5255865",
+ "v": "fm20261130a",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261130a",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Application officielle de Fofana Mohamed — contacts mis à jour"
+    }
+   ]
+  },
   {
    "v": "48b5255865",
    "date": "2026-11-30",
