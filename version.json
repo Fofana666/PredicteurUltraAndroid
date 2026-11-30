@@ -1,10 +1,10 @@
 {
- "v": "fm20261130e",
+ "v": "fm20261130d",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Connexion Gmail obligatoire avec code de vérification (activation serveur requise avant publication)"
+   "t": "Nouveau logo infirmière pour l’installation Android et iPhone et les notifications"
   }
  ],
  "mats": {
@@ -114,15 +114,6 @@
   }
  },
  "hist": [
-  {
-   "v": "fm20261130e",
-   "date": "2026-11-30",
-   "notes": [
-    {
-     "t": "Connexion Gmail obligatoire avec code de vérification (activation serveur requise avant publication)"
-    }
-   ]
-  },
   {
    "v": "fm20261130d",
    "date": "2026-11-30",
