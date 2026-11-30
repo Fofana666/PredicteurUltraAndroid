@@ -1,10 +1,10 @@
 {
- "v": "fm20261130k",
+ "v": "fm20261130j",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Connexion Gmail en attente de configuration serveur"
+   "t": "Nouvelle image infirmière dans les aperçus de partage WhatsApp"
   }
  ],
  "mats": {
@@ -114,15 +114,6 @@
   }
  },
  "hist": [
-  {
-   "v": "fm20261130k",
-   "date": "2026-11-30",
-   "notes": [
-    {
-     "t": "Connexion Gmail en attente de configuration serveur"
-    }
-   ]
-  },
   {
    "v": "fm20261130j",
    "date": "2026-11-30",
