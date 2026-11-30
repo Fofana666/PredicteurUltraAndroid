@@ -11,17 +11,14 @@ l'auteur d'origine et autorise la construction d'un nouveau serveur. Il ne s'agi
 donc plus d'une migration des anciennes données, mais d'une reconstruction
 indépendante des fonctions, dont le périmètre complet reste à réaliser.
 
-Les lots initiaux sont dans [`supabase/reconstruction`](../supabase/reconstruction/README.md) :
-comptes/réglages, paiements manuels/codes, puis collecte/présence/installations,
-signalements/réponses/corrections et politiques de photos privées. L'import initial
-préserve les 4 790 corrections publiques existantes. Ces lots sont testés localement
-en SQL (Storage simulé), pas installés sur Supabase ni branchés au moteur complet.
-Le lot 005 ajoute les compositions avec tentatives, chrono et notation au serveur ;
-le flux authentifié démarrage/remise est désormais branché dans le brouillon et
-testé localement (pas encore sur Supabase réel). Voir BRANCHEMENT-APPLICATION.md. Les
-archives d'avancement doivent désormais être livrées sur le Drive du propriétaire. Les services non reconstruits restent explicitement
-listés ; aucun succès fictif ne doit masquer leur absence. L'application publique
-et ses réglages ne sont pas modifiés par ces scripts dans le dépôt.
+Au 30 novembre 2026, les lots 001–007 sont installés sur le vrai projet Supabase,
+avec 4 790 corrections et une console propriétaire `verification.html`.
+Voir [l’état courant](../supabase/reconstruction/README.md) et
+[le branchement](BRANCHEMENT-APPLICATION.md). Les contrôles SQL réels ont réussi
+sans conserver de données de test. Les parcours depuis les téléphones restent à
+vérifier. Le propriétaire a explicitement autorisé la publication des services
+livrés ; contributions, essais avancés et Wave automatique restent à construire.
+Les archives d’avancement restent privées sur son Drive.
 
 ## Sources vérifiées
 

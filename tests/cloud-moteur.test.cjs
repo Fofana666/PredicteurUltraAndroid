@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'),A='10000000-0000-4000-8000-000000000001'
 class Local extends ResourceLoader{fetch(url){const u=new URL(url);if(u.origin!=='https://local.test')return null;const file=path.join(root,decodeURIComponent(u.pathname));return fs.existsSync(file)?Promise.resolve(fs.readFileSync(file)):null;}}
 const tick=()=>new Promise(r=>setTimeout(r,20));
 test('véritable moteur : statistiques, signalement, compositions et note serveur via transport authentifié',async t=>{
- const calls=[],errors=[];let fiche;
+ const calls=[],errors=[];let fiche,role='eleve';
  const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  let session={access_token:'test-jwt',refresh_token:'test-refresh',expires_at:Date.now()/1000+3600,email:'test@gmail.com',user:{id:A,email:'test@gmail.com'}};
  const html=fs.readFileSync(root+'/index.html','utf8').replace(/<script src="auth-gate\.js[^"]*" defer><\/script>/g,'');
@@ -19,8 +19,9 @@ test('véritable moteur : statistiques, signalement, compositions et note serveu
    if(url==='corrections.json')return new Response(fs.readFileSync(root+'/corrections.json','utf8'));
    const body=opts.body?JSON.parse(opts.body):null;calls.push({url,headers:opts.headers,body});
    const fn=url.split('/rpc/')[1];let result=[];
-   if(fn==='mon_statut')result={statut:'actif',prenom:'Alice',nom:'Test',role:'eleve'};
+   if(fn==='mon_statut')result={statut:'actif',prenom:'Alice',nom:'Test',role};
    else if(fn==='enregistrer_appareil'||fn==='maj_mon_profil'||fn==='noter_choix')result={ok:true};
+   else if(fn==='ri_admin_creer_composition')result={ok:true,id:'composition-test',code:'AABBCCDDEEFF'};
    else if(fn==='compo_lire')result=fiche;
    else if(fn==='compo_demarrer')result={ok:true,tentative:'10000000-0000-4000-8000-000000000099',qids:fiche.qids,maintenant:new Date().toISOString(),debut_at:new Date().toISOString(),fin_autorisee:new Date(Date.now()+600000).toISOString()};
    else if(fn==='compo_remettre')result={ok:true,note:0,bonnes:0,total:fiche.qids.length,calcul:'serveur'};
@@ -51,6 +52,13 @@ test('véritable moteur : statistiques, signalement, compositions et note serveu
  const starts=calls.filter(c=>c.url.includes('/rpc/compo_lire')).length;
  w.dispatchEvent(new w.CustomEvent('ri-auth-session',{detail:{session}}));await tick();
  assert.equal(calls.filter(c=>c.url.includes('/rpc/compo_lire')).length,starts);
+ // Création propriétaire à partir d'un vrai sujet et de son barème courant.
+ role='admin';await w.eval('RIC.creerComposition()');assert.ok(w.document.querySelector('#ricreercompo'));
+ w.document.querySelector('#ccMat').value=subject.mid;w.document.querySelector('#ccMat').onchange();w.document.querySelector('#ccSujet').value=subject.k;w.document.querySelector('#ccSujet').onchange();
+ w.document.querySelector('#ccFin').value='2026-12-30T12:00';await w.document.querySelector('#ccValider').onclick();
+ const creation=calls.find(c=>c.url.endsWith('/rpc/ri_admin_creer_composition'));assert.ok(creation,w.document.querySelector('#ccMessage').textContent);
+ assert.ok(creation.body.p_questions.length>0);assert.ok(creation.body.p_questions.every(q=>typeof q.qid==='string'&&typeof q.cle==='string'));
+ assert.match(w.document.querySelector('#ccMessage').textContent,/Composition créée/);
  // Une autre connexion sur ce téléphone ne récupère ni le nom local ni les files de A.
  w.RICloud.store.set('ri_cloud_rq',[{id:'ancienne-demande',row:{message:'Privé Alice'}}]);
  const beforeReports=calls.filter(c=>c.url.endsWith('/rest/v1/reports')).length;

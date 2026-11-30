@@ -1,10 +1,10 @@
 {
- "v": "fm20261130l",
+ "v": "fm20261130m",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Branchement des services sécurisé — installation serveur requise"
+   "t": "Serveur Supabase installé et nouvelle page de vérification propriétaire"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261130l",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Branchement des services sécurisé — installation serveur requise"
+    }
+   ]
+  },
   {
    "v": "fm20261130k",
    "date": "2026-11-30",

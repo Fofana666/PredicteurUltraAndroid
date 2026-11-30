@@ -1,6 +1,6 @@
 # Nouveau serveur Révision INFAS — reconstruction indépendante
 
-## État : partiel, non installé, ne pas publier le portail complet
+## État au 30 novembre 2026 : lots 001–007 installés sur le nouveau Supabase
 
 Le propriétaire autorise une nouvelle implémentation des services sans contacter
 l'auteur d'origine. Ce travail ne restaure ni ses données privées, ni son code SQL,
@@ -8,31 +8,40 @@ ni son tableau de bord. Il ne récupère aucun paiement passé ou ancien droit P
 Les comptes déjà créés dans le **nouveau** projet et les hooks Gmail existants ne
 sont pas effacés par ces scripts.
 
-Les cinq premiers lots sont exécutés en tests avec PostgreSQL embarqué (PGlite).
-Les identités, rôles et tables Storage Supabase y sont simulés pour tester le SQL,
-les privilèges et RLS. Ce n'est pas un déploiement Supabase, un essai PostgREST,
-du service Storage, de fournisseur de paiement ni une preuve de résistance aux
-accès concurrents en production.
+Les lots 001–007 et le socle de 4 790 corrections sont installés sur le projet
+`avrjcjdmvwgakfzlfqhq`. Des contrôles SQL transactionnels sur le vrai serveur ont
+validé comptes isolés, refus élève/admin, paiements manuels, code à usage unique,
+signalement/réponse, corrections et composition notée au serveur. Les données de
+ces contrôles ont été annulées par ROLLBACK. Les parcours HTTP/Storage/SMTP depuis
+les téléphones restent à vérifier ; un test SQL ne prouve pas ces parcours.
+
+La page `verification.html` expose les contrôles propriétaire. Le lot 006 réserve
+le rôle à l’adresse désignée, uniquement après inscription et confirmation Auth ;
+aucun compte, mot de passe ni OTP n’est créé à sa place. Le lot 007 fournit un
+état léger des services, sans liste de comptes accessible aux élèves.
+Les paiements restent fermés tant que les vrais tarifs et coordonnées ne sont pas
+configurés. Aucun droit historique n’est inventé.
 
 ## Livrables
 
 | Lot | Couverture | État |
 |---|---|---|
-| `001_comptes-et-reglages.sql` | Profils privés, deux appareils maximum, statut, configuration publique, plans et annonces publiques, opérations admin gardées | Écrit et testé localement |
-| `002_paiements-manuels-et-codes.sql` | Déclaration de paiement, vérification manuelle par admin, consultation de ses paiements, codes Premium hachés à usage unique | Écrit et testé localement |
-| `003_suivi-signalements-corrections.sql` | Événements, présence, installations, choix déclarés, signalements texte, réponses admin, publication/annulation et delta des corrections | SQL et branchement moteur testés localement ; non déployés |
+| `001_comptes-et-reglages.sql` | Profils privés, deux appareils maximum, statut, configuration publique, plans et annonces publiques, opérations admin gardées | Installé ; contrôles SQL réels réussis |
+| `002_paiements-manuels-et-codes.sql` | Déclaration de paiement, vérification manuelle par admin, consultation de ses paiements, codes Premium hachés à usage unique | Installé ; contrôles SQL réels réussis |
+| `003_suivi-signalements-corrections.sql` | Événements, présence, installations, choix déclarés, signalements texte, réponses admin, publication/annulation et delta des corrections | Installé ; moteur branché |
 | `004_photos-privees.sql` | Bucket privé, lecture propriétaire/admin, dépôt sous UUID du compte, pas de substitution | Politiques SQL testées sur tables simulées ; vrai Storage à valider |
-| `tools/generer-socle-reconstruction.cjs` | Import initial des 4 790 corrections publiques existantes, empreinte SHA-256, refus d'écrasement | Génération et import SQL testés ; non installé |
-| `005_compositions-et-resultats.sql` | Création/clôture admin, lecture authentifiée, tentatives, chrono serveur, remise idempotente et notes calculées au serveur, résultats privés paginés | SQL et nouveau protocole moteur testés localement ; non déployés |
+| `tools/generer-socle-reconstruction.cjs` | Import initial des 4 790 corrections publiques existantes, empreinte SHA-256, refus d'écrasement | Installé : 4 790 corrections |
+| `005_compositions-et-resultats.sql` | Création/clôture admin, lecture authentifiée, tentatives, chrono serveur, remise idempotente et notes calculées au serveur, résultats privés paginés | Installé ; démarrage/remise testés en SQL réel |
 | Contributeurs et évaluations | Invitations, réponses et circuit de validation | À construire |
-| Tableau de bord propriétaire | Nouvelle interface compatible avec ces RPC, sans reprendre le client tiers | À construire |
+| Vérifications propriétaire | Comptes paginés, offres, coordonnées, paiement manuel, codes, signalements, corrections, compositions et résultats | `verification.html` ; parcours téléphone à vérifier |
 | Essais/offres avancées, codes partagés | Durées et règles à définir/tester sans abus | À construire |
 | Paiement Wave automatique | Edge Functions, vérification du webhook et idempotence | À construire et configurer avec le fournisseur |
 | Données historiques | Comptes, transactions, droits, fichiers de l'ancien serveur | Non disponibles, pas inventés |
 
 Les fonctions absentes ne sont pas remplacées par des succès fictifs ou des listes
-vides présentées comme une restauration. La connexion obligatoire reste en PR
-brouillon. Les changements de ce dossier ne sont pas installés sur le projet réel.
+vides présentées comme une restauration. La publication des services livrés a été
+explicitement demandée par le propriétaire. Les fonctions restantes ci-dessus ne
+sont pas présentées comme achevées.
 
 ## Garanties visées par les lots actuels
 

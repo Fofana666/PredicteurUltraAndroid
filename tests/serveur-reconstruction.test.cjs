@@ -197,6 +197,28 @@ test('serveur reconstruit : SQL réel, rôles, RLS, comptes, paiements et codes'
  await require('./reconstruction-lot3.cjs')({t,db,call,as,reject,A,B,ADMIN,BAD,UNCONFIRMED,ANON});
  await require('./reconstruction-compositions.cjs')({t,db,call,as,reject,A,B,ADMIN,BAD,UNCONFIRMED,ANON});
 
+ await t.test('réservation admin : SQL seulement, Gmail confirmé obligatoire, révocation au changement d’adresse',async()=>{
+  const migration=fs.readFileSync(path.join(__dirname,'../supabase/reconstruction/006_reservation-administrateur.sql'),'utf8');
+  await db.exec(migration);await db.exec(migration);
+  await reject(()=>call(A,"select ri_private.reserver_administrateur('alice@gmail.com')"));
+  await db.exec("select ri_private.reserver_administrateur('unconfirmed@gmail.com')");
+  assert.equal((await call(UNCONFIRMED,'select public.ri_is_admin() as v'))[0].v,false);
+  await db.query('update auth.users set email_confirmed_at=now() where id=$1',[UNCONFIRMED]);
+  assert.equal((await call(UNCONFIRMED,'select public.ri_is_admin() as v'))[0].v,true);
+  await db.query("update auth.users set email='changed@gmail.com' where id=$1",[UNCONFIRMED]);
+  assert.equal((await call(UNCONFIRMED,'select public.ri_is_admin() as v'))[0].v,false);
+  await db.query("update auth.users set email='unconfirmed@gmail.com',email_confirmed_at=null where id=$1",[UNCONFIRMED]);
+  await db.exec("delete from ri_private.admin_reservations where email='unconfirmed@gmail.com'");
+ });
+
+ await t.test('état des services authentifié, léger et sans données privées',async()=>{
+  await db.exec(fs.readFileSync(path.join(__dirname,'../supabase/reconstruction/007_etat-services.sql'),'utf8'));
+  const result=(await call(A,'select public.ri_etat_services() as v'))[0].v;
+  assert.equal(result.corrections,4790);assert.equal(result.photos_privees,true);assert.equal(result.compositions,'serveur-v1');
+  assert.equal(result.email,undefined);assert.equal(result.users,undefined);
+  await reject(()=>as('anon',null,'select public.ri_etat_services()'));
+ });
+
  await t.test('aucune RPC privilégiée exécutable anonymement, search_path fixé',async()=>{
   const rows=(await db.query(`select n.nspname,p.proname,p.proconfig,
    has_function_privilege('anon',p.oid,'execute') as anon_execute

@@ -1,12 +1,20 @@
-# Branchement application ↔ nouveau serveur — étape 06
+# Branchement application ↔ nouveau serveur — étape 07
 
 ## État exact
 
-Branchement écrit et testé **dans le brouillon PR17**, pas publié sur le site public.
-Les lots SQL 001 à 005 sont toujours **à installer sur le vrai Supabase**. Aucun
-accès administrateur Supabase n'est disponible dans cette session ; enregistrer
-les fichiers sur GitHub/Drive ne les installe pas. Ne pas annoncer « tout activé ».
-Les comptes Gmail/OTP déjà configurés par le propriétaire ne sont pas effacés.
+Les lots SQL 001–007 sont installés sur le vrai Supabase et le socle comporte
+4 790 corrections. Le propriétaire a demandé la publication immédiate après
+vérification. La livraison comprend `verification.html` et le choix d’un sujet
+pour créer une composition depuis l’application. L’interface utilise seulement
+la clé publique et la session confirmée ; les privilèges sont vérifiés en SQL.
+Les comptes Gmail/OTP existants ne sont pas effacés. Le propriétaire doit encore
+s’inscrire/confirmer l’adresse réservée pour accéder à ses contrôles.
+
+Les scénarios réels SQL ont réussi puis été annulés : aucun faux paiement,
+Premium, code utilisable ou compte administrateur de test n’a été conservé.
+Les parcours réels du téléphone, SMTP, photos et fournisseur restent à vérifier.
+Les paiements sont fermés sans les vrais tarifs/coordonnées du propriétaire.
+Contributions, essais avancés et Wave automatique restent à construire.
 
 ## Ce qui est branché
 
@@ -70,7 +78,7 @@ Les comptes Gmail/OTP déjà configurés par le propriétaire ne sont pas effac�
 ## Livraisons
 
 Continuer à remettre une archive sur le Drive connecté à chaque étape terminée,
-puis donner son lien au propriétaire. L'archive étape 06 contient les fichiers
+puis donner son lien au propriétaire. L'archive étape 07 contient les fichiers
 modifiés de l'application, les données et chapitres JavaScript, les lots serveur,
 le socle, les tests inclus et le bilan. Ce n'est **ni un APK, ni une copie complète
 du catalogue d’images/applis annexes, ni une sauvegarde Supabase**. Ne pas partager le

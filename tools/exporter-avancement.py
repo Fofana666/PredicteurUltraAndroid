@@ -34,6 +34,7 @@ def exporter():
     seed = run('node', '-e', "const fs=require('fs');process.stdout.write(require('./tools/generer-socle-reconstruction.cjs').genererSocle(fs.readFileSync('corrections.json','utf8')))")
     names = [
         'package.json', 'package-lock.json', 'corrections.json',
+        'verification.html', 'verification.js', 'tests/verification.test.cjs',
         'index.html', 'engine.js', 'cloud-client.js', 'resource-map.js',
         'auth-config.js', 'auth-gate.js', 'auth-gate.css', 'sw.js', 'version.json',
         'plus/index.html', 'unifiee/index.html',
@@ -46,6 +47,8 @@ def exporter():
         'supabase/reconstruction/003_suivi-signalements-corrections.sql',
         'supabase/reconstruction/004_photos-privees.sql',
         'supabase/reconstruction/005_compositions-et-resultats.sql',
+        'supabase/reconstruction/006_reservation-administrateur.sql',
+        'supabase/reconstruction/007_etat-services.sql',
         'tests/serveur-reconstruction.test.cjs',
         'tests/reconstruction-lot3.cjs',
         'tests/reconstruction-compositions.cjs',
@@ -67,7 +70,7 @@ def exporter():
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 06
+    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 07
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
@@ -75,8 +78,8 @@ Commit : {commit}
 
 CE FICHIER N'EST PAS UN APK NI UNE SAUVEGARDE DE LA BASE SUPABASE.
 Nouveau serveur reconstruit indépendamment ; aucune donnée privée récupérée.
-Application publique inchangée ; connexion obligatoire toujours en brouillon.
-Aucun de ces lots métier n'a été installé sur le projet Supabase par l'agent.
+Lots métier 001–007 installés sur le vrai Supabase, socle de 4 790 corrections.
+Publication GitHub Pages autorisée ; état du déploiement à vérifier sur GitHub.
 
 CONSTRUIT ET TESTÉ LOCALEMENT
 1. Comptes Gmail confirmés, profils privés, appareils et réglages.
@@ -86,9 +89,10 @@ CONSTRUIT ET TESTÉ LOCALEMENT
 5. Politiques SQL du bucket photos privé (service Storage réel non testé).
 6. Compositions : création/clôture admin, tentatives par compte, chronomètre
    serveur, barème privé, remise idempotente et note calculée côté serveur.
-7. Moteur branché en brouillon : transport authentifié, session renouvelée par
+7. Moteur branché : transport authentifié, session renouvelée par
    RIAuth, files séparées par compte, photos privées et réponses réelles aux compos.
-8. Fichier HTML et scripts/données JavaScript de démarrage et chapitres différés inclus.
+8. Console propriétaire : comptes, paiements, codes, signalements et compositions.
+9. Fichier HTML et scripts/données JavaScript de démarrage et chapitres différés inclus.
    Ce paquet ne contient pas les illustrations, applis annexes et icônes.
 
 TESTS
@@ -96,14 +100,16 @@ Dépôt complet : {summary['pass']}/{summary['tests']} tests réussis, {summary[
 Le journal complet est joint. Cette archive inclut les tests SQL, transport/Auth
 et moteur branché, mais pas tous les tests du catalogue du dépôt complet.
 Commande : npm ci puis npm test (PostgreSQL PGlite + jsdom, HTTP simulé).
-Auth/rôles et tables Storage sont simulés ; pas de test HTTP Supabase/Storage,
-SMTP réel, paiement opérateur ou concurrence en production lors de cette étape.
+Tests automatisés : Auth/rôles et tables Storage simulés. En plus, contrôles SQL
+transactionnels réussis sur le vrai Supabase, puis annulés par ROLLBACK. Pas de
+test HTTP Storage, SMTP réel, paiement opérateur ou concurrence lors de cette étape.
 Calculer une note au serveur ne certifie pas un examen sans aide extérieure.
 
 RESTANT AVANT ACTIVATION COMPLÈTE
-- Contributions, essais/offres avancées, tableau de bord propriétaire.
+- Contributions et essais/offres avancées.
 - Wave automatique et configuration fournisseur, rétention et quotas robustes.
-- Installer/revoir le schéma sur le vrai Supabase, puis tests de bout en bout.
+- Vérifications de bout en bout sur téléphone avec le compte propriétaire confirmé.
+- Configurer les vrais tarifs/coordonnées avant ouverture des paiements manuels.
 
 NE PAS COLLER TOUS LES FICHIERS AVEUGLÉMENT DANS SUPABASE.
 Lire supabase/reconstruction/README.md. Les hooks Gmail existants ne doivent pas
@@ -119,7 +125,7 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-06-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-07-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
