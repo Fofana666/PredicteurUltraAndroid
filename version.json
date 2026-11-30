@@ -1,10 +1,10 @@
 {
- "v": "fm20261130b",
+ "v": "fm20261130d",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Fofana Mohamed : contact 05 74 25 25 84, retrait des anciens groupes et correction du démarrage"
+   "t": "Nouveau logo infirmière pour l’installation Android et iPhone et les notifications"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261130d",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Nouveau logo infirmière pour l’installation Android et iPhone et les notifications"
+    }
+   ]
+  },
   {
    "v": "fm20261130b",
    "date": "2026-11-30",
