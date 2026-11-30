@@ -39,9 +39,17 @@ reconnexion avec ce nouveau mot de passe réussit. Le modèle de récupération 
 `{{ .Token }}` a été vu sur capture avant enregistrement ; son utilisation réelle
 est rapportée par le propriétaire. Aucun code ni mot de passe recueilli.
 
+Sur capture, le hook Before User Created est marqué activé pour
+`auth_hooks.gmail_before_user_created`. Une seconde capture SQL montre quatre
+résultats `true` : Gmail accepté, Yahoo refusé, suffixe gmail.com.exemple.com
+refusé, anonyme refusé. Ceci vérifie la logique de la fonction appelée directement
+dans SQL Editor, pas encore son exécution par une nouvelle inscription Auth après
+activation ni les permissions du rôle Auth. Le hook Custom Access Token n’est pas
+encore installé/activé d’après les éléments reçus.
+
 Restent notamment à vérifier avant la connexion obligatoire : rejet d’un code
-faux/expiré, restrictions Gmail côté serveur (hooks), limites, politiques RLS et
-schéma métier du nouveau projet. Le service SMTP Gmail n’est pas une garantie de
+faux/expiré, intégration du hook aux nouvelles inscriptions et protections des
+comptes historiques, limites, politiques RLS et schéma métier du nouveau projet. Le service SMTP Gmail n’est pas une garantie de
 capacité de production. La connexion obligatoire reste dans la PR brouillon,
 non déployée.
 
