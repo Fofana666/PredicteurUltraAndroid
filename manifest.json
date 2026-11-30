@@ -15,22 +15,23 @@
  "lang": "fr",
  "icons": [
   {
-   "src": "icons/icon-192.png",
+   "src": "icons/infirmiere-192-v2.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icons/icon-512.png",
+   "src": "icons/infirmiere-512-v2.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icons/icon-maskable-512.png",
+   "src": "icons/infirmiere-maskable-512-v2.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "./"
 }
