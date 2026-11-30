@@ -1,7 +1,7 @@
 {
- "v": "d2c049d5aa",
- "date": "2026-11-24",
- "sig": "6c1a2ee475463922a3e22e2d5ddf3610fc661b60",
+ "v": "48b5255865",
+ "date": "2026-11-30",
+ "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
    "t": "Nouvelle mise à jour"
@@ -41,8 +41,8 @@
    "h": "cc58c4abda2f9150c902b0bf78c71b6cee39ef42"
   },
   "xmvkq4zed": {
-   "t": "CORRECTION NATIONAL DES EXAMENS BLANC IDE/SF MAE",
-   "h": "83af34b22326c0bd7e00a6279ce44bf5ad8652d0"
+   "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "h": "6a877c35a92e021230a8a102e28cef54601e1d0b"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -96,6 +96,10 @@
    "t": "Ophtalmologie",
    "h": "864477f569d744990ba9ccbbd3a43fd64a031847"
   },
+  "xchir2": {
+   "t": "Chirurgie 2 — Infectiologie, plaies et brûlures",
+   "h": "0e6a78be0b9e41aaee49ed56d7ecb11673b750fe"
+  },
   "xmedann": {
    "t": "Médecine — Annales corrigées L3 IDE",
    "h": "da1668a3cde14d3203d0ee651fa460c299e649de"
@@ -111,8 +115,8 @@
  },
  "hist": [
   {
-   "v": "d2c049d5aa",
-   "date": "2026-11-24",
+   "v": "48b5255865",
+   "date": "2026-11-30",
    "notes": [
     {
      "t": "Nouvelle mise à jour"
@@ -120,83 +124,8 @@
    ]
   },
   {
-   "v": "062ddac6c6",
-   "date": "2026-11-24",
-   "notes": [
-    {
-     "t": "Nouvelle mise à jour de l'appli"
-    }
-   ]
-  },
-  {
-   "v": "fba2a06bd1",
-   "date": "2026-11-23",
-   "notes": [
-    {
-     "t": "Nouveau : relis le cas clinique sans remonter 📋"
-    }
-   ]
-  },
-  {
-   "v": "61e4a73926",
-   "date": "2026-11-23",
-   "notes": [
-    {
-     "t": "Mise à jour des explications de Santé publique"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONAL DES EXAMENS BLANC IDE/SF MAE",
-     "m": "xmvkq4zed"
-    }
-   ]
-  },
-  {
-   "v": "a0172be8d7",
-   "date": "2026-11-23",
-   "notes": [
-    {
-     "t": "🎉 Tous les cours sont maintenant ouverts à tous"
-    },
-    {
-     "t": "🔄 Cours mis à jour : Chirurgie ",
-     "m": "chir"
-    }
-   ]
-  },
-  {
-   "v": "6c14b57be5",
-   "date": "2026-11-22",
-   "notes": [
-    {
-     "t": "Partage plus facilement tes sujets : bouton vert 📤"
-    }
-   ]
-  },
-  {
-   "v": "3807a283da",
-   "date": "2026-11-22",
-   "notes": [
-    {
-     "t": "Nouveau : partage un sujet à tes amis sur WhatsApp 📤"
-    }
-   ]
-  },
-  {
-   "v": "86ad393b3d",
-   "date": "2026-11-22",
-   "notes": [
-    {
-     "t": "Sujets J6 : Médecine, Chirurgie, Pédiatrie, Santé publique, Gynéco, SSR/PF"
-    },
-    {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONAL DES EXAMENS BLANC IDE/SF MAE",
-     "m": "xmvkq4zed"
-    }
-   ]
-  },
-  {
-   "v": "fa14c65a1b",
-   "date": "2026-11-21",
+   "v": "96d30ed526",
+   "date": "2026-11-30",
    "notes": [
     {
      "t": "Nouvelle mise à jour"
@@ -204,20 +133,83 @@
    ]
   },
   {
-   "v": "56622f64db",
-   "date": "2026-11-21",
+   "v": "351930593f",
+   "date": "2026-11-29",
    "notes": [
     {
      "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "c887d5a3dc",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
+    }
+   ]
+  },
+  {
+   "v": "e2c803efe5",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
+    }
+   ]
+  },
+  {
+   "v": "29edae3269",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "🧮 Calculatrice : corrige un chiffre et revois tes anciens résultats"
+    }
+   ]
+  },
+  {
+   "v": "b7159d3303",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "5138b656b4",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Mes notes : compare tes essais, refais tes erreurs"
+    }
+   ]
+  },
+  {
+   "v": "cc0bd7ffe2",
+   "date": "2026-11-28",
+   "notes": [
+    {
+     "t": "Nouveau : Chirurgie 2, 150 questions"
     },
     {
-     "t": "🔄 Cours mis à jour : CORRECTION NATIONAL DES EXAMENS BLANC IDE/SF MAE",
-     "m": "xmvkq4zed"
+     "t": "📘 Nouveau cours : Chirurgie 2 — Infectiologie, plaies et brûlures",
+     "m": "xchir2"
+    }
+   ]
+  },
+  {
+   "v": "a77e15dd03",
+   "date": "2026-11-28",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
     }
    ]
   }
  ],
  "moteur": 2,
  "format": 2,
- "auto": 4
+ "oblig": 1
 }

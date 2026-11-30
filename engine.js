@@ -1023,11 +1023,28 @@ try{if(!localStorage.getItem('infas_calc_fab_v1'))localStorage.setItem('infas_ca
 .calc-grid .op{color:var(--green,#5b9bff);font-size:calc(18px * var(--cs));}
 .calc-grid .ac{color:var(--red,#ff6259);}
 .calc-grid .eq{background:var(--green,#5b9bff);color:var(--on-green,#000);border-color:transparent;}
+/* curseur ◀ ▶ ⌫ et résultats passés ‹ › */
+#calc-ov .calc-grid .cmv{color:#1C4F9C;font-size:calc(19px * var(--cs));}
+#calc-ov .calc-grid .cdel{grid-column:span 2;color:#C92A2A;font-size:calc(18px * var(--cs));}
+.calc-cur{display:inline-block;width:2px;height:1em;background:#E8590C;vertical-align:-.12em;margin:0 1px;animation:calcblink 1s steps(1) infinite;}
+@keyframes calcblink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.calc-cur{animation:none}}
+.calc-hnav{display:flex;align-items:center;justify-content:space-between;gap:calc(8px * var(--cs));margin:0 2px calc(6px * var(--cs));}
+.calc-hnav button{width:calc(40px * var(--cs));height:calc(32px * var(--cs));flex:none;border-radius:calc(11px * var(--cs));border:1px solid #CFD6E0;background:#fff;color:#1C4F9C;font-size:calc(20px * var(--cs));font-weight:700;line-height:1;cursor:pointer;padding:0;}
+.calc-hnav button[disabled]{opacity:.35;cursor:default;}
+.calc-hl{flex:1;text-align:center;font-family:var(--sans,system-ui,sans-serif);font-size:calc(12.5px * var(--cs));font-weight:600;color:#4B5563;line-height:1.2;}
+#calc-ov .calc-screen.vue{background:#FFF7E6;border-color:#F0B35A;}
+.calc-vx{font-family:var(--mono,ui-monospace,monospace);font-size:calc(14px * var(--cs));color:#4B5563;text-align:right;word-break:break-all;}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   let expr = '', ans = 0, deg = true, last = null, hist = [];
+  let pos = 0, hv = -1;   /* pos : place du curseur dans la saisie ; hv : résultat passé affiché (-1 = calcul en cours) */
+  const HK = 'infas_calc_hist_v1';
+  let H = []; try { H = JSON.parse(localStorage.getItem(HK) || '[]'); if (!Array.isArray(H)) H = []; H = H.filter(h => h && typeof h.e === 'string' && typeof h.v === 'number').slice(0, 20); } catch (e) { H = []; }
+  const saveH = () => { try { localStorage.setItem(HK, JSON.stringify(H)); } catch (e) {} };
   const KEYS = [   /* modèle « calculatrice de poche » : 4 colonnes, = sur deux rangées */
+    ['◀', 'LEFT', 'cmv'], ['▶', 'RIGHT', 'cmv'], ['⌫ Effacer', 'DEL', 'cdel'],
     ['AC', 'AC', 'ac'], ['%', '%', 'op'], ['×', '×', 'op'], ['÷', '÷', 'op'],
     ['7', '7'], ['8', '8'], ['9', '9'], ['−', '−', 'op'],
     ['4', '4'], ['5', '5'], ['6', '6'], ['+', '+', 'op'],
@@ -1118,11 +1135,13 @@ try{if(!localStorage.getItem('infas_calc_fab_v1'))localStorage.setItem('infas_ca
     ov.innerHTML = `<div class="calc-sheet" role="dialog" aria-label="Calculatrice scientifique">
       <div class="calc-drag" id="calc-drag"><span class="calc-grip"></span>
       <div class="calc-top"><span class="calc-title">🧮 Calculatrice</span><span class="calc-tools"><button class="calc-tool" id="calc-copy" aria-label="Copier le nombre affiché" title="Copier"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><button class="calc-tool" id="calc-paste" aria-label="Coller une valeur" title="Coller"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button><button class="calc-tool" id="calc-smaller" aria-label="Réduire la calculatrice" title="Réduire"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6"/></svg></button><button class="calc-tool" id="calc-bigger" aria-label="Agrandir la calculatrice" title="Agrandir"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5h6M10.5 7.5v6"/></svg></button><button class="calc-x" id="calc-x" aria-label="Fermer">✕</button></span></div></div>
-      <div class="calc-screen"><div class="calc-hist" id="calc-hist"></div><div class="calc-expr" id="calc-expr"></div><div class="calc-res" id="calc-res">0</div></div>
+      <div class="calc-hnav"><button id="calc-hp" aria-label="Résultat précédent" title="Résultat précédent">‹</button><span class="calc-hl" id="calc-hl"></span><button id="calc-hn" aria-label="Résultat suivant" title="Résultat suivant">›</button></div>
+      <div class="calc-screen"><div class="calc-hist" id="calc-hist"></div><div class="calc-vx" id="calc-vx" hidden></div><div class="calc-expr" id="calc-expr"></div><div class="calc-res" id="calc-res">0</div></div>
       <div class="calc-grid">${KEYS.map(k => `<button data-k="${k[1]}" class="${k[2] || ''}">${k[0]}</button>`).join('')}</div></div>`;
     document.body.appendChild(ov);
     exEl = ov.querySelector('#calc-expr'); resEl = ov.querySelector('#calc-res'); hiEl = ov.querySelector('#calc-hist'); modeEl = ov.querySelector('#calc-mode');
     ov.querySelector('#calc-x').onclick = close;
+    ov.querySelector('#calc-hp').onclick = () => voir(1); ov.querySelector('#calc-hn').onclick = () => voir(-1);
     /* copier le nombre affiché · coller une valeur (presse-papiers, sinon une petite fenêtre où la coller) */
     ov.querySelector('#calc-copy').onclick = async () => { const t = resEl.classList.contains('err') ? '' : String(resEl.textContent || '').trim(); if (!t) return;
       let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
@@ -1176,39 +1195,66 @@ try{if(!localStorage.getItem('infas_calc_fab_v1'))localStorage.setItem('infas_ca
     if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(x)) x = x.replace(/\./g, ''); else x = x.replace(/\./g, ',');
     x = x.replace(/\*/g, '×').replace(/[xX]/g, '×').replace(/\//g, '÷').replace(/[-–]/g, '−').replace(/[eE](?=[+−]?\d)/g, 'E').replace(/[^0-9,+×÷−()^!%E]/g, '');
     if (!x) { if (typeof toast === 'function') toast('Rien à coller : copie d’abord un nombre'); return; }
+    sortirVue();
     if (!expr && last != null && /^[0-9(]/.test(x)) last = null;
-    expr += x; last = null; preview(); }
-  function preview() {   /* un seul affichage, comme une calculatrice de poche : la saisie, puis le résultat */
+    expr = expr.slice(0, pos) + x + expr.slice(pos); pos += x.length; last = null; preview(); }
+  /* ‹ › : revoir un résultat passé (d = 1 plus ancien, -1 plus récent) */
+  function voir(d) { if (!H.length) return; hv = Math.max(-1, Math.min(H.length - 1, hv + d)); preview(); }
+  /* quitter l'affichage d'un résultat passé : il devient le résultat courant (une opération continue avec lui) */
+  function sortirVue() { if (hv < 0) return; const h = H[hv]; hv = -1; if (h) { ans = h.v; last = h.v; expr = ''; pos = 0; } }
+  /* curseur qui entre dans « Ans » (résultat précédent repris) : Ans devient ses chiffres, modifiables un par un */
+  function deplier() { if (expr.startsWith('Ans') && pos <= 3) { const A = ANSV(); expr = A + expr.slice(3); pos = pos - 3 + A.length; } }
+  const ANSV = () => last != null ? fmt(last) : (ans != null ? fmt(ans) : '0');
+  const escH = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function nav() { const hp = ov.querySelector('#calc-hp'), hn = ov.querySelector('#calc-hn'), hl = ov.querySelector('#calc-hl'), n = H.length;
+    hp.disabled = !n || hv >= n - 1; hn.disabled = hv < 0;
+    hl.textContent = hv < 0 ? (n ? 'Calcul en cours' : '') : 'Résultat ' + (n - hv) + '/' + n + (n > 1 && hv === 0 ? ' · le plus récent' : n > 1 && hv === n - 1 ? ' · le plus ancien' : ''); }
+  function preview() {   /* un seul affichage, comme une calculatrice de poche : la saisie (avec le curseur), puis le résultat */
     exEl.textContent = '';
     resEl.classList.remove('err');
-    resEl.textContent = expr ? expr.replace(/^Ans/, last != null ? fmt(last) : (ans != null ? fmt(ans) : '0')) : (last != null ? fmt(last) : '0');
-    ajuster();
+    const vx = ov.querySelector('#calc-vx'), scr = ov.querySelector('.calc-screen');
+    if (hv >= 0 && H[hv]) { scr.classList.add('vue'); vx.hidden = false; vx.textContent = H[hv].e + ' ='; resEl.textContent = fmt(H[hv].v); nav(); ajuster(); return; }
+    scr.classList.remove('vue'); vx.hidden = true;
+    if (pos > expr.length) pos = expr.length;
+    if (!expr) resEl.textContent = last != null ? fmt(last) : '0';
+    else { const a = expr.slice(0, pos), b = expr.slice(pos), A = ANSV();
+      const g = pos === 0 ? '' : a.replace(/^Ans/, A), dr = pos === 0 ? b.replace(/^Ans/, A) : b;
+      resEl.innerHTML = escH(g) + '<span class="calc-cur" aria-hidden="true"></span>' + escH(dr); }
+    nav(); ajuster();
   }
+  function ajusterCur() { const c = resEl && resEl.querySelector('.calc-cur'); if (!c) return; const r = resEl.getBoundingClientRect(), q = c.getBoundingClientRect();
+    if (q.left < r.left + 8) resEl.scrollLeft -= (r.left + 8 - q.left); else if (q.right > r.right - 4) resEl.scrollLeft += q.right - r.right + 4; }
   function press(k) {
-    if (k === 'AC') { expr = ''; last = null; }
-    else if (k === 'NEG') {   /* +/- : change le signe du nombre en cours */
-      if (!expr && last != null) expr = fmt(last);
-      const m = expr.match(/(^|[×÷+−(])(−?)([0-9,]+%?)$/);
+    if (hv >= 0) { if (k === 'LEFT' || k === 'RIGHT' || k === 'DEL') { hv = -1; preview(); return; } sortirVue(); }
+    if (k === 'AC') { expr = ''; pos = 0; last = null; }
+    else if (k === 'LEFT') { if (!expr) return; deplier(); pos = Math.max(0, pos - 1); }
+    else if (k === 'RIGHT') { if (!expr) return; pos = Math.min(expr.length, pos + 1); }
+    else if (k === 'NEG') {   /* +/- : change le signe du nombre juste avant le curseur */
+      if (!expr && last != null) { expr = fmt(last); pos = expr.length; }
+      const a = expr.slice(0, pos), m = a.match(/(^|[×÷+−(])(−?)([0-9,]+%?)$/);
       if (!m) return;
-      expr = expr.slice(0, expr.length - m[2].length - m[3].length) + (m[2] ? '' : '−') + m[3];
+      const na = a.slice(0, a.length - m[2].length - m[3].length) + (m[2] ? '' : '−') + m[3];
+      expr = na + expr.slice(pos); pos = na.length;
       last = null;
     }
-    else if (k === 'DEL') { expr = expr.endsWith('Ans') ? expr.slice(0, -3) : expr.slice(0, -1); }
+    else if (k === 'DEL') { if (!pos) return; deplier(); expr = expr.slice(0, pos - 1) + expr.slice(pos); pos -= 1; }
     else if (k === '=') {
       if (!expr) return;
       try {
         const v = evaluate(balance(expr)); hist.unshift(expr + ' = ' + fmt(v)); hist = hist.slice(0, 2);
+        H.unshift({ e: expr.replace(/^Ans/, ANSV()), v }); H = H.slice(0, 20); saveH();
         hiEl.innerHTML = hist.map(h => String(h).replace(/</g, '&lt;')).join('<br>');
-        ans = v; last = v; expr = '';
-        exEl.textContent = ''; resEl.textContent = fmt(v); resEl.classList.remove('err'); ajuster(); return;
+        ans = v; last = v; expr = ''; pos = 0; hv = -1;
+        exEl.textContent = ''; resEl.textContent = fmt(v); resEl.classList.remove('err'); nav(); ajuster(); return;
       } catch (e) { resEl.textContent = e.message === 'Syntaxe' ? 'Erreur de saisie' : (e.message === 'Math' ? 'Erreur mathématique' : e.message); resEl.classList.add('err'); ajuster(); return; }
     } else {
-      if (!expr && last != null && /^[×÷+−^!%]/.test(k)) expr = 'Ans';
-      if (k === 'E' && !/[0-9]$/.test(expr)) return;
-      expr += k;
+      if (!expr && last != null && /^[×÷+−^!%]/.test(k)) { expr = 'Ans'; pos = 3; }
+      if (k === 'E' && !/[0-9]$/.test(expr.slice(0, pos))) return;
+      expr = expr.slice(0, pos) + k + expr.slice(pos); pos += k.length;
       last = null;
     }
     preview();
+    if (pos < expr.length) ajusterCur();
   }
   function open(force) { if (force !== true && typeof window.RI_CALC_GUARD === 'function' && !window.RI_CALC_GUARD()) return; if (!ov) build(); ov.classList.remove('hidden'); preview(); requestAnimationFrame(() => ov._applyP && ov._applyP()); }
   function close() { if (ov) ov.classList.add('hidden'); }
@@ -1220,9 +1266,11 @@ try{if(!localStorage.getItem('infas_calc_fab_v1'))localStorage.setItem('infas_ca
   document.addEventListener('keydown', e => {
     if (!ov || ov.classList.contains('hidden')) return;
     if ((e.ctrlKey || e.metaKey) && /^[cvx]$/i.test(e.key)) return;   /* copier / coller du navigateur */
-    const m = { '*': '×', '/': '÷', '-': '−', '.': ',', 'Enter': '=', '=': '=', 'Backspace': 'DEL', 'Escape': 'X' };
+    const m = { '*': '×', '/': '÷', '-': '−', '.': ',', 'Enter': '=', '=': '=', 'Backspace': 'DEL', 'Escape': 'X', 'ArrowLeft': 'LEFT', 'ArrowRight': 'RIGHT' };
     let k = m[e.key] || e.key;
     if (k === 'X') { close(); return; }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); voir(e.key === 'ArrowUp' ? 1 : -1); return; }
+    if (k === 'LEFT' || k === 'RIGHT') { e.preventDefault(); press(k); return; }
     if (/^[0-9+×÷−(),^!%]$/.test(k) || k === '=' || k === 'DEL') { e.preventDefault(); press(k); }
   });
   // bouton flottant « Calculatrice » : visible pendant le quiz, déplaçable en le glissant, un appui l'ouvre
@@ -1350,11 +1398,11 @@ try{if(!localStorage.getItem('infas_calc_fab_v1'))localStorage.setItem('infas_ca
 })();
 
 /* ---------- 12. APPLICATIONS COMPLÈTES : choix de l'interface + grade Révision INFAS à la place des badges ---------- */
-function appUiOf(mid){return(S.appUi&&S.appUi[mid])||'ri'}
+function appUiOf(mid){return'ri'}   /* interface « Originale » retirée le 27/11/2026 : toujours Révision INFAS */
 function setAppUi(mid,v){S.appUi=S.appUi||{};S.appUi[mid]=v;save();render()}
 const _appViewHTML0=appViewHTML;appViewHTML=function(){const h=_appViewHTML0.apply(this,arguments),id=ctx.id,u=appUiOf(id);
  const tg=`<div class="apptg"><span>${esc(Tx('apt.l','🎨 Interface'))}</span><button class="${u==='ri'?'on':''}" onclick="setAppUi('${jsq(id)}','ri')">${esc(Tx('apt.ri','Révision INFAS'))}</button><button class="${u==='orig'?'on':''}" onclick="setAppUi('${jsq(id)}','orig')">${esc(Tx('apt.o','Originale'))}</button></div>`;
- return h.replace('<div class="loading"',tg+'<div class="loading"')};
+ return h};   /* bouton « 🎨 Interface : Révision INFAS / Originale » retiré (27/11/2026) */
 function rgbOf(c){try{return hx(c).join(',')}catch(e){return'0,0,0'}}
 function riGradeMini(){const k=rankNow();return `<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:var(--card-flat,#fff);border:1px solid var(--card-border,rgba(0,0,0,.1));color:var(--ink,#16231F);font-family:Outfit,system-ui,sans-serif">${beltSvg(k.R.c,64)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;opacity:.75">🥋 ${esc(Tx('apt.g','Mon grade Révision INFAS'))}</div><div style="font-weight:900;font-size:17px;line-height:1.2">${esc(rankName(k.R))}</div><div style="height:8px;border-radius:4px;background:rgba(0,0,0,.12);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.round(k.pct)}%;background:${esc(palette().acc)}"></div></div><div style="font-size:12px;opacity:.8;margin-top:4px">${esc(Tx('apt.gs','Commun à tous tes cours · maîtrise {p} %',{p:Math.round(k.M.r*100)}))}</div></div></div>`}
 function appExtra(m,src){const ri=appUiOf(m.id)==='ri';let css='',js='';const t=palette(),cs=getComputedStyle(document.documentElement);const v=n=>cs.getPropertyValue(n).trim();
@@ -2452,23 +2500,29 @@ const RIC={
  const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
  RIC.LS=LS;
  RIC.cfg=LS.get(RIC.CK,null)||{regles:{},defaut:'gratuit',version:0,plans:[],annonces:[],t:0};
+ RIC.TTL=3*3600e3;
  function device(){let d=LS.get(RIC.DK,'');if(!d){d='dev-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));LS.set(RIC.DK,d)}return d}
  RIC.device=device;
  const H=()=>({apikey:RIC.key,'Content-Type':'application/json'});
- async function get(path){const r=await fetch(RIC.url+'/rest/v1/'+path,{headers:H(),cache:'no-store'});if(!r.ok)throw new Error(r.status+' '+path);return r.json()}
- async function post(table,rows){const r=await fetch(RIC.url+'/rest/v1/'+table,{method:'POST',headers:Object.assign(H(),{Prefer:'return=minimal'}),body:JSON.stringify(rows)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));return true}
+ /* 30/11/2026 : Supabase restreint (quota dépassé, réponse 402) : plus aucun envoi ni lecture pendant 1 h ; les statistiques attendent sur le téléphone */
+ RIC.P402='ri_cloud_402';RIC.pause=()=>Date.now()-LS.get(RIC.P402,0)<3600e3;const vu402=r=>{if(r&&r.status===402)LS.set(RIC.P402,Date.now());return r};
+ if(!window.__riF402){window.__riF402=1;const _f=window.fetch.bind(window);   /* tous les appels Supabase de l'appli (sauf les compos) : en pause 1 h après un 402 (réponse 402 locale, sans réseau) */
+  window.fetch=function(u,o){const a=typeof u==='string'?u:(u&&u.url)||'';if(!RIC.url||a.indexOf(RIC.url)!==0)return _f(u,o);
+   if(RIC.pause()&&a.indexOf('/rpc/compo_')<0)return Promise.resolve(new Response('{"message":"Supabase en pause (quota)"}',{status:402,headers:{'Content-Type':'application/json'}}));return _f(u,o).then(vu402)}}
+ async function get(path){const r=vu402(await fetch(RIC.url+'/rest/v1/'+path,{headers:H(),cache:'no-store'}));if(!r.ok)throw new Error(r.status+' '+path);return r.json()}
+ async function post(table,rows){const r=vu402(await fetch(RIC.url+'/rest/v1/'+table,{method:'POST',headers:Object.assign(H(),{Prefer:'return=minimal'}),body:JSON.stringify(rows)}));if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));return true}
  RIC.post=post;
 
  /* ---------- règles d'accès ---------- */
  async function refresh(force,quiet){
-  if(RIC.busy)return;if(!force&&Date.now()-(RIC.cfg.t||0)<5*60e3&&RIC.ready)return;
+  if(RIC.busy||RIC.pause())return;if(!force&&Date.now()-(RIC.cfg.t||0)<RIC.TTL)return;   /* 29/11/2026 (egress Supabase) : réglages (accès, offres, annonces) gardés sur le téléphone 3 h, même après fermeture de l'appli */
   if(!navigator.onLine)return;RIC.busy=true;
   try{
    const [rules,sets,plans,ann]=await Promise.all([
     get('access_rules?select=cle,acces,quota_gratuit'),
     get('app_settings?select=cle,valeur&cle=in.(public.access,public.paiement)'),
     get('plans?select=id,nom,jours,prix_xof&order=jours.asc'),
-    get('announcements?select=*')]);
+    get('announcements?select=id,titre,texte,couleur,du,au,cible,position')]);
    const regles={};rules.forEach(r=>{regles[r.cle]=r.quota_gratuit==null?{acces:r.acces}:{acces:r.acces,quotaGratuit:r.quota_gratuit}});
    const sv=k=>{const x=sets.find(r=>r.cle===k);return(x&&x.valeur)||{}};const pa=sv('public.access'),pay=sv('public.paiement');
    const old=JSON.stringify(RIC.cfg.regles)+RIC.cfg.defaut+JSON.stringify(RIC.cfg.annonces)+JSON.stringify(RIC.cfg.questions||{})+JSON.stringify(RIC.cfg.promo||null)+JSON.stringify(RIC.cfg.offres||null)+JSON.stringify(RIC.cfg.contact||null);
@@ -2510,20 +2564,37 @@ const RIC={
  RIC.qOk=qid=>{const q=QI[qid];if(!q)return true;return RIC.can('matiere:'+q.m+'/sujet:'+sujetNo(qid))};
 
  /* ---------- statistiques anonymes ---------- */
- function track(nom,props){if(RIC.off())return;try{const q=LS.get(RIC.QK,[]);q.push({nom,appareil:device(),props:Object.assign({fil:S&&S.fil||'',niv:S&&S.niv||''},S&&String(S.name||'').trim()?{nom:String(S.name).trim().slice(0,60)}:{},props||{}),created_at:new Date().toISOString()});LS.set(RIC.QK,q.slice(-300));flush()}catch(e){}}
+ function track(nom,props){if(RIC.off())return;try{const q=LS.get(RIC.QK,[]);q.push({nom,appareil:device(),props:Object.assign({fil:S&&S.fil||'',niv:S&&S.niv||''},S&&String(S.name||'').trim()?{nom:String(S.name).trim().slice(0,60)}:{},props||{}),created_at:new Date().toISOString()});LS.set(RIC.QK,q.slice(-300));flush(nom==='connexion')}catch(e){}}
  RIC.track=track;
+ /* arrivée depuis le site vitrine revisioninfas.org (liens …?src=vitrine&via=…) : un événement « arrivee_vitrine », puis l'adresse est nettoyée */
+ (function(){try{const u=new URL(location.href);if(u.searchParams.get('src')!=='vitrine')return;
+  const via=String(u.searchParams.get('via')||'').slice(0,30);let j='';const P=u.searchParams.get('sujet');
+  if(P){try{j=String(JSON.parse(decodeURIComponent(escape(atob(P.replace(/-/g,'+').replace(/_/g,'/'))))).t||'').slice(0,140)}catch(e){}}
+  u.searchParams.delete('src');u.searchParams.delete('via');history.replaceState(null,'',u.pathname+u.search+location.hash);
+  let n=0;   /* nouveau = téléphone qui n'a pas encore fait l'accueil de l'appli */
+  (function w(){if(++n>120)return;if(!window.PORTAIL_READY||typeof S==='undefined'){setTimeout(w,250);return}
+   track('arrivee_vitrine',{via,j,nouveau:S&&S.onb?0:1})})()}catch(e){}})();
  let flushing=false;
- async function flush(){if(flushing||!navigator.onLine)return;const q=LS.get(RIC.QK,[]);if(!q.length)return;flushing=true;
-  try{await post('events',q.slice(0,100).map(e=>Object.assign({user_id:null},e)));LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(Math.min(100,q.length)))}
-  catch(e){/* refus définitif (4xx) : une seule statistique refusée ne doit pas faire perdre tout le lot → on renvoie une par une
-     et on n'écarte que celles qui sont refusées ; coupure réseau : on réessaiera */
-   if(/^4\d\d /.test(e.message)){const lot=q.slice(0,100);let refus=0;for(const x of lot){try{await post('events',[Object.assign({user_id:null},x)])}catch(e2){if(!/^4\d\d /.test(e2.message))break;refus++}}
-    LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(lot.length));if(refus)console.warn('RI cloud : '+refus+' statistique(s) refusée(s)')}else console.warn('RI cloud : statistiques en attente',e)}
+ /* 29/11/2026 (egress Supabase) : statistiques envoyées par lots (30 en attente, 5 min après la plus ancienne, ou quand l'élève quitte l'appli),
+    au lieu d'un envoi par statistique (« connexion » part tout de suite, avec celles en attente : nom changé visible au tableau de bord). Une statistique refusée par Supabase (401/403 : nom pas encore autorisé) est écartée,
+    et son nom est mis de côté 24 h : plus de renvois un par un. */
+ const RK='ri_cloud_ev_refus',refusL=()=>{const R=LS.get(RK,{}),t=Date.now();Object.keys(R).forEach(k=>{if(t-R[k]>24*3600e3)delete R[k]});return R};
+ async function flush(force){if(flushing||!navigator.onLine||RIC.pause())return;let q=LS.get(RIC.QK,[]);if(!q.length)return;
+  const R=refusL();if(q.some(e=>R[e.nom])){q=q.filter(e=>!R[e.nom]);LS.set(RIC.QK,q);if(!q.length)return}
+  const vieux=Date.parse(q[0].created_at)||0;if(force!==true&&q.length<30&&Date.now()-vieux<5*60e3)return;
+  flushing=true;const lot=q.slice(0,100);
+  try{await post('events',lot.map(e=>Object.assign({user_id:null},e)));LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(lot.length))}
+  catch(e){if(/^4\d\d /.test(e.message)&&!/^402 /.test(e.message)){   /* lot refusé : un envoi par nom de statistique (quelques envois, pas un par ligne) */
+    const noms=[...new Set(lot.map(x=>x.nom))],R2=refusL();let refus=0;
+    for(const n of noms){const L=lot.filter(x=>x.nom===n);try{await post('events',L.map(x=>Object.assign({user_id:null},x)))}catch(e2){if(!/^4\d\d /.test(e2.message)||/^402 /.test(e2.message))break;R2[n]=Date.now();refus+=L.length}}
+    LS.set(RK,R2);if(!RIC.pause())LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(lot.length));if(refus)console.warn('RI cloud : '+refus+' statistique(s) refusée(s)')}
+   else console.warn('RI cloud : statistiques en attente',e)}
   flushing=false}
  RIC.flush=flush;
- window.addEventListener('online',()=>{if(!RIC.off())refresh(true)});
+ window.addEventListener('online',()=>{if(!RIC.off()){refresh(false);flush(true)}});
  /* retour dans l'appli (téléphone rallumé, onglet revenu) : relire les réglages Gratuit / Premium du tableau de bord, sans redessiner l'écran en cours */
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!RIC.off())refresh(false,true)});
+ document.addEventListener('visibilitychange',()=>{if(RIC.off())return;if(document.visibilityState==='visible')refresh(false,true);else flush(true)});
+ setInterval(()=>{if(!RIC.off())flush()},60e3);
 
  /* ---------- écran « contenu Premium » ---------- */
  function fcfa(n){return new Intl.NumberFormat('fr-FR').format(n)+' FCFA'}
@@ -2819,7 +2890,7 @@ ${auto?`    <div class="ri-envoi"><div>Tu paies <b>${fcfa(P.prix_xof)}</b> direc
  document.head.appendChild(st);
 
  /* ---------- démarrage ---------- */
- setTimeout(()=>{if(RIC.off())return;const t=today();if(LS.get('ri_cloud_open','')!==t){LS.set('ri_cloud_open',t);track('ouverture',{})}refresh(true);flushReports();if(RIC.erreurGoogle)RIC.info('Connexion Google impossible',RIC.erreurGoogle);if(RIC.session)RIC.syncCompte().then(()=>{if(RIC.retourGoogle)toast('Connecté avec Google ✅')})},1200);
+ setTimeout(()=>{if(RIC.off())return;const t=today();if(LS.get('ri_cloud_open','')!==t){LS.set('ri_cloud_open',t);track('ouverture',{})}refresh(false);flushReports();if(RIC.erreurGoogle)RIC.info('Connexion Google impossible',RIC.erreurGoogle);if(RIC.session)RIC.syncCompte().then(()=>{if(RIC.retourGoogle)toast('Connecté avec Google ✅')})},1200);
  setInterval(()=>{if(RIC.off())return;refresh(false);flushReports();if(RIC.session)RIC.syncCompte()},10*60e3);
  /* paiement en attente : vérification légère toutes les 10 s (appli visible) et dès que l'élève revient dans l'appli */
  let payBusy=false;RIC.verifPaiement=async function(){if(payBusy||RIC.off()||!RIC.session||!navigator.onLine)return;const avant=(RIC.paiements||LS.get('ri_cloud_pay',[])).filter(x=>x.statut==='a_verifier').map(x=>x.id);if(!avant.length)return;payBusy=true;
@@ -2829,11 +2900,20 @@ ${auto?`    <div class="ri-envoi"><div>Tu paies <b>${fcfa(P.prix_xof)}</b> direc
    else{const r=fini.find(x=>x.statut==='refuse');if(r)RIC.info('Paiement non validé',(r.motif?r.motif+'. ':'')+'Si tu as bien envoyé l’argent, écris à l’administrateur avec le numéro qui a payé.')}}
   catch(e){}finally{payBusy=false}};
  setInterval(()=>{if(!document.hidden)RIC.verifPaiement()},10e3);
- /* « En ce moment » : petit signal de présence toutes les 90 s tant que l'appli est ouverte et visible */
- let lastPres=0;RIC.presence=async function(force){if(RIC.off()||document.hidden||!navigator.onLine)return;const now=Date.now();if(!force&&now-lastPres<80e3)return;lastPres=now;
+ /* « En ce moment » : 29/11/2026 (egress Supabase) : un seul signal de présence (je_suis_la_tout = je_suis_la + je_suis_la_nom),
+    toutes les 4 min tant que l'appli est ouverte et visible (le tableau de bord compte les 5 dernières minutes).
+    Fonction pas encore créée dans Supabase (SQL supabase/egress/1_un_seul_signal.sql) : les deux anciens signaux, 24 h avant de réessayer. */
+ let lastPres=0;const PV='ri_cloud_pres_ancien';
+ RIC.presence=async function(force){if(RIC.off()||RIC.pause()||document.hidden||!navigator.onLine)return;const now=Date.now();if(!force&&now-lastPres<220e3)return;lastPres=now;
   try{const h=H();if(RIC.session){try{const t=await token();if(t)h.Authorization='Bearer '+t}catch(e){}}
-   await fetch(RIC.url+'/rest/v1/rpc/je_suis_la',{method:'POST',headers:h,body:JSON.stringify({p_appareil:device(),p_filiere:S&&S.fil?filBase(S.fil):null,p_annee:S&&S.niv||null}),keepalive:true})}catch(e){}};
- setTimeout(()=>RIC.presence(true),3000);setInterval(()=>RIC.presence(),90e3);
+   const nom=String(S&&S.name||'').trim().slice(0,60)||null,fil=S&&S.fil||null,niv=S&&S.niv||null,fb=fil?filBase(fil):null,app=device();
+   const env=(fn,b,hh)=>fetch(RIC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:hh||h,body:JSON.stringify(b),keepalive:true}).then(vu402);
+   if(now-LS.get(PV,0)>24*3600e3){let r=await env('je_suis_la_tout',{p_appareil:app,p_nom:nom,p_fil:fil,p_filiere:fb,p_niv:niv});
+    if(!r.ok&&h.Authorization&&r.status===401)r=await env('je_suis_la_tout',{p_appareil:app,p_nom:nom,p_fil:fil,p_filiere:fb,p_niv:niv},H());
+    if(r.ok||r.status!==404)return;LS.set(PV,now)}
+   if(RIC.pause())return;
+   await env('je_suis_la',{p_appareil:app,p_filiere:fb,p_annee:niv});await env('je_suis_la_nom',{p_appareil:app,p_nom:nom,p_fil:fil,p_niv:niv})}catch(e){}};
+ setTimeout(()=>RIC.presence(true),3000);setInterval(()=>RIC.presence(),240e3);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)RIC.presence()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)RIC.verifPaiement()});window.addEventListener('focus',()=>RIC.verifPaiement());
 })();
@@ -2965,7 +3045,7 @@ function sujPrefixe(mid){const m=MATI[mid];return(m&&m.sujPrefixe)||SUJ_PREFIXE[
  const _titre=sujTitre;sujTitre=function(mid,k){const p=sujPrefixe(mid);if(p&&!vueSuj(MATI[mid]))return p+' '+(k+1);return _titre.apply(this,arguments)};
  const _liste=BLK['sujets.list'].html;BLK['sujets.list'].html=function(){let h=_liste.apply(this,arguments);const p=ctx&&ctx.id&&sujPrefixe(ctx.id);if(p&&(S.sujMode||'suj')==='suj')h=h.replace(/Sujet (\d+) · /g,(x,n)=>esc(p)+' '+n+' · ');return h};
  const _st=startSujet;startSujet=function(mid,k){const a=arguments,L=sujets(mid)[k];if(!L)return;
-  if(!sujPrefixe(mid)&&!(MATI[mid]&&MATI[mid].accueil))return _st.apply(this,a);   /* choix ordre / aléatoire : Prépa D.E et cours de la rubrique « DOCUMENT DE REVISION INFAS » */
+  if(window.__riLienSuj||(!sujPrefixe(mid)&&!(MATI[mid]&&MATI[mid].accueil)))return _st.apply(this,a);   /* lien direct ?sujet= : le quiz s'ouvre tout de suite, sans la fenêtre ordre / aléatoire */   /* choix ordre / aléatoire : Prépa D.E et cours de la rubrique « DOCUMENT DE REVISION INFAS » */
   if(typeof RIC!=='undefined'&&RIC.can&&!RIC.off()&&!RIC.can('matiere:'+mid+'/sujet:'+(k+1)))return _st.apply(this,a);
   let o=$('#riordre');if(o)o.remove();o=document.createElement('div');o.id='riordre';o.className='pmod';const pref=S.ordre==='alea'?'alea':'ordre';
   o.innerHTML=`<div class="pbox"><h3>📝 ${esc(sujTitre(mid,k))}</h3><div class="muted small">${((typeof RIC!=='undefined'&&RIC.libres&&RIC.libres(mid,k))||L).length} ${esc(Tx('or.q','questions'))}${S.timed?' · '+esc(Tx('or.timed','mode chronométré')):''}</div>
@@ -3117,10 +3197,18 @@ function sujPrefixe(mid){const m=MATI[mid];return(m&&m.sujPrefixe)||SUJ_PREFIXE[
    <button class="btn light" data-rp="x" style="width:100%;margin-top:8px">${T('ui.cancel','Annuler')}</button></div>`;
   document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};
   $$('[data-rp]',o).forEach(b=>b.onclick=()=>{const v=b.dataset.rp;o.remove();if(v==='go')reprendreFil(mid+'|suj|'+k);else if(v==='new'){delete S.encours[mid+'|suj|'+k];save();_s.apply(this,a)}})};}
- /* étiquette « En cours » sur la liste des sujets */
- if(typeof render==='function'){const _r=render;render=function(){const x=_r.apply(this,arguments);try{$$('.suj[onclick^="startSujet"]').forEach(el=>{if(el.dataset.rp)return;el.dataset.rp=1;
-  const m=String(el.getAttribute('onclick')).match(/startSujet\('(.*?)',(\d+)\)/);if(!m)return;const e=encoursDe(m[1].replace(/\\'/g,"'"),+m[2]);if(!e)return;
-  const tx=$('.tx b',el)||el;tx.insertAdjacentHTML('beforeend',' <span class="ri-b f">'+esc(Tx('rp.badge','⏸ En cours {i}/{n}',compte(e)))+'</span>')})}catch(e){}return x}}
+ /* étiquettes de la liste des sujets : « ✅ Terminé (2 fois…) » dès qu'un sujet a été terminé ; « ⏸ En cours » seulement
+    pour un essai pas encore terminé (plus récent que la dernière fin). Un « en cours » plus ancien que la dernière fin est effacé. */
+ function fins(mid,k){const N=(S.notes||[]).filter(e=>e.mid===mid&&e.k===k),D=(S.done||[]).filter(e=>e.mid===mid&&e.k===k);
+  const L=N.length>=D.length?N:D;return{n:L.length,t:L.reduce((a,e)=>Math.max(a,e.t||0),0)}}
+ function nettoyer(){const E2=S.encours||{};let ch=0;Object.keys(E2).forEach(c=>{const x=E2[c];if(!x||x.k==null||x.mode!=='suj')return;const f=fins(x.mid,x.k);if(f.n&&f.t>=(x.t||0)){delete E2[c];ch=1}});if(ch)save()}
+ try{nettoyer()}catch(e){}
+ if(typeof render==='function'){const _r=render;render=function(){try{nettoyer()}catch(e){}const x=_r.apply(this,arguments);try{$$('.suj[onclick^="startSujet"]').forEach(el=>{if(el.dataset.rp)return;el.dataset.rp=1;
+  const m=String(el.getAttribute('onclick')).match(/startSujet\('(.*?)',(\d+)\)/);if(!m)return;const mid=m[1].replace(/\\'/g,"'"),k=+m[2],e=encoursDe(mid,k),f=fins(mid,k);
+  const tx=$('.tx b',el)||el;let h='';
+  if(f.n)h+=' <span class="ri-b ri-fini" style="background:#dcfce7;color:#166534">'+esc(f.n>1?Tx('rp.finiN','✅ Terminé {n} fois',{n:f.n}):Tx('rp.fini','✅ Terminé'))+'</span>';
+  if(e&&(!f.n||(e.t||0)>f.t))h+=' <span class="ri-b f">'+esc(Tx('rp.badge','⏸ En cours {i}/{n}',compte(e)))+'</span>';
+  if(h)tx.insertAdjacentHTML('beforeend',h)})}catch(e){}return x}}
  /* accueil : carte « Reprendre » */
  function dernier(){const E2=S.encours||{};const k=Object.keys(E2).filter(k=>E2[k]&&E2[k].ids&&MATI[E2[k].mid]).sort((a,b)=>E2[b].t-E2[a].t)[0];return k?{k,x:E2[k]}:null}
  const curOk=()=>{const c=S.cur;return !!(c&&c.ids&&c.idx<c.ids.length)};
@@ -3128,6 +3216,24 @@ function sujPrefixe(mid){const m=MATI[mid];return(m&&m.sujPrefixe)||SUJ_PREFIXE[
   return `<div class="card sf resume" onclick="reprendreFil('${jsq(d.k)}')"><div class="ic">▶</div><div style="flex:1"><b>${T('rp.home','Reprendre : {label} · {i}/{n}',{label:esc(matOf(x.mid).short+' · '+x.label),i:compte(x).i,n:compte(x).n})}</b></div></div>`};
   if(B0.oneui){const _o=B0.oneui;B0.oneui=function(){const d=!curOk()&&dernier();if(!d||typeof ouPill!=='function')return _o.apply(this,arguments);const x=d.x,n=typeof dueAll==='function'?dueAll():0;
    return `<div class="ou-pills">${ouPill('▶',T('oui.resume','Reprendre'),esc(matOf(x.mid).short)+' · '+compte(x).i+'/'+compte(x).n,`reprendreFil('${jsq(d.k)}')`,1)}${ouPill('🗂️',T('oui.flash','Flashcards'),T('oui.flash.s','{n} à revoir',{n}),ouFlashAct(),n>0)}</div>`}}}
+ /* accueil : « ▶ Reprendre » = liste compacte de TOUS les sujets commencés et pas terminés (S.encours, 12 au plus),
+    du plus récent (en haut) au plus ancien (en bas) ; 3 visibles, « Voir les N autres ▾ » déplie la suite.
+    Le quiz rapide en cours (S.cur) reste en tête de liste. Un sujet terminé ou recommencé disparaît (garder()). */
+ const quand=t=>{if(!t)return'';const d=Date.now()-t,H=36e5,J=864e5;if(d<H)return Tx('rp.min','il y a {n} min',{n:Math.max(1,Math.round(d/6e4))});if(d<J)return new Date(t).toDateString()===new Date().toDateString()?Tx('rp.auj','aujourd’hui'):Tx('rp.hier','hier');if(d<2*J)return Tx('rp.hier','hier');return Tx('rp.jours','il y a {n} jours',{n:Math.round(d/J)})};
+ const nomCourt=l=>String(l||'').replace(/^J DE PRÉPARATION AU D\.E\s*—\s*/i,'');
+ function liste(){const E2=S.encours||{};return Object.keys(E2).filter(k=>E2[k]&&E2[k].ids&&E2[k].ids.length&&MATI[E2[k].mid]&&compte(E2[k]).n).sort((a,b)=>(E2[b].t||0)-(E2[a].t||0)).map(k=>({k,x:E2[k]}))}
+ function ligne(titre,i,n,t,act,first){const p=n?Math.round(i/n*100):0;
+  return `<div class="ri-rp-l" onclick="${act}" style="display:flex;align-items:center;gap:10px;padding:7px 0;${first?'':'border-top:1px solid var(--line)'};cursor:pointer">
+   <span style="background:var(--coral);color:#fff;border-radius:9px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none">▶</span>
+   <span style="flex:1;min-width:0"><span style="display:flex;gap:8px;align-items:baseline"><b style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px">${esc(titre)}</b><small style="font-weight:700;white-space:nowrap">${i}/${n}</small></span>
+   <span style="display:flex;align-items:center;gap:8px;margin-top:4px"><span style="flex:1;height:4px;background:var(--line);border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:${p}%;background:var(--coral)"></span></span>${t?`<small class="muted" style="white-space:nowrap;font-size:11.5px">${esc(t)}</small>`:''}</span></span></div>`}
+ window.riRpPlus=function(el){const c=el.closest('.ri-rp');if(!c)return;c.querySelectorAll('.ri-rp-cache').forEach(e=>e.style.display='flex');el.remove()};
+ const B1=BLK['home.resume'];if(B1){const _h1=B1.html;B1.html=function(){const L=liste();if(!L.length)return _h1.apply(this,arguments);
+  const R=[];if(curOk()){const c=S.cur;R.push(ligne(matOf(c.mid).short,c.idx,c.ids.length,'','resumeQuiz()',1))}
+  L.forEach(d=>{const C=compte(d.x);R.push(ligne(nomCourt(d.x.label),C.i,C.n,quand(d.x.t),`reprendreFil('${jsq(d.k)}')`,!R.length))});
+  const vis=R.slice(0,3).join('')+R.slice(3).map(h=>h.replace('class="ri-rp-l"','class="ri-rp-l ri-rp-cache" data-c="1"').replace('style="display:flex;','style="display:none;')).join('');
+  const nb=R.length;
+  return `<div class="card sf ri-rp" style="padding:12px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><b style="font-size:15.5px">▶ ${T('rp.titre','Reprendre')}</b><small class="muted">${T('rp.nb','{n} sujets en cours',{n:nb})}</small></div>${vis}${nb>3?`<div onclick="riRpPlus(this)" style="text-align:center;padding-top:6px;border-top:1px solid var(--line);font-weight:700;font-size:13px;color:var(--h1);cursor:pointer">${T('rp.plus','Voir les {n} autres ▾',{n:nb-3})}</div>`:''}</div>`}}
 })();
 
 /* ======================= SUJETS AJOUTÉS AUX APPLIS COMPLÈTES : LEURS SÉANCES S'OUVRENT AUSSI DANS LE PORTAIL =======================
@@ -3337,7 +3443,8 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  /* ---------- ouvrir un lien ---------- */
  async function ouvrir(code){C=C||{code};[0,800,1600,3000,5000].forEach(t=>setTimeout(cacherNote,t));boite(`<h3>${T('cp.load','⏳ Ouverture de la composition…')}</h3>`);let d;
   try{const P=PRE&&PRE.code===code?PRE.p:null;PRE=null;d=await (P||rpc('compo_lire',{p_code:code,p_appareil:RIC.device()}))}
-  catch(e){message(T('cp.err.h','📶 Composition indisponible'),T('cp.err','Impossible d’ouvrir la composition. Vérifie ta connexion Internet puis réessaie.'),code);return}
+  catch(e){if(/^402 /.test(e.message||''))message(T('cp.q.h','⏳ Composition momentanément indisponible'),T('cp.q','Le serveur des compositions est surchargé pour le moment. Réessaie un peu plus tard avec le même lien.'),code);
+   else message(T('cp.err.h','📶 Composition indisponible'),T('cp.err','Impossible d’ouvrir la composition. Vérifie ta connexion Internet puis réessaie.'),code);return}
   if(!d||!d.ok){LS.set(PK,'');
    if(d&&d.raison==='terminee')message(T('cp.fin.h','⏰ Composition terminée'),(d.titre?'<b>'+esc(d.titre)+'</b><br>':'')+T('cp.fin','Cette composition est close : il n’est plus possible de composer.'));
    else message(T('cp.inv.h','🔗 Lien invalide'),T('cp.inv','Cette composition n’existe pas. Vérifie le lien reçu.'));return}
@@ -3485,7 +3592,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    const revRows=[...box.querySelectorAll('.suj')].filter(r=>{const k=(String(r.getAttribute('onclick')||'').match(rx)||[])[1];return k!=null&&L[+k]&&L[+k].rev});
    const prep=riPrepDocHTML(m.id)+riPrepEpreuvesHTML(m.id);if(!prep&&!revRows.length)return;ch=true;
    const top=document.createElement('div');top.innerHTML=prep;
-   if(revRows.length){const t0=String(sujTitre(m.id,L.findIndex(x=>x.rev))||'').replace(/\s+sujet\s+\d+\s*$/i,'');const hd=document.createElement('div');hd.className='rc-sub';if(prep)hd.style.marginTop='12px';hd.textContent='📘 '+(t0||Tx('hsuj.rev','Sujets de révision'));top.appendChild(hd);revRows.forEach((r,n)=>{const no=r.querySelector('.no');if(no)no.innerHTML=`<small>${esc(Tx('sujets.no','SUJET'))}</small>${n+1}`;top.appendChild(r)})}   /* numérotés 1, 2, 3… comme leur titre */
+   if(revRows.length){const t0=String(sujTitre(m.id,L.findIndex(x=>x.rev))||'').replace(/\s+sujet\s+\d+\s*$/i,'').replace(/\s+·\s+.*$/,'');const hd=document.createElement('div');   /* « Chirurgie 2 · Brûlures » → en-tête « Chirurgie 2 » */hd.className='rc-sub';if(prep)hd.style.marginTop='12px';hd.textContent='📘 '+(t0||Tx('hsuj.rev','Sujets de révision'));top.appendChild(hd);revRows.forEach((r,n)=>{const no=r.querySelector('.no');if(no)no.innerHTML=`<small>${esc(Tx('sujets.no','SUJET'))}</small>${n+1}`;top.appendChild(r)})}   /* numérotés 1, 2, 3… comme leur titre */
    const hs=document.createElement('div');hs.className='rc-sub';hs.style.marginTop='12px';hs.innerHTML=T('hsuj.sujets','📝 Sujets');
    if(box.querySelector('.suj'))box.insertBefore(hs,box.firstChild);while(top.lastChild)box.insertBefore(top.lastChild,box.firstChild);   /* insérés à l'envers en tête : l'ordre est gardé */
    const sm=D.querySelector('summary small'),nc=prepDe(m.id).L.length,ne=epreuves(m.id).length;
@@ -3511,7 +3618,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    Sujets des examens blancs (arbre matière › antenne › année, sujets J, et lancement depuis l'appli complète) :
    le sujet s'ouvre, puis une fenêtre demande « Dans l'ordre » ou « Ordre aléatoire » avant la première réponse. */
 (function(){const CN={xmvkq4zed:1};
- function choisir(){if(typeof FILS==='undefined'||!FILS||FILS.mode==='compo'||FILS.alea)return;const n=FILS.ids.length;if(n<2)return;
+ function choisir(){if(typeof FILS==='undefined'||!FILS||FILS.mode==='compo'||FILS.alea||window.__riLienSuj)return;   /* lien direct ?sujet= : pas de fenêtre */const n=FILS.ids.length;if(n<2)return;
   let o=$('#riordre');if(o)o.remove();o=document.createElement('div');o.id='riordre';o.className='pmod';const pref=S.ordre==='alea'?'alea':'ordre';
   o.innerHTML=`<div class="pbox"><h3>📝 ${esc(FILS.label||'')}</h3><div class="muted small">${n} ${esc(Tx('or.q','questions'))}</div>
    <div class="small" style="font-weight:700;margin:12px 0 6px">${T('or.h','Comment veux-tu composer ?')}</div>
@@ -3574,8 +3681,14 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
   card.insertAdjacentHTML('beforeend',`<div class="fb neu"><div class="h">${T('fc.saved','📝 Réponse enregistrée · la correction s’affichera à la fin')}</div></div>`);return W.innerHTML};
  const _top=filTopHTML;filTopHTML=function(){const h=_top.apply(this,arguments);if(!FILS||FILS.fin||!fcOn())return h;return h.replace(/ · ✅ \d+/,'')};
  /* note de fin gardée dans « Mes notes » */
+ /* questions ratées d'une compo, avec ma réponse : [id, sel | [cases] | texte | null (sans réponse)] */
+ function koNote(){return vr().filter(id=>!(FILS.ans[id]&&FILS.ans[id].ok&&!FILS.ans[id].pending)).slice(0,300).map(id=>{const a=FILS.ans[id];
+  return [id,!a?null:a.ms?a.ms.slice():a.txt!=null?String(a.txt).slice(0,200):a.sel!=null?a.sel:null]})}
  function noter(){try{const n=vr().length;if(!n)return;const sc=Math.round(FILS.ok/n*200)/10,m=matOf(FILS.mid)||{};S.notes=S.notes||[];
-  const e={t:Date.now(),mid:FILS.mid,k:FILS.k,lab:String(FILS.label||'').slice(0,120),mat:String(m.short||m.title||'').slice(0,60),ok:FILS.ok,n,sc,mode:FILS.mode};FILS.__note=e;S.notes.push(e);if(S.notes.length>400)S.notes=S.notes.slice(-400);save()}catch(e){}}
+  const e={t:Date.now(),mid:FILS.mid,k:FILS.k,lab:String(FILS.label||'').slice(0,120),mat:String(m.short||m.title||'').slice(0,60),ok:FILS.ok,n,sc,mode:FILS.mode,ko:koNote()};
+  if(FILS.k==null&&FILS.ids.length<=300)e.ids=FILS.ids.slice();FILS.__note=e;S.notes.push(e);
+  /* compo terminée : elle n'est plus « en cours » (sinon « Reprendre » proposait de continuer une compo finie) */
+  const EC=S.encours||{};Object.keys(EC).forEach(c=>{const x=EC[c];if(x&&x.mid===FILS.mid&&x.mode===FILS.mode&&(FILS.k!=null?x.k===FILS.k:x.label===FILS.label))delete EC[c]});if(S.notes.length>400)S.notes=S.notes.slice(-400);save()}catch(e){}}
  const _fin=filFin;filFin=function(){const avant=FILS&&FILS.fin;const r=_fin.apply(this,arguments);if(FILS&&FILS.fin&&!avant)noter();return r};
  /* résultat final */
  const _bil=filBilanHTML;filBilanHTML=function(){if(!actif())return _bil.apply(this,arguments);return typeof sansNC==='function'?sansNC(bilan,this,arguments):bilan()};
@@ -3583,7 +3696,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
   if(!FILS.fin){const r=FILS.ids.filter(id=>FILS.ans[id]&&!FILS.ans[id].pending).length;
    return `<div class="card sf center"><div class="muted small">${r<n?T('fil.reste','Encore {k} question(s) à faire dans ce sujet.',{k:n-r}):T('fc.all','✅ Tu as répondu à toutes les questions.')}</div>
     <button class="btn coral" style="width:100%;margin-top:10px;font-size:16px" onclick="riFinCompo()">${T('fc.btn','🏁 Fin de ma composition')}</button></div>`}
-  if(FILS.__note){FILS.__note.ok=FILS.ok;FILS.__note.sc=Math.round(FILS.ok/n*200)/10;save()}
+  if(FILS.__note){FILS.__note.ok=FILS.ok;FILS.__note.sc=Math.round(FILS.ok/n*200)/10;FILS.__note.ko=koNote();save()}
   const sc=Math.round(FILS.ok/n*200)/10,rep=FILS.ids.filter(id=>FILS.ans[id]&&!FILS.ans[id].pending).length,faux=FILS.ids.filter(id=>!(FILS.ans[id]&&FILS.ans[id].ok&&!FILS.ans[id].pending)),col=sc>=14?'#16a34a':sc>=10?'#d97706':'#dc2626';
   return `<div class="card sf center"><h3>${T('fc.res','🏁 Résultat final')}</h3><div style="font-size:40px;font-weight:800;color:${col}">${String(sc).replace('.',',')}/20</div>
    <div class="muted">${T('fil.score','{ok} bonne(s) réponse(s) sur {n}',{ok:FILS.ok,n})}${n-rep?' · '+T('fc.sans','{k} sans réponse',{k:n-rep}):''}</div>
@@ -3608,13 +3721,66 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    ${[0,10,20].map(v=>`<line x1="${P}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".15"/><text x="2" y="${y(v)+4}" font-size="10" fill="currentColor" fill-opacity=".6">${v}</text>`).join('')}
    <polyline points="${pts}" fill="none" stroke="#6C3BF5" stroke-width="2.5" stroke-linejoin="round"/>${L.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e.sc)}" r="3.5" fill="${e.sc>=10?'#16a34a':'#dc2626'}"/>`).join('')}</svg>`}
  SCREENS.notes={n:'Mes notes',hdr:()=>miniHeader(T('nt.small','📊 Mes notes'),T('nt.title','Mes compos et mes sujets terminés')),blocks:['notes.main']};
- B('notes.main','Mes notes',()=>{const L=notes();if(!L.length)return `<div class="card sf center"><div class="muted">${T('nt.vide','Pas encore de note : termine un sujet avec « 🏁 Fin de ma composition » et ta note apparaîtra ici.')}</div></div>`;
-  const moy=Math.round(L.reduce((a,e)=>a+e.sc,0)/L.length*10)/10,best=Math.max(...L.map(e=>e.sc)),der=L.slice(-20),R=L.slice().reverse(),f=v=>String(v).replace('.',',');
-  const c=L.filter(e=>e.mode==='compo').length;
-  return `<div class="card sf"><div class="row2" style="text-align:center"><div><div style="font-size:26px;font-weight:800">${f(moy)}/20</div><div class="muted small">${T('nt.moy','moyenne')}</div></div><div><div style="font-size:26px;font-weight:800">${f(best)}/20</div><div class="muted small">${T('nt.best','meilleure note')}</div></div></div>
+ /* une compo = même cours + même sujet (ou même titre) : ses essais successifs */
+ const cle=e=>e.mid+'|'+(e.k!=null?'k'+e.k:'l'+(e.lab||''));
+ function compos(){const L=notes(),G={};L.forEach(e=>{const c=cle(e);(G[c]=G[c]||{cle:c,L:[]}).L.push(e)});return Object.values(G).sort((a,b)=>b.L[b.L.length-1].t-a.L[a.L.length-1].t)}
+ window.riCompos=compos;
+ const fN=v=>String(v).replace('.',','),colN=v=>v>=10?'#16a34a':'#dc2626',jour=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+ function rateesParMat(){const G={};diffIds().forEach(id=>{const m=QI[id].m;(G[m]=G[m]||[]).push(id)});return Object.entries(G).map(([mid,ids])=>({mid,ids,m:matOf(mid)||{}})).sort((a,b)=>b.ids.length-a.ids.length)}
+ function carteRatees(){const n=diffIds().length,M=rateesParMat();
+  return `<div class="card sf ri-ratees" style="border:2px solid #fca5a5;background:#fff7f7"><h3 style="margin:0 0 4px">${T('nt.rat','❌ Mes questions ratées')}</h3>
+   ${n?`<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:34px;font-weight:900;color:#dc2626">${n}</span><span class="muted">${T('nt.rat.s','à revoir, dans {m} matière(s)',{m:M.length})}</span></div>
+   <button class="btn coral" style="width:100%;margin-top:10px" onclick="riRateesTout()">${T('nt.rat.b','🔁 Refaire mes questions ratées')}</button>
+   <button class="btn light" style="width:100%;margin-top:8px" onclick="go('ratees')">${T('nt.rat.v','📋 Voir par matière ›')}</button>`
+   :`<div class="muted">${T('nt.rat.0','Aucune question ratée à revoir pour l’instant. 💪')}</div>`}</div>`}
+ B('notes.main','Mes notes',()=>{const L=notes(),C=compos();const tete=carteRatees();
+  if(!L.length)return tete+`<div class="card sf center"><div class="muted">${T('nt.vide','Pas encore de note : termine un sujet avec « 🏁 Fin de ma composition » et ta note apparaîtra ici.')}</div></div>`;
+  const moy=Math.round(L.reduce((a,e)=>a+e.sc,0)/L.length*10)/10,best=Math.max(...L.map(e=>e.sc)),der=L.slice(-20),c=L.filter(e=>e.mode==='compo').length;
+  return tete+`<div class="card sf"><div class="row2" style="text-align:center"><div><div style="font-size:26px;font-weight:800">${fN(moy)}/20</div><div class="muted small">${T('nt.moy','moyenne')}</div></div><div><div style="font-size:26px;font-weight:800">${fN(best)}/20</div><div class="muted small">${T('nt.best','meilleure note')}</div></div></div>
     <div class="muted small center" style="margin-top:6px">${T('nt.nb','{n} note(s) · dont {c} compo(s)',{n:L.length,c})}</div></div>
    ${der.length>1?`<div class="card sf"><h3>${T('nt.evo','📈 Mon évolution')}</h3>${courbe(der)}<div class="muted small">${T('nt.evo.s','Mes {n} dernières notes, de la plus ancienne à la plus récente',{n:der.length})}</div></div>`:''}
-   <div class="card sf"><h3>${T('nt.hist','🗂️ Toutes mes notes')}</h3>${R.slice(0,150).map(e=>`<div class="li" style="cursor:default"><span class="em">${e.mode==='compo'?'📝':'🎯'}</span><span class="tx"><b>${esc(e.lab||e.mat||'')}</b><small>${esc(e.mat||'')} · ${new Date(e.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}${e.n?' · '+e.ok+'/'+e.n:''}${e.mode==='compo'?' · '+esc(Tx('nt.compo','Compo')):''}</small></span><span style="font-weight:800;color:${e.sc>=10?'#16a34a':'#dc2626'}">${f(e.sc)}/20</span></div>`).join('')}</div>`});
+   <div class="card sf"><h3>${T('nt.hist2','🗂️ Toutes mes compos')}</h3><div class="muted small" style="margin:-4px 0 8px">${T('nt.hist2.s','Touche une compo pour la reprendre et comparer tes notes')}</div>
+    ${C.slice(0,150).map(g=>{const e=g.L[g.L.length-1],n=g.L.length;
+     return `<div class="li ri-compo" role="button" tabindex="0" style="cursor:pointer" onclick="riCompoOuv(${esc(JSON.stringify(g.cle))})"><span class="em">${e.mode==='compo'?'📝':'🎯'}</span><span class="tx"><b>${esc(e.lab||e.mat||'')}</b><small>${esc(e.mat||'')} · ${n>1?T('nt.ess','{n} essais',{n}):T('nt.ess1','1 essai')} · ${jour(e.t)}</small>
+      ${n>1?`<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${g.L.slice(-6).map(x=>`<span style="border-radius:999px;padding:2px 9px;font-weight:800;font-size:12.5px;background:${x.sc>=10?'#dcfce7':'#fee2e2'};color:${colN(x.sc)}">${fN(x.sc)}</span>`).join('')}</span>`:''}</span>
+      <span style="font-weight:800;color:${colN(e.sc)};white-space:nowrap">${fN(e.sc)}/20</span><span style="color:#6C3BF5;font-weight:900;font-size:22px;margin-left:6px" aria-hidden="true">›</span></div>`}).join('')}</div>`});
+ /* ---------- 📝 une compo : reprendre, comparer mes notes, mes réponses ratées ---------- */
+ window.riCompoOuv=function(c){go('notecompo',{cle:c})};
+ function laCompo(){const c=(typeof ctx!=='undefined'&&ctx&&ctx.cle)||window.__riCompo;window.__riCompo=c;return compos().find(g=>g.cle===c)}
+ function txtRep(q,v){if(v==null)return Tx('nt.sansrep','(sans réponse)');if(q.t==='vf')return(v===true||v===1)?'Vrai':'Faux';
+  if(Array.isArray(v))return v.map(i=>(q.o||[])[i]).filter(x=>x!=null).join(' ; ')||'—';if(typeof v==='number')return(q.o||[])[v]!=null?q.o[v]:'—';return String(v)}
+ function bonne(q){if(q.t==='vf')return q.v?'Vrai':'Faux';if(q.am&&q.am.length)return q.am.map(i=>(q.o||[])[i]).join(' ; ');if(q.a!=null&&q.o)return q.o[q.a];return q.r||''}
+ SCREENS.notecompo={n:'Ma compo',hdr:()=>miniHeader(T('cp.small','📝 Ma compo'),T('cp.title','Reprendre et comparer mes notes')),blocks:['compo.main']};
+ B('compo.main','Ma compo',()=>{const g=laCompo();if(!g)return `<div class="card sf center"><div class="muted">${T('cp.vide','Compo introuvable.')}</div><button class="btn light" onclick="go('notes')">${T('fc.notes','📊 Mes notes')}</button></div>`;
+  const L=g.L,e=L[L.length-1],d=Math.round((e.sc-L[0].sc)*10)/10,ko=(e.ko||[]).filter(x=>QI[x[0]]),ord=i=>i===0?'1er':(i+1)+'e';
+  return `<div class="card sf"><div class="muted small">${e.mode==='compo'?'📝':'🎯'} ${esc(e.mat||'')}</div><h3 style="margin:2px 0 10px">${esc(e.lab||e.mat||'')}</h3>
+   <div style="display:grid;gap:8px">${L.slice(-10).map((x,i,A)=>{const j=L.length-A.length+i;return `<div style="display:grid;grid-template-columns:6em minmax(0,1fr) 3.2em;gap:8px;align-items:center"><span class="muted small">${ord(j)} · ${jour(x.t)}</span><span style="height:12px;border-radius:9px;background:#eef"><span style="display:block;height:12px;border-radius:9px;width:${Math.max(2,x.sc*5)}%;background:${colN(x.sc)}"></span></span><b style="color:${colN(x.sc)};text-align:right">${fN(x.sc)}</b></div>`}).join('')}</div>
+   ${L.length>1?`<div style="margin-top:10px;padding:10px;border-radius:12px;background:${d>=0?'#dcfce7':'#fee2e2'};color:${d>=0?'#14532d':'#7f1d1d'};font-weight:800;text-align:center">${d>=0?'📈 +':'📉 '}${fN(d)} ${T('cp.pts','point(s) depuis ton 1er essai')}</div>`:''}
+   <button class="btn coral" style="width:100%;margin-top:12px" onclick="riNoteReprendre()">${T('cp.rep','🔁 Reprendre cette compo')}</button>
+   ${ko.length?`<button class="btn" style="width:100%;margin-top:8px;background:#fff1f1;color:#dc2626;border:1.5px solid #fca5a5;font-weight:800" onclick="riNoteRatees()">${T('cp.rat','❌ Refaire mes {n} questions ratées',{n:ko.length})}</button>`:''}</div>
+   <div class="card sf"><h3>${T('cp.repr','❌ Mes réponses ratées')}${L.length>1?' ('+ord(L.length-1)+' essai)':''}</h3>
+   ${!e.ko?`<div class="muted">${T('cp.ancien','Cette note date d’avant le suivi des réponses : refais la compo pour voir tes questions ratées ici.')}</div>`
+    :!ko.length?`<div class="muted">${T('cp.parfait','Aucune question ratée à ce dernier essai. 🎉')}</div>`
+    :ko.map(([id,v])=>{const q=QI[id];return `<details class="li" style="display:block;cursor:pointer"><summary style="list-style:none"><b>${esc(String(q.q||'').slice(0,220))}</b>
+      <div style="margin-top:6px;color:#dc2626">✗ ${T('cp.ma','Ma réponse')} : ${esc(txtRep(q,v))}</div><div style="color:#16a34a">✓ ${T('cp.bonne','Bonne réponse')} : ${esc(bonne(q))}</div></summary>
+      ${q.x?`<div class="muted" style="margin-top:8px;white-space:pre-line">${esc(q.x)}</div>`:''}</details>`}).join('')}</div>`});
+ window.riNoteReprendre=function(){const g=laCompo();if(!g)return;const e=g.L[g.L.length-1];
+  if(e.k!=null&&typeof startSujet==='function'){startSujet(e.mid,e.k);return}
+  if(e.ids&&e.ids.length){startFil(e.mid,e.ids,e.lab||'',e.mode==='compo'?'suj':(e.mode||'suj'));return}
+  toast(Tx('cp.norep','Cette ancienne compo ne peut pas être reprise telle quelle : refais-la depuis sa matière.'))};
+ window.riNoteRatees=function(){const g=laCompo();if(!g)return;const e=g.L[g.L.length-1],ids=(e.ko||[]).map(x=>x[0]).filter(id=>QI[id]);if(!ids.length)return;
+  startFil(e.mid,ids,(e.lab||'')+' · '+Tx('fc.rates.l','questions ratées'),'diff',null)};
+ /* ---------- ❌ toutes mes questions ratées (S.diff : une question sort dès qu'elle est réussie) ---------- */
+ window.riRateesTout=function(mid){const ids=shuffle(diffIds(mid)).slice(0,20);if(!ids.length){toast(Tx('nt.rat.0','Aucune question ratée à revoir pour l’instant. 💪'));return}
+  const m=mid?matOf(mid)||{}:null;startFil(mid||(QI[ids[0]]||{}).m,ids,Tx('nt.rat.l','Mes questions ratées')+(m?' · '+(m.short||m.title||''):''),'diff',null)};
+ SCREENS.ratees={n:'Mes questions ratées',hdr:()=>miniHeader(T('rt.small','❌ Mes questions ratées'),T('rt.title','Toutes mes erreurs, par matière')),blocks:['ratees.main']};
+ B('ratees.main','Mes questions ratées',()=>{const n=diffIds().length,M=rateesParMat();
+  if(!n)return `<div class="card sf center"><div class="muted">${T('nt.rat.0','Aucune question ratée à revoir pour l’instant. 💪')}</div></div>`;
+  return `<div class="card sf" style="text-align:center"><div style="font-size:40px;font-weight:900;color:#dc2626">${n}</div><div class="muted">${T('rt.s','questions ratées à revoir')}</div>
+    <div class="muted small" style="margin-top:4px">${T('rt.aide','Une question sort de la liste dès que tu la réussis.')}</div>
+    <button class="btn coral" style="width:100%;margin-top:10px" onclick="riRateesTout()">${T('rt.tout','🔁 Tout refaire (par séries de 20)')}</button></div>
+   <div class="card sf"><h3>${T('rt.pm','Par matière')}</h3>${M.map(x=>`<div class="li"><span class="em">${esc(x.m.emo||'📘')}</span><span class="tx"><b>${esc(x.m.short||x.m.title||x.mid)}</b><small>${T('rt.n','{n} question(s) ratée(s)',{n:x.ids.length})}</small></span>
+    <button class="btn coral" style="flex:none;width:auto;padding:7px 14px;font-size:13px" onclick="riRateesTout(${esc(JSON.stringify(x.mid))})">${T('rt.ref','Refaire')}</button></div>`).join('')}</div>`});
  /* accès : accueil (carte « Bonjour ») et statistiques */
  /* sous le nom, sur la carte « Bonjour » de l'accueil (nouvelle et ancienne interface) */
  const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{if(VIEW==='home'){const z=$('#app .ou-hi')||$('#app .hello .lv');if(z&&!$('.ri-notes',z.parentElement)){
@@ -3707,18 +3873,8 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
 /* =========================================================
    « EN CE MOMENT » AVEC LE NOM · toutes les 90 s, appli ouverte et visible : téléphone, nom, filière, licence (et compte s'il y en a un)
    ========================================================= */
-(function(){
- let der=0;
- async function ping(force){try{
-  if(typeof RIC==='undefined'||!RIC.url||!RIC.key||(RIC.off&&RIC.off())||document.hidden||!navigator.onLine)return;const t=Date.now();if(!force&&t-der<80e3)return;der=t;
-  const body=JSON.stringify({p_appareil:RIC.device(),p_nom:String(S&&S.name||'').trim().slice(0,60)||null,p_fil:S&&S.fil||null,p_niv:S&&S.niv||null});
-  const h={apikey:RIC.key,'Content-Type':'application/json'},tk=RIC.session&&RIC.session.access_token;
-  let r=await fetch(RIC.url+'/rest/v1/rpc/je_suis_la_nom',{method:'POST',headers:tk?Object.assign({},h,{Authorization:'Bearer '+tk}):h,body,keepalive:true});
-  if(!r.ok&&tk)await fetch(RIC.url+'/rest/v1/rpc/je_suis_la_nom',{method:'POST',headers:h,body,keepalive:true})}catch(e){}}
- window.riPresenceNom=ping;
- setTimeout(()=>ping(true),4000);setInterval(()=>ping(false),90e3);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(false)});
-})();
+/* 29/11/2026 : le signal avec le nom est fusionné dans RIC.presence (un seul envoi) */
+window.riPresenceNom=f=>{try{return RIC.presence(f)}catch(e){}};
 
 /* =========================================================
    LECTURE (tableau de bord) · ?lecture=1 : l'appli sert seulement à lire les questions, aucune statistique envoyée
@@ -3751,17 +3907,38 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
   const A=tok(q);if(A.size<3)return[];const D=new Set(riDoublons(qid)),R=[];
   for(const id in TOK){if(id===qid||D.has(id))continue;const B=TOK[id];if(B.size<3)continue;let i=0;const p=A.size<B.size?A:B,g=p===A?B:A;p.forEach(w=>{if(g.has(w))i++});const j=i/(A.size+B.size-i);if(j>=seuil)R.push([id,j])}
   return R.sort((x,y)=>y[1]-x[1]).slice(0,max).map(([id,j])=>({id,score:Math.round(j*100)}))};
+ /* 30/11/2026 : la phrase « Correction validée par l'équipe au tableau de bord. » n'apparaît jamais dans les explications (demande de Daniel) */
+ const SANS_EQ=/\s*Correction valid[ée]e par l['’]équipe(?: au tableau de bord)?\.?/gi,netX=(k,v)=>k==='x'&&typeof v==='string'?v.replace(SANS_EQ,'').trim():v;
+ window.riNetX=v=>netX('x',v);
  function appliquer(){const L=CORR||lireC();if(!Array.isArray(L))return 0;let n=0;try{indexSig(true)}catch(e){}const own={};L.forEach(c=>{if(c&&c.qid)own[c.qid]=1});
   L.forEach(c=>{if(!c||!c.qid||!c.c||typeof c.c!=='object'||integree(c))return;const q=QI[c.qid];if(!q)return;
    let P=[];try{P=riDoublons(c.qid).filter(id=>!own[id]).map(id=>[id,riPropager(q,QI[id],c.c)])}catch(e){}
-   Object.keys(c.c).forEach(k=>{if(['id','m'].includes(k))return;const v=c.c[k];if(v===null)delete q[k];else q[k]=v});q.__corr=c.id;n++;
-   P.forEach(([id,o])=>{if(!o)return;const d=QI[id];Object.keys(o).forEach(k=>{const v=o[k];if(v===null)delete d[k];else d[k]=JSON.parse(JSON.stringify(v))});d.__corr=c.id;d.__corrDe=c.qid;n++})});return n}
+   Object.keys(c.c).forEach(k=>{if(['id','m'].includes(k))return;const v=netX(k,c.c[k]);if(v===null)delete q[k];else q[k]=v});q.__corr=c.id;n++;
+   P.forEach(([id,o])=>{if(!o)return;const d=QI[id];Object.keys(o).forEach(k=>{const v=netX(k,o[k]);if(v===null)delete d[k];else d[k]=JSON.parse(JSON.stringify(v))});d.__corr=c.id;d.__corrDe=c.qid;n++})});return n}
  window.riCorrections={appliquer,liste:()=>CORR||lireC()||[]};
  const _ac=applyContent;applyContent=function(){const r=_ac.apply(this,arguments);try{appliquer()}catch(e){}return r};
  async function charger(force){try{
   if(typeof RIC==='undefined'||!RIC.url||!RIC.key||!navigator.onLine||(typeof EDITMODE!=='undefined'&&EDITMODE)||(!LECTURE&&RIC.off&&RIC.off()))return;const t=Date.now();if(!force&&t-derC<10*60e3)return;derC=t;
-  const r=await fetch(RIC.url+'/rest/v1/rpc/corrections_actives',{method:'POST',headers:{apikey:RIC.key,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return;
-  const L=await r.json();if(!Array.isArray(L))return;const avant=JSON.stringify(lireC()||[]);CORR=L;try{localStorage.setItem(CK,JSON.stringify(L))}catch(e){}
+  /* seulement ce qui a changé depuis la dernière liste (corrections_depuis, supabase/outils/3_corrections_delta.sql) ;
+     liste complète si aucune liste gardée, si elle a plus de 7 jours, si le nombre ne correspond pas, ou si la fonction manque */
+  const H={apikey:RIC.key,'Content-Type':'application/json'};let cur=lireC(),meta=null;try{meta=JSON.parse(localStorage.getItem(CK+'_t')||'null')}catch(e){}
+  /* socle livré avec l'appli (corrections.json, tools/corrections_socle.py) : pas de liste complète depuis Supabase (données Supabase),
+     seulement les corrections publiées ou annulées depuis sa date */
+  if(!Array.isArray(cur)||!meta||!meta.t||t-(meta.at||0)>7*864e5){try{const rs=await fetch('corrections.json');if(rs.ok){const so=await rs.json();
+   if(so&&so.t&&Array.isArray(so.a)&&so.a.length===so.n){cur=so.a;meta={t:so.t,at:t,socle:1}}}}catch(e){}}
+  const dep=p=>fetch(RIC.url+'/rest/v1/rpc/corrections_depuis',{method:'POST',headers:H,body:JSON.stringify({p_t:p})}).catch(()=>({ok:false}));   /* erreur réseau ou fonction absente : liste complète comme avant */
+  let L=null,nt=null;const neuf=!Array.isArray(cur)||!meta||!meta.t||t-(meta.at||0)>7*864e5;
+  let r=await dep(neuf?null:meta.t);
+  if(r.ok){let j=await r.json();
+   if(j&&Array.isArray(j.a)&&!neuf){const M=new Map(cur.map(x=>[x.qid,x]));(j.r||[]).forEach(q=>M.delete(q));j.a.forEach(x=>M.set(x.qid,x));L=[...M.values()].sort((a,b)=>a.id-b.id);
+    if(L.length!==j.n){L=null;r=await dep(null);j=r.ok?await r.json():null;if(j&&Array.isArray(j.a)){L=j.a;nt={t:j.t,at:t}}}else nt={t:j.t,at:meta.at}}
+   else if(j&&Array.isArray(j.a)){L=j.a;nt={t:j.t,at:t}}}
+  if(!L){r=await fetch(RIC.url+'/rest/v1/rpc/corrections_actives',{method:'POST',headers:H,body:'{}'}).catch(()=>({ok:false}));
+   if(r.ok){L=await r.json().catch(()=>null);if(!Array.isArray(L))L=null;nt=null}
+   /* Supabase injoignable ou bloqué : le socle seul (les corrections publiées jusqu'à la dernière version de l'appli) */
+   if(!L&&meta&&meta.socle&&Array.isArray(cur)){L=cur;nt={t:meta.t,at:0,socle:1}}
+   if(!L)return}
+  const avant=JSON.stringify(lireC()||[]);CORR=L;try{localStorage.setItem(CK,JSON.stringify(L));if(nt)localStorage.setItem(CK+'_t',JSON.stringify(nt));else localStorage.removeItem(CK+'_t')}catch(e){}
   if(JSON.stringify(L)!==avant){try{applyContent();render()}catch(e){}}}catch(e){}}
  window.riChargerCorrections=charger;
  try{appliquer()}catch(e){}
@@ -3891,7 +4068,7 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
  if(typeof startDiff==='function'){const _sd=startDiff;startDiff=function(){if(!libre('erreurs')){OF.debloquer('erreurs','Refaire mes erreurs · Premium');return}return _sd.apply(this,arguments)}}
  const flou=(t,endroit,titre)=>`<div class="card sf riof-lock"><div class="riof-flou" aria-hidden="true">${'<div class="sbar"><span class="nmx">Sujet · 12/20</span><span class="tr"><i style="width:60%"></i></span></div>'.repeat(4)}</div>
    <div class="riof-sur"><b>🔒 ${esc(t)}</b><button class="btn coral" onclick="RIC.offres.debloquer('${endroit}','${jsq(titre)}')">⭐ Débloquer</button></div></div>`;
- ['notes.main','stats.notes'].forEach(id=>{const b=BLK[id];if(!b)return;const h=b.html;b.html=function(){if(!libre('suivi'))return flou('Ton suivi et tes notes sont réservés à Premium','notes','Mes notes et mon suivi · Premium');return h.apply(this,arguments)}});
+ ['notes.main','stats.notes','compo.main','ratees.main'].forEach(id=>{const b=BLK[id];if(!b)return;const h=b.html;b.html=function(){if(!libre('suivi'))return flou('Ton suivi et tes notes sont réservés à Premium','notes','Mes notes et mon suivi · Premium');return h.apply(this,arguments)}});
  /* calculatrice : « sujet » = gratuite dans un sujet gratuit, Premium dans un sujet Premium */
  window.RI_CALC_GUARD=function(){if(!actif()||vraiPrem())return true;const m=F().calc;if(m==='gratuit')return true;let ok=m!=='premium';
   if(m==='sujet'){let mid='',k=null;if(VIEW==='fil'&&typeof FILS!=='undefined'&&FILS){mid=FILS.mid;k=FILS.k}else if(typeof EX!=='undefined'&&EX&&VIEW==='exam'){mid=EX.mid;k=EX.k}
@@ -4100,12 +4277,15 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
   const mid=D.m;if(!w.ch&&typeof ensureX==='function'&&D.ids.some(id=>!QI[id])){w.ch=1;const L=[mid,'plus-'+mid,'plusnat-'+mid].filter(k=>typeof needX==='function'&&needX(k)).map(k=>ensureX(k));
    if(L.length){Promise.all(L).catch(()=>{}).then(()=>setTimeout(w,400));return}}
   try{sessionStorage.removeItem('ri_liensuj')}catch(e){}
+  /* sujet de l'autre groupe (auxiliaires ↔ IDE / SF / IADE) : caché pour cet élève → le dire clairement */
+  if(MATI[mid]&&MATI[mid].cloison){const aux=window.riFiliere&&riFiliere.estAuxMat(MATI[mid]);
+   toast(aux?Tx('psj.aux','🔒 Ce J est réservé aux auxiliaires de santé. Ton profil est « {f} ».',{f:S.fil||'—'}):Tx('psj.std','🔒 Ce J est réservé aux infirmiers et sages-femmes. Ton profil est « Auxiliaire de santé ».'),6000);return}
   const ids=D.ids.filter(id=>QI[id]);if(!ids.length||!MATI[mid]){toast(Tx('psj.nos','Ce sujet n’est plus dans cette version de l’appli.'));return}
   try{if(RIC.track)RIC.track('lien_sujet',{mat:mid,n:ids.length})}catch(e){}
   try{if(typeof FIL_APPLI!=='undefined'&&FIL_APPLI[MATI[mid].src]&&!RIC.off()&&!RIC.can('matiere:'+mid+'/appli')){RIC.paywall('matiere:'+mid+'/appli','Application complète · Premium');return}}catch(e){}
   /* même sujet que dans la liste du cours : il s'ouvre comme d'habitude (progression du sujet) */
   const set=new Set(ids),k=sujets(mid).findIndex(L=>L.length===ids.length&&L.every(id=>set.has(id)));
-  if(k>=0&&typeof startSujet==='function'){startSujet(mid,k);return}
+  if(k>=0&&typeof startSujet==='function'){window.__riLienSuj=1;try{startSujet(mid,k)}finally{window.__riLienSuj=0}return}
   startFil(mid,ids,D.t||Tx('psj.t','📤 Sujet partagé'),'prep')})()})();
 /* ======================= TEXTE MIS EN FORME (explications) · TITRES DES SUJETS (tableau de bord) =======================
    Le tableau de bord écrit [b]gras[/b] [i]italique[/i] [u]souligné[/u] [p]petit[/p] [g]grand[/g] [tg]très grand[/tg] :
@@ -4449,7 +4629,8 @@ const RI_IMG_MASQUEES={xmvkq5cba:["xxmvkq5cba_0", "xxmvkq5cba_1", "xxmvkq5cba_2"
   const D=deux();G.forEach(g=>{g.subs.forEach(s=>{s.mats=s.mats.filter(id=>!ids.includes(id)&&!(MATI[id]&&(MATI[id].cloison||MATI[id].auxSuj)))});if(!D)g.subs=g.subs.filter(s=>s.mats.length)});
   if(!D)G=G.filter(g=>g.subs.length);else G=G.filter(g=>g.id!=='_autres'||g.subs.some(s=>s.mats.length));
   if(ids.length){let g=G.find(x=>x.id==='aux');if(!g){g={id:'aux',n:Tx('aux.grp','AUXILIAIRES DE SANTÉ'),e:'🩹',col:'#0E7490',subs:[]};if(D)G.push(g);else G.unshift(g)}   /* Studio (deux filières) : à la fin, les autres rubriques gardent leur place */
-   g.subs=[{id:'aux-annales',n:Tx('aux.sub','Diplôme d’État blanc 2024-2025'),mats:ids}]}
+   const jj=ids.filter(id=>MATI[id]&&MATI[id].auxJ),an=ids.filter(id=>!jj.includes(id));
+   g.subs=[{id:'aux-annales',n:Tx('aux.sub','Diplôme d’État blanc 2024-2025'),mats:an}].concat(jj.length?[{id:'aux-j',n:Tx('aux.jsub','Préparation D.E (J)'),mats:jj}]:[])}
   return G};
  /* changement de filière : pas de passage seul d'un groupe à l'autre */
  const _pf=pickFil;pickFil=function(f){
@@ -4467,23 +4648,24 @@ const RI_IMG_MASQUEES={xmvkq5cba:["xxmvkq5cba_0", "xxmvkq5cba_1", "xxmvkq5cba_2"
 
  /* ---------- ACCUEIL DE L'ÉLÈVE AUXILIAIRE : les sujets d'examen blanc rangés par matière, puis par ville ---------- */
  const estAux=()=>!!(S&&S.fil===AUX)&&!(typeof EDITMODE!=='undefined'&&EDITMODE);
- const auxMats=()=>MAT.filter(m=>estAuxMat(m)&&(QBM[m.id]||[]).length);
+ const auxMats=(j)=>MAT.filter(m=>estAuxMat(m)&&(QBM[m.id]||[]).length&&!!m.auxJ===!!j).sort((a,b)=>(a.ordre||99)-(b.ordre||99));
  const COUL=['#0F6B5C','#C2410C','#2C3E8F','#9D174D','#8A6A3D','#0E7490','#4D7C0F','#6D28D9'];
  const villes=m=>(m.ch||[]).map((c,i)=>({i,nom:String(c).split(' · ')[0],n:(QBM[m.id]||[]).filter(q=>q.c===i).length})).filter(v=>v.n);
  function types(mid,i){const L=(QBM[mid]||[]).filter(q=>q.c===i);const vf=L.filter(q=>q.t==='vf').length,qc=L.length-vf;return[vf?vf+' QCD':'',qc?qc+' QCM':''].filter(Boolean).join(' · ')}
  function carte(o){return `<button class="auxc" style="--auxc:${esc(o.col)}" onclick="${o.click}"><span class="auxpill">${esc(o.titre)}</span><span class="auxd">${esc(o.desc)}</span><span class="auxfig" aria-hidden="true">${esc(o.emo)}</span></button>`}
- function cartesMatieres(){const L=auxMats();if(!L.length)return `<div class="empty">${T('de.none2','Bientôt disponibles.')}</div>`;
-  return `<div class="auxst">${L.map((m,k)=>{const V=villes(m);return carte({col:m.col||COUL[k%COUL.length],titre:String(m.title||'').split(' — ')[0],desc:Tx('aux.mdesc','{v} villes · {n} questions corrigées',{v:V.length,n:(QBM[m.id]||[]).length}),emo:m.emo||'📝',click:`go('auxsuj',{id:'${jsq(m.id)}'})`})}).join('')}</div>`}
+ function cartesMatieres(j){const L=auxMats(j);if(!L.length)return j?'':`<div class="empty">${T('de.none2','Bientôt disponibles.')}</div>`;
+  return `<div class="auxst">${L.map((m,k)=>{const V=villes(m);return carte({col:m.col||COUL[k%COUL.length],titre:String(m.title||'').split(' — ')[0],desc:j?Tx('aux.jdesc','{v} sujets J ({l}) · {n} questions corrigées',{v:V.length,l:V.map(v=>v.nom).join(', '),n:(QBM[m.id]||[]).length}):Tx('aux.mdesc','{v} villes · {n} questions corrigées',{v:V.length,n:(QBM[m.id]||[]).length}),emo:m.emo||'📝',click:`go('auxsuj',{id:'${jsq(m.id)}'})`})}).join('')}</div>`}
+ const partieJ=()=>{const h=cartesMatieres(1);return h?`<div class="auxjt">${T('aux.jtitre','🎯 PRÉPARATION D.E (LES J)')}</div>${h}`:''};
  function cartesVilles(mid){const m=MATI[mid];if(!m)return'';const V=villes(m),k0=Math.max(0,COUL.indexOf(m.col));
-  return `<div class="auxst">${V.map((v,k)=>carte({col:COUL[(k0+k)%COUL.length],titre:v.nom,desc:Tx('aux.vdesc','{n} questions · {t}',{n:v.n,t:types(mid,v.i)}),emo:'📍',click:`riAuxSujet('${jsq(mid)}',${v.i})`})).join('')}</div>`}
+  return `<div class="auxst">${V.map((v,k)=>carte({col:COUL[(k0+k)%COUL.length],titre:v.nom,desc:Tx('aux.vdesc','{n} questions · {t}',{n:v.n,t:types(mid,v.i)}),emo:m.auxJ?'🎯':'📍',click:`riAuxSujet('${jsq(mid)}',${v.i})`})).join('')}</div>`}
  window.riAuxSujet=function(mid,i){const m=MATI[mid];if(!m)return;const ids=(QBM[mid]||[]).filter(q=>q.c===i).map(q=>q.id);
   if(RIC&&RIC.can&&!RIC.can('matiere:'+mid+'/sujet:'+(i+1))){try{RIC.paywall('matiere:'+mid+'/sujet:'+(i+1),'Sujet Premium')}catch(e){}return}
   startFil(mid,ids,String(m.ch[i]||'').replace(' · ',' · '))};
- SCREENS.auxsuj={n:'Sujets auxiliaires (villes)',ctx:1,hdr:()=>{const m=matOf(ctx.id);return miniHeader(T('aux.small','📝 Sujets d’examen blanc'),esc(String(m.title||'').split(' — ')[0]))},blocks:['auxsuj.main']};
- B('auxsuj.main','Sujets d’une matière auxiliaire, par ville',()=>`<div class="muted small" style="margin:2px 2px 12px">${T('aux.choisir','Choisis la ville : le sujet s’affiche en entier, dans l’ordre du document, avec la correction.')}</div>`+cartesVilles(ctx.id));
+ SCREENS.auxsuj={n:'Sujets auxiliaires (villes)',ctx:1,hdr:()=>{const m=matOf(ctx.id);return miniHeader(m.auxJ?T('aux.jsmall','🎯 Préparation D.E (J)'):T('aux.small','📝 Sujets d’examen blanc'),esc(String(m.title||'').split(' — ')[0]))},blocks:['auxsuj.main']};
+ B('auxsuj.main','Sujets d’une matière auxiliaire, par ville',()=>`<div class="muted small" style="margin:2px 2px 12px">${(MATI[ctx.id]||{}).auxJ?T('aux.jchoisir','Choisis le sujet J : il s’affiche en entier, dans l’ordre du document, avec la correction.'):T('aux.choisir','Choisis la ville : le sujet s’affiche en entier, dans l’ordre du document, avec la correction.')}</div>`+cartesVilles(ctx.id));
  const remplace=(id,f)=>{const b=BLK[id];if(!b)return;const h=b.html,o=b.oneui;b.html=function(){return estAux()?f():h.apply(this,arguments)};if(o)b.oneui=function(){return estAux()?f():o.apply(this,arguments)}};
  const deAux=()=>`<div class="card sf dec"><h3>${T('de.h','🎓 Sujets préparation D.E')}</h3><div class="muted small">${T('de.sub','Sujets d’examen blanc et d’examen, pour t’entraîner dans les conditions du D.E.')}</div>
-  <div class="lbl3">${T('de.ex','🏛️ Sujets d’examen (D.E)')}</div>${cartesMatieres()}</div>`;
+  <div class="lbl3">${T('de.ex','🏛️ Sujets d’examen (D.E)')}</div>${cartesMatieres(0)}${partieJ()}</div>`;
  const bientot=()=>`<div class="secT">${T('home.mat','Matières')}<span class="ln"></span></div><div class="card sf auxsoon"><div class="auxsoonh">🩹 ${T('aux.grp','AUXILIAIRES DE SANTÉ')}</div><div class="empty">${T('aux.soon','Bientôt disponible.')}</div></div>`;
  remplace('home.de',deAux);
  ['home.sujexam','home.sujets','home.formules','matieres.more'].forEach(id=>remplace(id,()=>''));
@@ -4496,7 +4678,228 @@ const RI_IMG_MASQUEES={xmvkq5cba:["xxmvkq5cba_0", "xxmvkq5cba_1", "xxmvkq5cba_2"
  .auxpill{display:inline-block;background:color-mix(in srgb,var(--auxc) 62%,#fff);color:#fff;font-weight:900;font-size:18.5px;line-height:1.2;padding:7px 14px;border-radius:13px;max-width:64%;text-transform:uppercase;letter-spacing:.4px;text-shadow:0 1px 2px rgba(0,0,0,.28)}   /* noms des matières en majuscules, bien visibles */
  .auxd{display:block;margin-top:10px;font-size:13.5px;line-height:1.35;opacity:.95;max-width:60%}
  .auxfig{position:absolute;right:14px;top:14px;width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:50px;background:color-mix(in srgb,var(--auxc) 55%,#fff);border-radius:46% 54% 40% 60%/58% 42% 58% 42%;transform:rotate(-8deg)}
+ .auxjt{margin:26px 2px 4px;font-weight:900;font-size:26px;line-height:1.15;letter-spacing:.4px;color:var(--h2,#17594C)}   /* titre « PRÉPARATION D.E (LES J) » bien grand */
  .auxsoon{text-align:center}.auxsoonh{font-weight:800;font-size:17px;color:var(--h2,#17594C);letter-spacing:.3px}`;
  document.head.appendChild(st);
 })();
+
+/* ---------- CORRECTION NATIONALE : DEUX ENTRÉES (EXAMENS BLANCS / LES J) ; « identique(s) » EN ROUGE ----------
+   · accueil, « Sujets d'examen (D.E) » : la carte Correction nationale ouvre l'appli sur les Examens blancs seulement ;
+     une carte « LES J · CORRECTION NATIONALE » juste dessous ouvre la même appli sur la Préparation D.E (J) seulement ;
+   · ouverte autrement (recherche, « Aller à ce sujet »…), l'appli montre tout, comme avant ;
+   · le mot « identique(s) » des noms de sujets (« J2, J5 et J10 identiques ») est écrit en rouge, dans le portail et dans l'appli. */
+const CN_ID='xmvkq4zed';
+function cnEstJ(q){const m=MATI[CN_ID];return !!(m&&m.ch&&/^J DE PRÉPARATION/i.test(String(m.ch[q.c]||'')))}
+function cnStat(j){const Q=(QBM[CN_ID]||[]).filter(q=>cnEstJ(q)===j);let ok=0;Q.forEach(q=>{const s=S.qs[q.id];if(s&&s.l)ok++});return{n:Q.length,pct:Q.length?Math.round(ok/Q.length*100):0}}
+function openDEVue(id,vue){window.__riVueNext=vue;window.__riVueGen=(window.__riVueGen||0)+1;openDE(id)}
+{const _goVue=go;go=function(v,c){if(v==='appview'){window.__riVue=window.__riVueNext||'';window.__riVueNext=null}return _goVue.apply(this,arguments)}}
+function cnCartes(h){if(!MATI[CN_ID])return h;const m=MATI[CN_ID],re=new RegExp('<div class="li" onclick="openDE\\(\''+CN_ID+'\'\\)">([\\s\\S]*?)<span class="go">›</span></div>');
+ return String(h).replace(re,(tout,corps)=>{const eb=cnStat(false),j=cnStat(true);if(!j.n)return tout;const q=esc(Tx('de.q','questions'));
+  const a=`<div class="li" onclick="openDEVue('${CN_ID}','eb')">`+corps.replace(/<small>[\s\S]*?<\/small>/,`<small>${eb.pct} % · ${eb.n} ${q}</small>`)+'<span class="go">›</span></div>';
+  const b=`<div class="li ri-cnj" onclick="openDEVue('${CN_ID}','j')"><span class="em">🎯</span><span class="tx"><b>${T('de.cnj','LES J · CORRECTION NATIONALE')}</b><small>${j.pct} % · ${j.n} ${q}</small></span><span class="go">›</span></div>`;
+  return a+b})}
+['html','oneui'].forEach(k=>{const f=BLK['home.de']&&BLK['home.de'][k];if(!f)return;BLK['home.de'][k]=function(){return cnCartes(f.apply(this,arguments))}});
+function riRougeIdentique(){var RX=/\bidentiques?\b/i;function fait(n){for(var e=n.parentNode;e;e=e.parentNode){if(e.nodeType!==1)continue;if(e.classList&&e.classList.contains('ri-ident'))return 1;var t=e.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'||t==='INPUT'||e.isContentEditable)return 1}return 0}
+ function passe(root){if(!root||!document.createTreeWalker)return;var w=document.createTreeWalker(root,4),L=[],n;while((n=w.nextNode()))if(RX.test(n.nodeValue)&&!fait(n))L.push(n);
+  L.forEach(function(n){var f=document.createDocumentFragment(),s=n.nodeValue,m,r=/\bidentiques?\b/gi,i=0;while((m=r.exec(s))){f.appendChild(document.createTextNode(s.slice(i,m.index)));var sp=document.createElement('span');sp.className='ri-ident';sp.style.color='#D62828';sp.style.fontWeight='800';sp.textContent=m[0];f.appendChild(sp);i=m.index+m[0].length}f.appendChild(document.createTextNode(s.slice(i)));n.parentNode.replaceChild(f,n)})}
+ var t=0;function plus(){clearTimeout(t);t=setTimeout(function(){passe(document.body)},120)}
+ if(document.body){passe(document.body);new MutationObserver(plus).observe(document.body,{childList:true,subtree:true,characterData:true})}}
+document.addEventListener('DOMContentLoaded',riRougeIdentique);
+function cnVuePatch(){var P=window.parent,vu=null,gen=-1;
+ var st=document.createElement('style');st.textContent='body.ri-vue-eb .lq-sec.j,body.ri-vue-j .lq-sec:not(.j){display:none!important}body.ri-vue-eb #cfg-mode,body.ri-vue-j #cfg-mode{display:none!important}';(document.head||document.documentElement).appendChild(st);
+ function ap(){var v=(P&&P.__riVue)||'',g=(P&&P.__riVueGen)||0;if(!document.body)return;if(v===vu&&g===gen)return;var neuf=g!==gen&&v;vu=v;gen=g;
+  document.body.classList.toggle('ri-vue-eb',v==='eb');document.body.classList.toggle('ri-vue-j',v==='j');
+  if(neuf&&typeof goHome==='function'){try{var h=document.getElementById('screen-home');if(!h||h.classList.contains('hidden'))goHome()}catch(e){}}}
+ ap();setInterval(ap,300)}
+{const _appExtraV=appExtra;appExtra=function(m,src){const r=_appExtraV(m,src);if(/id="antennes-list"/.test(src)&&/function renderConfig/.test(src))r.js+='<script>document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){('+cnVuePatch.toString()+')();('+riRougeIdentique.toString()+')()},0)})<'+'/script>';return r}}
+/* ---------- SUJETS PAR LICENCE : « SUJET L1 » ET « SUJET L2 » (accueil, sous le bloc Sujets d'examen D.E) ----------
+   · raccourcis vers des sujets déjà dans l'appli (rien n'est recopié : mêmes identifiants, même progression) ;
+   · classement : niveau écrit dans le cours ou le titre (ok:1, badge « L1 ✓ / L2 ✓ ») ; sinon niveau habituel du cours (ok:0, sans badge) ;
+   · chapitres : liste ch (index), lvl (niveau par chapitre m.chLvl) ou rx (titre du chapitre) ;
+   · dans le bloc D.E, « Réviser les formules », « Tous les sujets prépa D.E » et « Pédiatrie — Exercices & Corrigés » passent en grand et en majuscules. */
+const LIC_RANGE=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const LIC={
+ L1:[{g:'Pédiatrie',mid:'xmvkq5cba',ch:LIC_RANGE(0,11),lab:'Santé infantile — partie L1',sub:'Cours Santé infantile L1',ok:1},
+  {g:'Chirurgie',mid:'chir',lvl:'L1',lab:'Chirurgie — chapitres L1',sub:'Chapitres classés L1 dans le cours',ok:1},
+  {g:'Anatomie & physiologie',mid:'xmvkq5pc5',ok:0},{g:'Anatomie & physiologie',mid:'xmvkq5tml',ok:0},
+  {g:'Anatomie & physiologie',mid:'xmvkq5y0h',ok:0},{g:'Anatomie & physiologie',mid:'xmvkq62d4',ok:0},
+  {g:'Médecine',mid:'pathotrop',ok:0}],
+ L2:[{g:'Contrôles & examens L2',mid:'xmedann',rx:/contr[ôo]le de connaissance l2/i,ok:1},
+  {g:'Médecine',mid:'xmvkq5l1e',ok:1},{g:'Médecine',mid:'vih',ok:1},
+  {g:'Gynéco · SONU (SF)',mid:'gyneco',ok:1},{g:'Gynéco · SONU (SF)',mid:'xmvkq580o',ok:1},{g:'Gynéco · SONU (SF)',mid:'sonu',ok:1},
+  {g:'Pédiatrie',mid:'xmvkq5cba',ch:LIC_RANGE(12,29),lab:'Santé infantile — partie L2',sub:'Livret Santé infantile L2 (2025)',ok:1},
+  {g:'Chirurgie',mid:'chir',lvl:'L2',lab:'Chirurgie — chapitres L2',sub:'Chapitres classés L2 dans le cours',ok:1},
+  {g:'Santé publique',mid:'xmvkq66ok',ok:0},{g:'Pharmacologie',mid:'xmvkq53re',ok:0}]};
+function licChs(x){const m=MATI[x.mid];if(!m)return null;if(x.ch)return x.ch;if(x.lvl)return(m.ch||[]).map((c,i)=>i).filter(i=>(m.chLvl||{})[i]===x.lvl);if(x.rx)return(m.ch||[]).map((c,i)=>i).filter(i=>x.rx.test(String(m.ch[i])));return null}
+function licIds(x){const L=licChs(x),Q=QBM[x.mid]||[];return(L?Q.filter(q=>L.includes(q.c)):Q).map(q=>q.id)}
+function licItems(L,f){return(LIC[L]||[]).filter(x=>{const m=MATI[x.mid];if(!m||m.off||!licIds(x).length)return false;if(f==='ok')return!!x.ok;if(f==='IDE'||f==='SF')return(m.fil||[]).includes(f);return true})}
+function licTot(L){const it=licItems(L,'all'),ms=new Set(it.map(x=>x.mid));return{m:ms.size,q:it.reduce((a,x)=>a+licIds(x).length,0)}}
+function licOpen(L,i){const x=(LIC[L]||[])[i];if(!x)return;const c=licChs(x);S.lastMat=x.mid;save();
+ if(c&&c.length===1){go('dech',{id:x.mid,c:c[0]});return}if(c){go('licch',{L,i});return}go('sujets',{id:x.mid})}
+B('home.lic','Sujets par licence (L1 / L2)',()=>{const a=licTot('L1'),b=licTot('L2');if(!a.q&&!b.q)return'';
+ const t=(L,e,cl,n)=>`<button class="lict ${cl}" onclick="go('lic',{L:'${L}'})">${S.niv===L?`<span class="licyou">${T('lic.you','TON ANNÉE')}</span>`:''}<span class="lice">${e}</span><b>${T('lic.'+L,'SUJET '+L)}</b><span class="licl">${T('lic.'+L+'.l',L==='L1'?'Licence 1':'Licence 2')}</span><small>${T('lic.n','{m} matières<br>{q} questions',{m:n.m,q:n.q})}</small><span class="licsoon">${T('lic.soon','✨ D’autres matières très bientôt disponibles')}</span></button>`;
+ return `<div class="card sf licbox"><h3>${T('lic.h','📘 SUJETS PAR LICENCE')} <span class="licnew">${T('lic.new','NOUVEAU')}</span></h3><div class="muted small">${T('lic.sub','Les sujets de ton année, rassemblés au même endroit.')}</div>
+ <div class="licgrid">${t('L1','🌱','l1',a)}${t('L2','📗','l2',b)}</div></div>`});
+SCREENS.lic={n:'Sujets par licence',ctx:1,hdr:()=>miniHeader(T('lic.small','📘 Sujets par licence'),ctx.L==='L1'?T('lic.L1t','🌱 SUJET L1'):T('lic.L2t','📗 SUJET L2')).replace('class="hdr mini"','class="hdr mini lichd '+(ctx.L==='L1'?'l1':'l2')+'"'),blocks:['lic.main']};
+B('lic.main','Liste des sujets L1 ou L2',()=>{const L=ctx.L==='L1'?'L1':'L2',f=ctx.f||'all',it=licItems(L,f);
+ const chip=(k,l)=>`<button class="${f===k?'on':''}" onclick="ctx.f='${k}';render()">${l}</button>`;
+ const by={};it.forEach(x=>{(by[x.g]=by[x.g]||[]).push(x)});
+ const row=x=>{const m=MATI[x.mid],i=LIC[L].indexOf(x),ids=licIds(x),c=licChs(x),ns=c?(x.rx?1:c.length):sujets(x.mid).length,dn=ids.filter(id=>S.qs[id]).length;
+  const nom=x.lab||(x.rx&&c&&c.length===1?chName(x.mid,c[0]):m.title),sub=x.sub?esc(x.sub)+' · ':'';
+  return `<div class="li" onclick="licOpen('${L}',${i})"><span class="em">${esc(m.emo||'📘')}</span><span class="tx"><b>${esc(nom)} ${x.ok?`<span class="licb ok">${L} ✓</span>`:''}</b><small>${sub}${c?T('lic.nch','{s} chapitre(s) · {q} questions · {d} déjà faites',{s:ns,q:ids.length,d:dn}):T('lic.ns','{s} sujets · {q} questions · {d} déjà faites',{s:ns,q:ids.length,d:dn})}</small></span><span class="go">›</span></div>`};
+ return `<div class="glchips licf">${chip('all',Tx('lic.all','Tout'))}${chip('IDE','IDE')}${chip('SF','SF')}</div>`+
+  (it.length?Object.keys(by).map(g=>`<div class="secT">${esc(g)}<span class="ln"></span></div><div class="card sf">${by[g].map(row).join('')}</div>`).join(''):`<div class="empty">${T('lic.none','Aucun sujet ici pour le moment.')}</div>`)+
+  `<div class="muted small licnote">${T('lic.note','Ces sujets restent aussi à leur place habituelle : ici ce sont des raccourcis, ta progression est la même.')}</div>`});
+SCREENS.licch={n:'Sujets par licence (chapitres)',ctx:1,hdr:()=>{const x=(LIC[ctx.L]||[])[ctx.i]||{};return miniHeader(T('lic.small','📘 Sujets par licence')+' · '+esc(ctx.L||''),esc(x.lab||((MATI[x.mid]||{}).title)||''))},blocks:['licch.main']};
+B('licch.main','Chapitres d’un sujet L1/L2',()=>{const x=(LIC[ctx.L]||[])[ctx.i];if(!x)return'';const c=licChs(x)||[];
+ return `<div class="card sf">${c.filter(i=>(QBM[x.mid]||[]).some(q=>q.c===i)).map(i=>{const n=(QBM[x.mid]||[]).filter(q=>q.c===i),d=n.filter(q=>S.qs[q.id]).length;return `<div class="li" onclick="go('dech',{id:'${jsq(x.mid)}',c:${i}})"><span class="em">${esc((MATI[x.mid]||{}).emo||'📘')}</span><span class="tx"><b>${esc(chName(x.mid,i))}</b><small>${T('sx.n','{n} questions · {d} déjà faites',{n:n.length,d})}</small></span><span class="go">›</span></div>`}).join('')}</div>`});
+/* place : juste après le bloc « Sujets d'examen (D.E) », donc avant « Sujets type examen » */
+(function(){const H=SCREENS.home.blocks;if(!H.includes('home.lic')){const i=H.indexOf('home.de');H.splice(i<0?H.length:i+1,0,'home.lic')}
+ const _lo=layoutOf;layoutOf=function(sc){const L=_lo(sc);if(sc!=='home'||!Array.isArray(L)||L.some(b=>b.id==='home.lic'))return L;const C=L.slice(),i=C.findIndex(b=>b.id==='home.de'),j=C.findIndex(b=>b.id==='home.sujexam');
+  C.splice(i>=0?i+1:(j<0?C.length:j),0,{id:'home.lic',inst:'home.lic'});return C}})();
+/* bloc D.E : trois cartes en grand et en majuscules */
+const LIC_BIG=['xformules','xprepade','xpedexo'];
+['html','oneui'].forEach(k=>{const f=BLK['home.de']&&BLK['home.de'][k];if(!f)return;BLK['home.de'][k]=function(){return String(f.apply(this,arguments)).replace(/<div class="li" onclick="openDE\('([^']+)'\)">([\s\S]*?)<b>/g,(t,id,mid)=>LIC_BIG.includes(id)?`<div class="li debig" onclick="openDE('${id}')">${mid}<b style="font-size:calc(21px*var(--gts,1))!important">`:t)}});   /* taille en ligne : passe devant les tailles réglées carte par carte dans le Studio */
+{const st=document.createElement('style');st.textContent=`
+.li.debig{padding:16px 14px}.li.debig .em{width:52px;height:52px;font-size:calc(28px*var(--gts,1))}
+.li.debig .tx small{font-size:calc(14px*var(--gts,1))}.li.debig .tx b{text-transform:uppercase;font-weight:900;font-size:calc(20px*var(--gts,1))!important;letter-spacing:.2px;line-height:1.15}
+.licbox h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.licnew{background:var(--coral,#E8772E);color:#fff;font-size:11px;font-weight:800;border-radius:20px;padding:3px 10px;letter-spacing:.3px}
+.licgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lict{position:relative;border:0;font:inherit;text-align:left;color:#fff;border-radius:18px;padding:14px 12px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.lict.l1{background:linear-gradient(150deg,#2BB39A,#17594C)}.lict.l2{background:linear-gradient(150deg,#E8772E,#B5521A)}
+.lict:active{filter:brightness(1.07)}.lice{font-size:26px}.lict b{font-size:28px;font-weight:900;line-height:1.02;letter-spacing:.4px}
+.licl{font-size:12px;font-weight:700;opacity:.92}.lict small{font-size:12px;margin-top:8px;opacity:.95;line-height:1.35;color:#fff}
+.licsoon{display:block;margin-top:8px;font-size:11.5px;font-weight:800;line-height:1.25;background:rgba(255,255,255,.2);border-radius:10px;padding:5px 7px}
+.licyou{position:absolute;top:9px;right:9px;background:#fff;color:var(--h1,#0E3B33);font-size:10px;font-weight:800;border-radius:12px;padding:2px 7px}
+.lichd.l1{background:linear-gradient(150deg,#2BB39A,#17594C)!important}.lichd.l2{background:linear-gradient(150deg,#E8772E,#B5521A)!important}
+.licb{display:inline-block;font-size:10px;font-weight:800;border-radius:10px;padding:2px 7px;vertical-align:2px;text-transform:none;letter-spacing:0}
+.licb.ok{background:#D9F5E6;color:#0f7a47}.licb.chk{background:#FFF0CF;color:#8a5a00}
+.licf{margin:2px 0 6px}.licnote{margin:14px 4px;padding:10px;border:1px dashed var(--line,#E1DDD2);border-radius:14px;background:#fff}`;document.head.appendChild(st)}
+
+/* ---------- CORRECTION NATIONALE : « Configurer la session » descend tout seul vers les antennes ----------
+   Dès qu'on touche une matière, la page défile en douceur jusqu'au choix de l'antenne (dates des sujets) ;
+   si l'antenne n'est pas proposée (Préparation D.E « J »), jusqu'au bloc suivant visible. Ajouté depuis le portail : l'appli
+   (bloc protégé apps/) n'est pas modifiée. */
+function riCfgDefile(){var g=document.getElementById('cfg-mat');if(!g||g.dataset.riDef)return;g.dataset.riDef=1;
+ g.addEventListener('click',function(e){if(!e.target.closest('#cfg-mat > *'))return;
+  setTimeout(function(){var L=['cfg-ant-card','cfg-j-card'],c=null;for(var i=0;i<L.length;i++){var x=document.getElementById(L[i]);if(x&&x.offsetParent!==null&&getComputedStyle(x).display!=='none'){c=x;break}}
+   if(!c){var m=document.getElementById('cfg-mat-card');c=m&&m.nextElementSibling;while(c&&(c.offsetParent===null||c.classList.contains('hidden')))c=c.nextElementSibling}
+   if(!c)return;var h=document.querySelector('#screen-config .quiz-header'),dh=h&&getComputedStyle(h).position.indexOf('sticky')>-1?h.offsetHeight:0;
+   var y=c.getBoundingClientRect().top+window.pageYOffset-dh-12,lent=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   window.scrollTo({top:Math.max(0,y),behavior:lent?'auto':'smooth'})},60)},false)}
+{const _appExtraD=appExtra;appExtra=function(m,src){const r=_appExtraD(m,src);if(/id="cfg-mat"/.test(src)&&/function renderConfig/.test(src))r.js+='<script>document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){('+riCfgDefile.toString()+')()},0)})<'+'/script>';return r}}
+
+/* ---------- VOLET ⋮ « MON ESPACE » : Notions difficiles, Favoris, Glossaire ----------
+   · bouton ⋮ fixé en haut à gauche de l'accueil (même style que 🔍) ; étiquette « NOUVEAU » jusqu'à la 1re ouverture ;
+   · le volet glisse depuis la gauche, 3 onglets (une partie à la fois), contenu = les blocs habituels (home.diff, home.fav, home.gloss) ;
+   · sur l'accueil, ces 3 sections sont remplacées par la petite carte « 🧰 Mes outils de révision » (3 cases qui ouvrent le volet). */
+let RI_VOLET_IN=false,RI_VOLET_TAB='diff';
+['home.fav','home.diff','home.gloss'].forEach(id=>['html','oneui'].forEach(k=>{const b=BLK[id];const f=b&&b[k];if(!f)return;b[k]=function(){return RI_VOLET_IN?f.apply(this,arguments):''}}));
+function riVoletBloc(id){const b=BLK[id];if(!b||!b.html)return'';RI_VOLET_IN=true;try{return String(b.html())}catch(e){return''}finally{RI_VOLET_IN=false}}
+function riVoletN(){const diff=myMats().reduce((a,m)=>a+diffIds(m.id).length,0),fav=myMats().filter(m=>S.fav&&S.fav[m.id]).length;
+ let gl=0;try{const n=glossN();gl=glossMats(false).reduce((a,m)=>a+(n[m.id]||0),0)}catch(e){}return{diff,fav,gl}}
+B('home.outils','Mes outils de révision (ouvre le volet ⋮)',()=>{const n=riVoletN();
+ const c=(k,e,l,s)=>`<button class="rivo-c" onclick="riVoletOuvrir('${k}')"><span class="rivo-e">${e}</span><b>${l}</b><small>${s}</small></button>`;
+ return `<div class="card sf"><h3>${T('vo.h','🧰 Mes outils de révision')}</h3><div class="rivo-g">${c('diff','📌',T('vo.diff','Notions à revoir'),n.diff)}${c('fav','⭐',T('vo.fav','Favoris'),T('vo.favn','{n} cours',{n:n.fav}))}${c('gloss','🔤',T('vo.gl','Glossaire'),T('vo.gln','{n} termes',{n:n.gl}))}</div>
+ <div class="muted small" style="margin-top:10px">${T('vo.aussi','Aussi dans le volet ⋮ en haut à gauche.')}</div></div>`});
+(function(){const H=SCREENS.home.blocks;if(!H.includes('home.outils')){const i=H.indexOf('home.fav');H.splice(i<0?H.length:i,0,'home.outils')}
+ const _lo=layoutOf;layoutOf=function(sc){const L=_lo(sc);if(sc!=='home'||!Array.isArray(L)||L.some(b=>b.id==='home.outils'))return L;const C=L.slice(),i=C.findIndex(b=>b.id==='home.fav'),j=C.findIndex(b=>b.id==='home.commu');
+  C.splice(i>=0?i:(j<0?C.length:j),0,{id:'home.outils',inst:'home.outils'});return C}})();
+function riVoletDOM(){let v=document.getElementById('riVolet');if(v)return v;
+ const st=document.createElement('style');st.textContent=`
+.rivo-btn{position:fixed;top:12px;left:14px;z-index:96;width:44px;height:44px;border-radius:50%;display:none;align-items:center;justify-content:center;background:var(--card,#fff);color:var(--h1);border:2px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:24px;font-weight:900;line-height:1;cursor:pointer}
+.rivo-btn.on{display:flex}
+.rivo-new{position:fixed;top:22px;left:66px;z-index:96;background:#E8772E;color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:4px 8px;display:none;pointer-events:none;animation:rivoP 1.6s ease-in-out infinite}
+.rivo-new.on{display:block}@keyframes rivoP{50%{transform:translateX(4px)}}
+.rivo-veil{position:fixed;inset:0;background:rgba(11,30,60,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:300}
+.rivo-pan{position:fixed;top:0;bottom:0;left:0;width:min(86vw,420px);background:var(--bg,#fff);border-radius:0 24px 24px 0;box-shadow:6px 0 30px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .28s ease;z-index:301;display:flex;flex-direction:column}
+#riVolet.open .rivo-veil{opacity:1;pointer-events:auto}#riVolet.open .rivo-pan{transform:none}
+@media(prefers-reduced-motion:reduce){.rivo-pan,.rivo-veil{transition:none}.rivo-new{animation:none}}
+.rivo-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 0}.rivo-hd b{font-size:20px;font-weight:900;color:var(--h1)}
+.rivo-x{width:38px;height:38px;border-radius:50%;border:0;background:var(--tint2,#eef3f8);color:var(--h1);font-weight:900;cursor:pointer}
+.rivo-tabs{display:flex;gap:6px;margin:12px 14px 4px}.rivo-tabs button{flex:1;font:inherit;font-size:12.5px;font-weight:800;border-radius:14px;padding:10px 4px;border:0;background:var(--tint2,#eef3f8);color:var(--h1);cursor:pointer}
+.rivo-tabs button.on{background:var(--coral);color:#fff}
+.rivo-body{flex:1;overflow-y:auto;padding:4px 10px 24px;-webkit-overflow-scrolling:touch}.rivo-body .card{margin:8px 0}
+.rivo-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rivo-c{border:0;font:inherit;color:inherit;background:var(--tint2,#eef3f8);border-radius:16px;padding:12px 4px;text-align:center;cursor:pointer}
+.rivo-c:active{filter:brightness(.95)}.rivo-e{display:block;font-size:24px}.rivo-c b{display:block;font-size:13px;margin-top:4px;line-height:1.15}.rivo-c small{font-size:11.5px;color:var(--soft)}`;document.head.appendChild(st);
+ v=document.createElement('div');v.id='riVolet';
+ v.innerHTML=`<button class="rivo-btn" id="riVoBtn" aria-label="${esc(Tx('vo.aria','Ouvrir mon espace'))}" onclick="riVoletOuvrir()">⋮</button><span class="rivo-new" id="riVoNew">${esc(Tx('vo.new','NOUVEAU : ouvre ton volet'))}</span>
+ <div class="rivo-veil" onclick="riVoletFermer()"></div><aside class="rivo-pan" aria-label="${esc(Tx('vo.t','Mon espace'))}"><div class="rivo-hd"><b>${esc(Tx('vo.t','Mon espace'))}</b><button class="rivo-x" onclick="riVoletFermer()" aria-label="${esc(Tx('vo.close','Fermer'))}">✕</button></div>
+ <div class="rivo-tabs" id="riVoTabs"></div><div class="rivo-body" id="riVoBody"></div></aside>`;
+ document.body.appendChild(v);
+ /* un choix dans le volet (cours, notion, glossaire) ferme le volet avant d'ouvrir l'écran */
+ v.querySelector('#riVoBody').addEventListener('click',e=>{const t=e.target.closest('[onclick]');if(t)setTimeout(riVoletFermer,0)});
+ return v}
+function riVoletDessin(){const v=riVoletDOM(),T3=[['diff',Tx('vo.t1','📌 Notions')],['fav',Tx('vo.t2','⭐ Favoris')],['gloss',Tx('vo.t3','🔤 Glossaire')]];
+ v.querySelector('#riVoTabs').innerHTML=T3.map(([k,l])=>`<button class="${RI_VOLET_TAB===k?'on':''}" onclick="RI_VOLET_TAB='${k}';riVoletDessin()">${esc(l)}</button>`).join('');
+ const h=riVoletBloc('home.'+RI_VOLET_TAB);v.querySelector('#riVoBody').innerHTML=h||`<div class="empty">${esc(Tx('vo.vide','Rien à afficher pour le moment.'))}</div>`}
+function riVoletOuvrir(k){if(k)RI_VOLET_TAB=k;if(!S.voletVu){S.voletVu=1;save()}riVoletDessin();riVoletBouton();riVoletDOM().classList.add('open')}
+function riVoletFermer(){const v=document.getElementById('riVolet');if(v)v.classList.remove('open')}
+function riVoletBouton(){const v=riVoletDOM(),on=VIEW==='home'&&!!S.onb;v.querySelector('#riVoBtn').classList.toggle('on',on);v.querySelector('#riVoNew').classList.toggle('on',on&&!S.voletVu)}
+{const _rV=render;render=function(){const r=_rV.apply(this,arguments);try{riVoletBouton();const v=document.getElementById('riVolet');if(v&&v.classList.contains('open')&&VIEW!=='home')riVoletFermer()}catch(e){}return r}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')riVoletFermer()});
+
+/* ---------- ÉNONCÉS COMMUNS DES ANCIENS CAS (Correction nationale 2024/2025) ----------
+   Anciens sujets dont l'énoncé du cas n'est écrit que dans une des questions : les autres questions du même patient reçoivent
+   « 📋 Relire le cas clinique » (aussi pour les sujets lancés depuis l'appli complète, qui s'ouvrent dans le portail). L'énoncé vient du texte déjà présent ;
+   le texte des questions, leurs réponses et leur situation (q.s) ne changent pas : la signature des questions identiques
+   (corrections du tableau de bord) reste la même. */
+const RI_CAS_COMMUNS=[
+ {t:'M. Koné (Daloa · Médecine 2024)',s:"M. Koné, 40 ans : anémie sévère, fièvre à 39 °C, pas de soins d'hygiène ; poids 50 kg, taille 1,65 m.",
+  rap:['xmvkq4zed.465','xmvkq4zed.466','xmvkq4zed.467'],ouv:['xmvkq4zed.461'],
+  q:["Selon l'indice de masse corporelle, M. Koné est-il","M. Koné (40 ans, anémie sévère, fièvre 39°C","Parmi les pathologies suivantes, deux sont à la base de l'anémie de M. Koné","Le médecin décide une transfusion sanguine de 360 ml à passer en 3 heures à M. Koné","Le médecin a prescrit de l'artéméther 80 mg/ml injectable"]},
+ {t:'M. Koné (Daloa · Médecine, session 2)',s:"Vous recevez M. Koné, planteur âgé de 40 ans. Il présente ce jour une anémie sévère, une fièvre de 39°C et n'a reçu aucun soin d'hygiène depuis la veille. M. Koné pèse 50 kg pour une taille de 1,65 m.",
+  rap:['xmvkq4zed.2816','xmvkq4zed.2817','xmvkq4zed.2818'],ouv:['xmvkq4zed.2812'],
+  q:["Vous recevez M. Koné, planteur âgé de 40 ans","Le médecin décide une transfusion sanguine de 360 ml à passer en 3h de temps à M. Koné","Dans le protocole, le médecin a prescrit de l'arthemeter 80mg/ml"]},
+ {t:'Nouveau-né BK',s:"BK, né à terme, est à J2 de vie et présente une infection bactérienne néonatale.",
+  rap:['xmvkq4zed.823','xmvkq4zed.824','xmvkq4zed.825','xmvkq4zed.1256','xmvkq4zed.1257','xmvkq4zed.1258','xmvkq4zed.3078','xmvkq4zed.3079','xmvkq4zed.3080'],ouv:[],
+  q:["BK né à terme est à J2 de vie","BK né à terme est à j2 de vie","Le nouveau-né BK a une température","Le nouveau-né BK à une température","Pour traiter l'hypothermie du nouveau-né BK","Pendant l'hospitalisation, le nouveau-né BK","BK, né à terme, à J2 de vie","BK a une température à 35°C","Pour traiter l'hypothermie de BK","BK présente une détresse respiratoire"]}];
+const RI_CASC={};RI_CAS_COMMUNS.forEach(g=>{g.rap.forEach(id=>RI_CASC[id]={s:g.s,o:0});g.ouv.forEach(id=>RI_CASC[id]={s:g.s,o:1})});
+{const _rcr=riCasRappel;riCasRappel=function(q,i,meme){const c=q&&RI_CASC[q.id];if(!c||q.s)return _rcr.apply(this,arguments);
+ if(c.o)return `<div class="scen">${riCasHTML(c.s,q.m)}</div>`;
+ return `<details class="ri-casrap" ${RI_CASOUV.has(q.id)?'open':''} ontoggle="riCasOuv('${jsq(q.id)}',this.open)"><summary>📋 ${T('fil.casrap','Relire le cas clinique')}</summary><div class="scen">${riCasHTML(c.s,q.m)}</div></details>`}}
+/* question « hors des cours fournis » (non notée) : sa carte affiche aussi l'énoncé commun */
+{const _fcC=filCarte;filCarte=function(q,i){if(q&&RI_CASC[q.id]&&!q.s&&!q._casRap&&typeof isNC==='function'&&isNC(q))return _fcC.call(this,Object.assign({},q,{_casRap:riCasRappel(q,i,false)}),i);return _fcC.apply(this,arguments)}}
+/* les sujets lancés depuis l'appli complète s'ouvrent dans cet affichage du portail : le rappel y apparaît aussi */
+
+/* ---------- PHOTOS PENDANT UNE COMPOSITION : l'appli ne se ferme plus, on reprend où on en était ----------
+   · « 📷 Prendre une photo » (Signaler une erreur) ouvre l'appareil photo DANS l'appli (pas d'autre appli : Android ne ferme
+     plus la page) ; si l'appareil n'est pas disponible ou refusé, on revient à l'appareil photo du téléphone ;
+   · avant d'ouvrir la galerie (ou l'appareil du téléphone), le sujet en cours et le texte du signalement sont gardés : si le
+     téléphone ferme l'appli pendant le choix de la photo, elle rouvre le sujet à la même question, avec le signalement et son
+     texte ; il ne reste qu'à choisir la photo à nouveau. */
+const RI_BROU='ri_brouillon_photo';
+function riBrouGarder(qid,o){try{const t=(o&&o.querySelector('#rirepT')||{}).value||'';let f=null;
+ if(FILS&&FILS.mid&&!FILS.fin)f={mid:FILS.mid,ids:FILS.ids.slice(),label:FILS.label,mode:FILS.mode,k:FILS.k,ans:FILS.ans||{},ms:FILS.ms||{},ok:FILS.ok||0,week:FILS.week,min:FILS.min||0,end:FILS.end||0,expire:!!FILS.expire};
+ localStorage.setItem(RI_BROU,JSON.stringify({qid,t,f,at:Date.now()}))}catch(e){}}
+function riBrouEffacer(){try{localStorage.removeItem(RI_BROU)}catch(e){}}
+function riBrouSurvie(){/* la page a survécu au choix de la photo : le brouillon ne sert plus */const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);setTimeout(riBrouEffacer,1500)}};document.addEventListener('visibilitychange',f)}
+function riBrouReprendre(){let d=null;try{d=JSON.parse(localStorage.getItem(RI_BROU)||'null')}catch(e){}if(!d)return;riBrouEffacer();
+ if(Date.now()-(d.at||0)>30*60000||!d.qid||!QI[d.qid])return;
+ const x=d.f;if(x&&x.ids&&MATI[x.mid]){const ids=x.ids.filter(id=>QI[id]);if(ids.length){FILS={mid:x.mid,ids,label:x.label,mode:x.mode,k:x.k,ans:x.ans||{},ms:x.ms||{},ok:x.ok||0,fin:false,week:x.week,min:x.min||0,end:x.end||0,expire:!!x.expire};
+  S.lastMat=x.mid;go('fil',{id:x.mid});if(typeof filChrono==='function')filChrono()}}
+ setTimeout(()=>{const el=document.getElementById('fq-'+d.qid);if(el)el.scrollIntoView({block:'start'});
+  if(typeof RIC!=='undefined'&&RIC.report){RIC.report(d.qid);const ta=document.getElementById('rirepT');if(ta&&d.t)ta.value=d.t}
+  toast(Tx('ph.rep','📷 Ton sujet et ton signalement sont gardés : choisis à nouveau ta photo.'))},250)}
+function riCamera(fini,repli){if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){repli();return}
+ let o=document.createElement('div');o.id='riCam';o.style.cssText='position:fixed;inset:0;z-index:10050;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center';
+ o.innerHTML=`<video playsinline autoplay muted style="max-width:100%;max-height:78vh;background:#000"></video><div style="display:flex;gap:12px;margin-top:14px">
+ <button class="btn coral" id="riCamOk" style="min-width:150px">📸 ${esc(Tx('ph.prendre','Prendre la photo'))}</button><button class="btn light" id="riCamX">${esc(Tx('ph.annuler','Annuler'))}</button></div>
+ <div id="riCamM" class="small" style="color:#fff;margin-top:10px;text-align:center;padding:0 16px">${esc(Tx('ph.att','Ouverture de l’appareil photo…'))}</div>`;
+ document.body.appendChild(o);const v=o.querySelector('video');let flux=null;const fermer=()=>{try{flux&&flux.getTracks().forEach(t=>t.stop())}catch(e){}o.remove()};
+ o.querySelector('#riCamX').onclick=fermer;
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(s=>{flux=s;v.srcObject=s;o.querySelector('#riCamM').textContent=''})
+  .catch(()=>{fermer();repli()});
+ o.querySelector('#riCamOk').onclick=()=>{if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  c.toBlob(b=>{fermer();if(b)fini(new File([b],'photo.jpg',{type:'image/jpeg'}))},'image/jpeg',.9)}}
+(function(){if(typeof RIC==='undefined'||!RIC.report)return;const natif=HTMLInputElement.prototype.click;
+ const _rep=RIC.report;RIC.report=function(qid){const r=_rep.apply(this,arguments);const o=document.getElementById('rirep');if(!o)return r;
+  const fc=o.querySelector('#rirepFc'),fg=o.querySelector('#rirepFg');
+  if(fc)fc.click=function(){const inp=this;riCamera(f=>{try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files}catch(e){}if(inp.onchange)inp.onchange()},()=>{riBrouGarder(qid,o);riBrouSurvie();natif.call(inp)})};
+  if(fg)fg.click=function(){riBrouGarder(qid,o);riBrouSurvie();natif.call(this)};
+  const fin=()=>riBrouEffacer();['#rirepX','#rirepOk'].forEach(s=>{const b=o.querySelector(s);if(b)b.addEventListener('click',fin)});
+  return r}})();
+{const w=()=>{if(window.PORTAIL_READY){riBrouReprendre();return}setTimeout(w,200)};setTimeout(w,300)}
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
