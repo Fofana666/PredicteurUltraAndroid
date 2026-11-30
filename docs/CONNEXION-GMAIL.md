@@ -47,13 +47,20 @@ inscription avec un alias de sa vraie adresse Gmail, la réception du message et
 la validation réussie du code. Le parcours positif Auth avec le hook activé est
 donc confirmé par l’utilisateur. Le rejet d’une inscription non-Gmail via API
 reste à tester : la requête SQL vérifie seulement la fonction, et le formulaire
-refuse les adresses non-Gmail avant tout appel. Le hook Custom Access Token
-n’est pas encore installé/activé d’après les éléments reçus.
+refuse les adresses non-Gmail avant tout appel.
+
+Le SQL de `auth_hooks.gmail_access_token` a été exécuté avec succès sur capture.
+Une capture suivante montrait une mauvaise sélection : le hook Custom Access
+Token utilisait `gmail_before_user_created`. Le propriétaire déclare avoir corrigé
+la sélection en `gmail_access_token`, puis confirme avoir pu se déconnecter et se
+reconnecter dans la page de test. La sélection corrigée n’a pas été revue sur
+capture ; la reconnexion positive est une confirmation utilisateur, pas un test
+de rejet de comptes non conformes ni un test du renouvellement des jetons.
 
 Restent notamment à vérifier avant la connexion obligatoire : rejet d’un code
-faux/expiré, refus Auth des inscriptions non-Gmail et protection des sessions des
-comptes historiques, limites, politiques RLS et schéma métier du nouveau projet. Le service SMTP Gmail n’est pas une garantie de
-capacité de production. La connexion obligatoire reste dans la PR brouillon,
+faux/expiré, refus Auth des inscriptions non-Gmail et des sessions non conformes,
+renouvellement des jetons, limites, politiques RLS et schéma métier du nouveau
+projet. Le service SMTP Gmail n’est pas une garantie de capacité de production. La connexion obligatoire reste dans la PR brouillon,
 non déployée.
 
 ## Nouveau projet fourni par le propriétaire
