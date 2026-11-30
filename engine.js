@@ -268,7 +268,7 @@ function isWide(){const w=!!(window.matchMedia&&window.matchMedia('(min-width:10
 function renderBody(sc){const present=[];const body=layoutOf(sc).map(b=>{const d=BLK[b.id]||custBlk(b.id);if(!d)return'';if(b.hidden&&!EDITMODE)return'';const _ou=uiOf(b)==='s';let h='';try{h=(_ou&&d.oneui?d.oneui():d.html())||''}catch(e){console.error(b.id,e);h=''}
   if(!h&&!EDITMODE)return'';if(!present.includes(d))present.push(d);
   return `<section class="blk${b.hidden?' blk-hid':''}${_ou?' oui':''}" data-n="${present.length}" data-inst="${esc(b.inst)}" data-bid="${esc(b.id)}" style="${bstyle(b,d)}"${battrs(b)}>${h||'<div class="emptyblk">'+esc(d.label)+' — vide ici</div>'}</section>`}).join('');return{body,present}}
-function render(){if(ctx&&ctx.id&&needX(ctx.id)){const _v=VIEW;document.body.classList.add('xload');ensureX(ctx.id).then(()=>{document.body.classList.remove('xload');if(VIEW===_v)render()});if(VIEW!=='matiere')return}let sc=SCREENS[VIEW]?VIEW:'home';if(sc!==VIEW)VIEW=sc;const spec=SCREENS[sc];
+function render(){if(!window.RIAuth||!window.RIAuth.allowed()){if(window.RIAuth)window.RIAuth.show();return}if(ctx&&ctx.id&&needX(ctx.id)){const _v=VIEW;document.body.classList.add('xload');ensureX(ctx.id).then(()=>{document.body.classList.remove('xload');if(VIEW===_v)render()});if(VIEW!=='matiere')return}let sc=SCREENS[VIEW]?VIEW:'home';if(sc!==VIEW)VIEW=sc;const spec=SCREENS[sc];
  if(!S.onb&&!spec.onb&&!EDITMODE){VIEW=sc='welcome'}
  const sp=SCREENS[sc];
  const root=VSTACK.length?VSTACK[0].v:VIEW;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW||b.dataset.v===root));
@@ -2092,7 +2092,7 @@ const _render45=render;render=function(){try{palForce()}catch(e){}_render45.appl
 /* ======================= DÉMARRAGE ======================= */
 const SHELL=()=>`<div class="layout" id="layout"><aside class="side" id="side"></aside><div class="app" id="app"></div></div><nav class="nav" id="nav"></nav><div class="toast" id="toast"></div><input type="file" id="imp" accept=".json,application/json" class="hide">`;
 function bindStatic(){$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!=='object')throw 0;S=Object.assign(load(),d);save();applyLook();toast(Tx('toast.imported','Progression importée ✅'));render()}catch(x){toast(Tx('toast.badfile','Fichier invalide'))}};r.readAsText(f);e.target.value=''}}
-function boot(){RO=!window.PORTAIL_EDITOR;S=load();E=normE(EMB);loadXDom();
+function boot(){if(!window.RIAuth)return;if(!window.RIAuth.allowed()){window.RIAuth.whenVerified(boot);return}RO=!window.PORTAIL_EDITOR;S=load();E=normE(EMB);loadXDom();
  if(!RO){let loc=null;try{loc=JSON.parse(localStorage.getItem(EKEY)||'null')}catch(e){}if(loc&&(loc.base||0)>=(EMB.rev||0)){const ff=E.fontFiles;E=normE(loc);if((!E.fontFiles||!E.fontFiles.length)&&ff.length)E.fontFiles=ff}E.base=EMB.rev||0}
  try{const _f=E.studio&&+E.studio.format;if(_f>FORMAT_MAX)console.warn('Révision INFAS : configuration au format '+_f+', ce moteur (version '+MOTEUR_VERSION+') lit jusqu’au format '+FORMAT_MAX+' : réglages inconnus ignorés')}catch(e){}applyContent();document.body.insertAdjacentHTML('afterbegin',SHELL());iconSprite();buildNav();bindStatic();applyLook();touchStreak();VIEW=S.onb?'home':'welcome';render();
  if(!RO)window.PORTAIL_EDITOR.init();window.PORTAIL_READY=true;loadXIdb()}
@@ -2669,6 +2669,8 @@ const RIC={
  /* ---------- comptes élèves (e-mail + mot de passe, ou Google) ---------- */
  const SK='ri_cloud_session',STK='ri_cloud_statut';
  RIC.session=LS.get(SK,null);RIC.statut=LS.get(STK,null);
+ window.addEventListener('ri-auth-session',event=>{RIC.session=event.detail.session;RIC.statut=null;
+  if(window.PORTAIL_READY){if(RIC.session){render();RIC.syncCompte().catch(()=>{})}else{const a=$('#app');if(a)a.innerHTML='';}}});
  function frAuth(m){m=String(m||'');
   if(/Invalid login credentials/i.test(m))return'E-mail ou mot de passe incorrect.';
   if(/already registered|already been registered|already exists/i.test(m))return'Un compte existe déjà avec cet e-mail : connecte-toi.';
@@ -2683,11 +2685,10 @@ const RIC={
  function keepSession(j,email){if(!j||!j.access_token)return false;RIC.session={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email)||email||(RIC.session&&RIC.session.email)||''};LS.set(SK,RIC.session);return true}
  /* compte invité : créé en coulisse avec le nom de l'élève (connexion anonyme Supabase), sans Google ni e-mail */
  RIC.estAnon=function(){try{const t=RIC.session&&RIC.session.access_token;if(!t)return false;return!!JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))).is_anonymous}catch(e){return false}};
- RIC.anonyme=async function(nom){if(RIC.session)return true;if(!navigator.onLine)throw new Error('Failed to fetch');const j=await authCall('signup',{data:{nom:nom||''}});if(!keepSession(j,''))throw new Error('anonyme');RIC.statut=null;
-  try{const nm=String(nom||'').trim().split(/\s+/);await RIC.rpc('maj_mon_profil',{p_prenom:nm[0]||'',p_nom:nm.slice(1).join(' '),p_filiere:S&&S.fil?filBase(S.fil):'',p_annee:(S&&S.niv)||'',p_programme:null})}catch(e){}return true};
+ RIC.anonyme=async function(){if(window.RIAuth&&window.RIAuth.allowed()&&RIC.session)return true;throw new Error('Connecte-toi avec un compte Gmail vérifié.')};
  RIC.sauverAcces=async function(){try{const t=await token();const r=await fetch(RIC.url+'/auth/v1/user/identities/authorize?provider=google&skip_http_redirect=true&redirect_to='+encodeURIComponent(location.origin+location.pathname),{headers:Object.assign(H(),{Authorization:'Bearer '+t})});const j=await r.json().catch(()=>({}));
   if(j&&j.url){location.href=j.url;return}toast('La sauvegarde avec Google n’est pas encore ouverte. Garde ton code : l’administrateur peut le réactiver.')}catch(e){toast('Pas de connexion internet.')}};
- function logoutLocal(){RIC.session=null;RIC.statut=null;try{localStorage.removeItem(SK);localStorage.removeItem(STK)}catch(e){}}
+ function logoutLocal(){if(window.RIAuth)window.RIAuth.lock('Reconnecte-toi pour accéder à l’application.');RIC.session=null;RIC.statut=null;try{localStorage.removeItem(SK);localStorage.removeItem(STK)}catch(e){}}
  async function token(){const s=RIC.session;if(!s)return null;if(s.expires_at*1000-Date.now()>60e3)return s.access_token;if(!navigator.onLine)return null;
   try{const j=await authCall('token?grant_type=refresh_token',{refresh_token:s.refresh_token});keepSession(j,s.email);return RIC.session.access_token}
   catch(e){if(/invalid|expired|not found|revoked/i.test(e.message))logoutLocal();return null}}
@@ -2703,42 +2704,19 @@ const RIC={
    try{const prevPrem=RIC.isPremium();RIC.paiements=(await RIC.rpc('mes_paiements',{}))||[];LS.set('ri_cloud_pay',RIC.paiements)}catch(e){}
    render()}
   catch(e){console.warn('RI compte',e)}};
- RIC.google=function(){if(!navigator.onLine){toast('Pas de connexion internet.');return}location.href=RIC.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)};
- /* retour de Google : la session arrive dans l'adresse de la page */
- try{const h=String(location.hash||'');
-  if(/access_token=/.test(h)){const q=new URLSearchParams(h.slice(1));keepSession({access_token:q.get('access_token'),refresh_token:q.get('refresh_token'),expires_at:+q.get('expires_at')||0,expires_in:+q.get('expires_in')||3600});history.replaceState(null,'',location.pathname+location.search);RIC.retourGoogle=1}
-  else if(/error_description=/.test(h)){const q=new URLSearchParams(h.slice(1));RIC.erreurGoogle=q.get('error_description');history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+ RIC.google=function(){if(window.RIAuth)window.RIAuth.show()};
+ /* Les retours OAuth ne créent plus de session : passage obligatoire par RIAuth. */
+ try{if(/(?:access_token|refresh_token|error_description)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  RIC.info=function(t,x){let o=$('#riinfo');if(o)o.remove();o=document.createElement('div');o.id='riinfo';o.className='pmod';o.innerHTML=`<div class="pbox"><h3>${esc(t)}</h3><div class="muted small">${esc(x)}</div><button class="btn light" style="width:100%;margin-top:12px" onclick="this.closest('.pmod').remove()">Compris</button></div>`;document.body.appendChild(o)};
  function finPremium(){const s=RIC.statut;return s&&s.premium_fin?new Date(s.premium_fin).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''}
- RIC.compte=function(mode){let o=$('#ricpt');if(o)o.remove();o=document.createElement('div');o.id='ricpt';o.className='pmod';mode=mode||'creer';
+ RIC.compte=function(mode){if(!window.RIAuth||!window.RIAuth.allowed()){if(window.RIAuth)window.RIAuth.show();return}let o=$('#ricpt');if(o)o.remove();o=document.createElement('div');o.id='ricpt';o.className='pmod';mode=mode||'creer';
   if(RIC.session){const s=RIC.statut||{};const prem=RIC.isPremium();
    const PA=(RIC.paiements||LS.get('ri_cloud_pay',[])).slice(0,3).map(p=>`<div class="muted small" style="margin:4px 0">${p.statut==='a_verifier'?(p.operateur==='wave'&&/^cos-/.test(p.reference||'')?'⏳ Paiement Wave en attente':'⏳ En vérification'):p.statut==='valide'?'✅ Validé':'❌ Refusé'} · ${esc(p.plan_nom)} · ${fcfa(p.montant_xof)} · ${esc((OPS[p.operateur]||[p.operateur])[0])}${p.statut==='refuse'&&p.motif?' — '+esc(p.motif):''}</div>`).join('');
    o.innerHTML=`<div class="pbox"><h3>👤 Mon compte</h3><div class="li" style="cursor:default"><span class="em">${RIC.estAnon()?'📱':'✉️'}</span><span class="tx"><b>${RIC.estAnon()?esc([s.prenom,s.nom].filter(Boolean).join(' ')||(S&&S.name)||'Élève')+' · accès sur ce téléphone':esc(RIC.session.email||'Compte connecté')}</b><small>${s.statut==='bloque'?'Compte bloqué : contacte l’administrateur':prem?(finPremium()?'⭐ Premium jusqu’au '+esc(finPremium()):'⭐ Premium'):'Version gratuite'}</small></span></div>${PA?`<div style="margin:8px 0"><b class="small">Mes paiements</b>${PA}</div>`:''}${!prem&&RIC.payOuvert()?`<button class="btn coral" style="width:100%;margin:6px 0" onclick="document.getElementById('ricpt').remove();RIC.payer()">💳 Passer Premium</button>`:''}<button class="btn light" style="width:100%;margin:6px 0" onclick="document.getElementById('ricpt').remove();RIC.code()">🎟️ J’ai un code d’activation</button>${RIC.estAnon()?`<div class="ri-envoi" style="margin:8px 0"><b class="small">⚠️ Ton accès est enregistré sur ce téléphone seulement.</b><div class="muted small" style="margin-top:4px">Si tu changes de téléphone ou effaces le navigateur, écris à l’administrateur avec ton code : il le réactivera. Pour ne rien perdre, tu peux aussi le relier à Google.</div><button class="btn light" style="width:100%;margin-top:8px" onclick="RIC.sauverAcces()">🔒 Sauvegarder mon accès avec Google</button></div>`:'<div class="muted small" style="margin:8px 0">Ton compte garde ton accès Premium. Il fonctionne sur 2 téléphones au maximum.</div>'}<div class="row2"><button class="btn light" id="ricRef">🔄 Actualiser</button><button class="btn light" id="ricOut">Se déconnecter</button></div><button class="btn light" style="width:100%;margin-top:8px" id="ricX">Fermer</button></div>`;
    document.body.appendChild(o);$('#ricX',o).onclick=()=>o.remove();$('#ricRef',o).onclick=async()=>{await RIC.syncCompte();o.remove();toast(RIC.isPremium()?'⭐ Premium actif':'Compte à jour')};
    $('#ricOut',o).onclick=async()=>{const bo=$('#ricOut',o);if(RIC.estAnon()&&!bo.dataset.ok){bo.dataset.ok=1;bo.textContent='⚠️ Ton Premium sera perdu sur ce téléphone · toucher encore';return}try{const t=await token();if(t)await fetch(RIC.url+'/auth/v1/logout',{method:'POST',headers:Object.assign(H(),{Authorization:'Bearer '+t})})}catch(e){}logoutLocal();o.remove();render();toast('Déconnecté')};return}
-  const cr=mode==='creer',G=!!RIC.cfg.google,mail=mode==='email'||mode==='connexion'||!G,crm=mode!=='connexion';
-  o.innerHTML=`<div class="pbox"><h3>👤 ${G&&!mail?'Mon compte Révision INFAS':crm?'Créer mon compte':'Me connecter'}</h3>
-   ${G?`<div class="muted small" style="margin-bottom:10px">Un seul geste avec ton compte Google : pas de mot de passe à créer. Ton compte permet à l’administrateur d’activer ton accès Premium.</div>
-   <button class="btn coral" style="width:100%" id="ricG"><b>G</b>&nbsp; Continuer avec Google</button>`:`<div class="muted small" style="margin-bottom:10px">${crm?'Gratuit. Ton compte permet à l’administrateur d’activer ton accès Premium.':'Avec l’e-mail et le mot de passe de ton compte.'}</div>`}
-   <div id="ricMail" style="${mail?'':'display:none'}">
-   ${G?'<div class="muted small" style="text-align:center;margin:10px 0 8px">ou avec une adresse e-mail</div>':''}
-   <input class="tin" id="ricE" type="email" autocomplete="username" placeholder="Ton adresse e-mail" style="margin-bottom:8px">
-   <input class="tin" id="ricP" type="password" autocomplete="${crm?'new-password':'current-password'}" placeholder="${crm?'Choisis un mot de passe (6 caractères min.)':'Ton mot de passe'}">
-   <button class="btn ${G?'light':'coral'}" style="width:100%;margin-top:8px" id="ricOk">${crm?'Créer mon compte':'Me connecter'}</button>
-   <div class="row2" style="margin-top:8px"><button class="btn light" id="ricSw">${crm?'J’ai déjà un compte':'Créer un compte'}</button>${crm?'':'<button class="btn light" id="ricLost">Mot de passe oublié</button>'}</div></div>
-   <div id="ricM" class="small" style="margin-top:8px;color:#c0392b"></div>
-   ${G&&!mail?'<button class="btn light" style="width:100%;margin-top:10px;font-size:13px" id="ricShow">Je n’ai pas de compte Google : utiliser une adresse e-mail</button>':''}
-   <button class="btn light" style="width:100%;margin-top:8px" id="ricX">Plus tard</button></div>`;
-  document.body.appendChild(o);const msg=t=>{$('#ricM',o).textContent=t};
-  $('#ricX',o).onclick=()=>o.remove();$('#ricSw',o).onclick=()=>RIC.compte(crm?'connexion':'email');if($('#ricShow',o))$('#ricShow',o).onclick=()=>{$('#ricMail',o).style.display='';$('#ricShow',o).remove()};if($('#ricG',o))$('#ricG',o).onclick=()=>RIC.google();
-  if($('#ricLost',o))$('#ricLost',o).onclick=async()=>{const e=$('#ricE',o).value.trim();if(!e){msg('Écris ton e-mail, puis touche « Mot de passe oublié ».');return}try{await authCall('recover',{email:e});msg('');toast('E-mail envoyé : suis le lien pour choisir un nouveau mot de passe.')}catch(x){msg(frAuth(x.message))}};
-  $('#ricOk',o).onclick=async()=>{const e=$('#ricE',o).value.trim(),p=$('#ricP',o).value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){msg('Adresse e-mail invalide.');return}if(p.length<6){msg('Mot de passe : 6 caractères minimum.');return}
-   msg('');$('#ricOk',o).disabled=true;
-   try{if(crm){const nm=String(S&&S.name||'').trim().split(/\s+/);const j=await authCall('signup',{email:e,password:p,data:{prenom:nm[0]||'',nom:nm.slice(1).join(' '),filiere:S&&S.fil?filBase(S.fil):'',annee:S&&S.niv||''}});
-     if(!keepSession(j,e)){o.remove();RIC.info('Compte créé ✅','Ouvre l’e-mail de confirmation reçu, touche le lien, puis reviens te connecter.');return}}
-    else{keepSession(await authCall('token?grant_type=password',{email:e,password:p}),e)}
-    o.remove();toast(crm?'Compte créé ✅':'Connecté ✅');await RIC.syncCompte()}
-   catch(x){msg(frAuth(x.message))}finally{const b=$('#ricOk',o);if(b)b.disabled=false}}};
+  if(window.RIAuth)window.RIAuth.show();
+ };
  function chipCompte(){if(RIC.session){const prem=RIC.isPremium();return `<button class="ri-acc ${prem?'p':''}" onclick="RIC.compte()">${prem?(finPremium()?'⭐ Premium · jusqu’au '+esc(finPremium()):'⭐ Premium'):'👤 Mon compte'}</button>`}return `<button class="ri-acc" onclick="RIC.compte('creer')">${RIC.cfg.google?'👤 Me connecter avec Google':'👤 Créer mon compte · se connecter'}</button>`}
 
 
@@ -4479,7 +4457,7 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
   window.open('https://wa.me/?text='+encodeURIComponent(t+' '+lienApp()),'_blank','noopener')};
  window.riTelechHTML=function(ou){const H=Tx('tl.h','📲 TÉLÉCHARGE L’APPLICATION');const inst=isStandalone();
   const b=(e,n,s,col,fn)=>`<button class="cmb" style="--cc:${col};width:100%;text-align:left;font:inherit;cursor:pointer" onclick="${fn}()"><span class="ce">${e}</span><span class="ct"><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="go">›</span></button>`;
-  const btns=(inst?b('✅',Tx('tl.b1d','Application déjà installée'),Tx('tl.s1d','Tu l’utilises en ce moment sur ce téléphone'),'#16A34A','riTelecharger'):b('📲',Tx('tl.b1','Télécharger l’application'),isIOS()?Tx('tl.s1i','Sur ton iPhone : on te montre comment faire'):Tx('tl.s1','Gratuite, sur ton écran d’accueil, même sans internet'),'#6C3BF5','riTelecharger'))
+  const btns=(inst?b('✅',Tx('tl.b1d','Application déjà installée'),Tx('tl.s1d','Tu l’utilises en ce moment sur ce téléphone'),'#16A34A','riTelecharger'):b('📲',Tx('tl.b1','Télécharger l’application'),isIOS()?Tx('tl.s1i','Sur ton iPhone : on te montre comment faire'):Tx('tl.s1','Sur ton écran d’accueil, connexion Gmail requise'),'#6C3BF5','riTelecharger'))
    +b('📤',Tx('tl.b2','Partager l’application'),Tx('tl.s2','Envoie-la à tes amis sur WhatsApp'),'#25D366','riPartagerApp');
   return ou?`<div class="ou-card cmcard rital">${ouHead(H)}${btns}</div>`:`<div class="card sf cmcard cmbig rital"><h3>${H}</h3>${btns}</div>`};
 /* raccourci en haut de l'accueil, juste sous « Contacter l'administrateur » : descend jusqu'à la carte « Télécharge l'application » */

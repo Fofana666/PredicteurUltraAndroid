@@ -1,0 +1,115 @@
+# Connexion Gmail et code de vérification
+
+## État et limites
+
+Le portail possède un écran d’inscription, de connexion, de vérification de code,
+de renvoi de code et de récupération du mot de passe. Les appels utilisent
+l’API Auth du projet Supabase déjà configuré dans l’application. Aucun code de
+vérification ni mot de passe n’est généré, stocké ou validé par le JavaScript.
+
+**L’envoi réel n’est pas activable depuis ce dépôt seul. Ne pas publier cette
+version avant d’avoir réalisé la configuration et les essais réels ci-dessous.**
+Sans cela, les utilisateurs pourraient être bloqués devant la connexion. Les
+tests automatisés utilisent des réponses Auth simulées, pas une vraie boîte mail.
+Le serveur Supabase n’est pas accessible depuis cet environnement d’édition.
+
+GitHub Pages reste un hébergement de fichiers publics : ce verrou impose une
+connexion dans l’interface normale, mais ne rend ni le dépôt, ni les banques de
+questions téléchargées, ni les fichiers JSON/JS privés. Pour rendre les cours
+réellement privés, il faut les retirer des fichiers publics et les distribuer
+par un serveur / stockage privé avec autorisations et RLS vérifiées côté serveur.
+Les hooks ci-dessous restreignent les comptes et jetons Auth, pas les fichiers Pages.
+
+## 1. Réglages Supabase (propriétaire du projet)
+
+Dans le projet indiqué dans `auth-config.js` :
+
+1. Authentication → Providers / Sign In : activer Email + mot de passe et
+   **Confirm email**. Désactiver Anonymous Sign-ins. Le portail ne propose plus
+   d’accès invité ni de bouton Google. Aucun mot de passe Gmail n’est demandé :
+   chaque utilisateur choisit un mot de passe propre à l’application.
+2. Configurer un SMTP transactionnel avec un expéditeur vérifié. Le service
+   d’envoi intégré de Supabase est limité et ne doit pas être supposé utilisable
+   pour tous les utilisateurs en production. Conserver les secrets SMTP dans
+   Supabase uniquement, jamais dans GitHub, le JavaScript ou une conversation.
+3. Authentication → Email Templates → **Confirm signup** : utiliser le modèle
+   ci-dessous. **Reset password** doit également contenir `{{ .Token }}`, et non
+   seulement un lien. L’interface utilise `/verify` avec `type: signup` ou `recovery`.
+4. Configurer la durée de validité des OTP à **600 secondes**, la longueur à
+   **6 chiffres** si le réglage est disponible, le délai entre envois à au moins
+   **60 secondes** et les limites serveur d’envoi et de tentatives. L’interface
+   accepte 6 à 10 chiffres pour compatibilité. Le minuteur visuel seul n’est pas
+   une protection serveur. Activer les protections anti-abus disponibles et
+   surveiller les quotas ; si CAPTCHA est activé, intégrer le widget et transmettre
+   son token aux endpoints Auth avant de publier (non inclus dans cette version).
+5. Authentication → URL Configuration : Site URL
+   `https://fofana666.github.io/PredicteurUltraAndroid/`. Ne pas autoriser de
+   redirection générique vers des domaines inconnus.
+6. Exécuter `supabase/gmail-auth-hooks.sql` dans SQL Editor, puis activer les
+   fonctions dans Authentication → Hooks :
+   - **Before User Created** : `auth_hooks.gmail_before_user_created` ;
+   - **Custom Access Token** : `auth_hooks.gmail_access_token`.
+   Tester les hooks sur le projet de test avant la production. Ils bloquent les
+   nouveaux comptes anonymes/non-Gmail et l’émission de nouveaux jetons pour
+   les comptes historiques non conformes. Révoquer administrativement les
+   sessions non conformes existantes : un jeton déjà délivré peut rester valide
+   jusqu’à son expiration. Ne pas supprimer les anciens comptes sans examiner
+   leurs droits Premium : les droits d’un ancien compte invité ne sont pas
+   transférés automatiquement vers le nouveau compte Gmail.
+7. Vérifier les politiques RLS de chaque table/RPC contenant des données privées.
+   Elles doivent contrôler `auth.uid()` et les droits métier. Ne pas remplacer
+   les politiques existantes par une politique permissive générale.
+
+### Modèle « Confirm signup »
+
+Objet : `Votre code Révision INFAS`
+
+```html
+<h2>Confirmez votre adresse Gmail</h2>
+<p>Voici votre code pour Révision INFAS :</p>
+<p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+<p>Ce code est temporaire. Ne le communiquez à personne.</p>
+<p>Si vous n’avez pas fait cette demande, ignorez ce message.</p>
+<p>Fofana Mohamed · Révision INFAS</p>
+```
+
+Pour Reset password, adapter le titre en « Réinitialisez votre mot de passe »,
+en conservant `{{ .Token }}`. Configurer SPF/DKIM/DMARC chez l’expéditeur SMTP ;
+la livraison dans la boîte principale plutôt que les spams ne peut pas être garantie.
+
+## 2. Essais indispensables avant publication
+
+- Une nouvelle adresse Gmail reçoit un vrai code. Aucun accès avant saisie du code.
+- Le bon code ouvre l’application ; un code faux, expiré ou déjà utilisé échoue.
+- Yahoo, Outlook, `gmail.com.exemple.com` et une adresse vide sont refusés,
+  y compris par un appel direct à l’API d’inscription Supabase.
+- Sans Confirm email, l’interface refuse la session immédiate d’inscription.
+- Mot de passe incorrect : erreur ; mot de passe oublié : code puis nouveau mot de passe.
+- Un compte Gmail existant mais non confirmé peut demander un nouveau code.
+- Un compte confirmé peut se reconnecter, renouveler sa session et se déconnecter.
+- Une ancienne session invitée/non Gmail n’ouvre plus l’interface.
+- Recharger une session sauvegardée appelle `/user` pour confirmer son identité.
+  Hors ligne ou serveur indisponible : accès refusé avec message, pas de faux succès.
+- Les pages `/plus/` et `/unifiee/` affichent aussi le verrou.
+- Se déconnecter dans un onglet verrouille les autres onglets.
+- La progression locale existante n’est pas effacée. Elle reste propre au navigateur,
+  pas au compte : sur un appareil partagé, elle peut être visible par l’utilisateur
+  suivant. Une isolation/synchronisation multi-compte nécessiterait une migration.
+
+## 3. Développement et publication
+
+```sh
+npm ci
+npm test
+python -m http.server 8000 --bind 0.0.0.0
+```
+
+Les clés présentes dans `auth-config.js` sont des clés **publiques** Supabase.
+Ne jamais ajouter une clé `service_role`. Le gate est chargé sur les trois pages,
+et le moteur attend une identité vérifiée avant de démarrer. Le verrou est remis
+à la déconnexion ou à l’expiration ; les sessions sauvegardées sont vérifiées par
+le serveur à chaque ouverture. Cette exigence nécessite Internet même pour rouvrir
+l’application installée. Le cache PWA ne doit pas contourner la connexion.
+
+Après validation des essais réels, publier par PR vers `main`, puis vérifier le
+déploiement GitHub Pages et l’installation PWA sur un vrai téléphone.
