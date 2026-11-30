@@ -12,7 +12,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 const DATA0=window.__APPDATA||JSON.parse($('#app-data').textContent);
 const EMB=JSON.parse(($('#app-edits')||{}).textContent||'{}');
-const META=Object.assign({appId:'revInfas',brand:['RÉVISION','INFAS'],welcome:'Bienvenue',tagline:'En marche vers la maîtrise et l’excellence',signature:'Créé par <b>Daniel Noufe</b> · INFAS',title:'Révision INFAS',defaultPalette:0,sujet:50},DATA0.meta||{});
+const META=Object.assign({appId:'revInfas',brand:['RÉVISION','INFAS'],welcome:'Bienvenue',tagline:'En marche vers la maîtrise et l’excellence',signature:'Créé par <b>Fofana Mohamed</b> · INFAS',title:'Révision INFAS',defaultPalette:0,sujet:50},DATA0.meta||{});
 const APPID=META.appId, SKEY=APPID+'_progress_v1', EKEY=APPID+'_edits_v1', HKEY=APPID+'_edits_hist_v1';
 /* numéros (Studio RI, lot 2B étape 1) : version du moteur = ce qu'il sait lire ; FORMAT_MAX = format de configuration le plus récent qu'il lit */
 const MOTEUR_VERSION=2, FORMAT_MAX=2;
@@ -741,7 +741,7 @@ function ouVarsOf(o){let s='';const sh=OU_SHAPES[o.shape];if(sh)s+='--oicX:'+sh.
 function ouVars(b){return ouVarsOf(ouConf(b))}
 
 /* ======================= PLUS : grades & ceintures, sujets D.E, musique, communauté, recherche, rappels, confort de lecture =======================
-   Créé par Daniel Noufe · INFAS */
+   Créé par Fofana Mohamed · INFAS */
 
 /* ---------- 1. GRADES : ceintures de karaté + grades militaires, de la L1 au D.E ---------- */
 const RANKS=[
@@ -983,7 +983,7 @@ function nfAuto(){try{if(!S.onb||EDITMODE||!/^https?:$/.test(location.protocol)|
 window.CALC_CONFIG={quizSelector:'[data-bid="quiz.main"],[data-bid="exam.main"],[data-bid="fil.main"],.calc-mark'};
 try{if(!localStorage.getItem('infas_calc_fab_v1'))localStorage.setItem('infas_calc_fab_v1',JSON.stringify({x:Math.max(6,innerWidth-190),y:Math.max(120,innerHeight-160)}))}catch(e){}
 
-/* === Calculatrice scientifique flottante — Créé par Daniel Noufe · INFAS ===
+/* === Calculatrice scientifique flottante — Créé par Fofana Mohamed · INFAS ===
    Réglages facultatifs AVANT ce script :
    window.CALC_CONFIG = { quizSelector: '#screen-quiz', always: false }
    (bouton visible seulement quand l'écran du quiz est affiché ; always:true = partout) */
@@ -2484,7 +2484,7 @@ const _extrasAj=extrasHTML;extrasHTML=function(q){const h=_extrasAj.apply(this,a
  const row=`<div class="xrow x-co"><div class="xh">📄 ${esc(Tx('aj.co','Corrigé officiel (texte de l’examen)'))}</div><div style="white-space:pre-line">${esc(t)}</div></div>`;return h?h.replace(/<\/div>$/,row+'</div>'):`<div class="xbox">${row}</div>`};
 
 /* ======================= RI CLOUD · liaison avec le tableau de bord (Supabase) =======================
-   Créé par Daniel Noufe · INFAS
+   Créé par Fofana Mohamed · INFAS
    - lit les règles Gratuit / Premium / Masqué, les offres et les annonces publiées par le tableau de bord ;
    - verrouille le contenu Premium (verrou visuel tant que les comptes élèves n'existent pas) ;
    - envoie des statistiques d'usage ANONYMES (appareil tiré au hasard, filière, année) et les signalements ;
