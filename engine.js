@@ -2204,7 +2204,7 @@ const _isBaseFil=isBase;isBase=function(m){if(_isBaseFil(m))return true;if(!S||!
  return Object.keys(m.chFil).some(i=>Array.isArray(m.chFil[i])&&m.chFil[i].includes(f))&&nivMin(m)<=nivIdx(S.niv)};
 const _visChFil=visCh;visCh=function(m){const v=_visChFil(m);if(!m||!m.chFil||!Object.keys(m.chFil).length||!S||!S.fil)return v;const f=filBase(S.fil);
  const out=v?new Set(v):new Set((m.ch||[]).map((c,i)=>i));(m.ch||[]).forEach((c,i)=>{if(!chFilOf(m,i).includes(f))out.delete(i)});return out.size===(m.ch||[]).length?null:out};
-/* TOUS LES COURS POUR TOUS (décision de Daniel, 23/11/2026) : la filière et la licence choisies à l'inscription ne cachent plus
+/* TOUS LES COURS POUR TOUS (décision de Fofana Mohamed, 23/11/2026) : la filière et la licence choisies à l'inscription ne cachent plus
    aucun cours ni chapitre. Elles servent au suivi (tableau de bord) et à l'ordre : les cours de sa filière et de sa licence d'abord.
    Les cours masqués au tableau de bord restent masqués, et les règles Gratuit / Premium ne changent pas. */
 const RI_TOUS_COURS=true;
@@ -4596,7 +4596,7 @@ const RI_IMG_MASQUEES={xmvkq5cba:["xxmvkq5cba_0", "xxmvkq5cba_1", "xxmvkq5cba_2"
   return t};
  const _un=unesc;unesc=function(t){return _un.call(this,libre()?t:riMasqueApp(t))};
 })();
-/* ======================= FILIÈRE « AUXILIAIRE DE SANTÉ » CLOISONNÉE (décision de Daniel, 23/11/2026) =======================
+/* ======================= FILIÈRE « AUXILIAIRE DE SANTÉ » CLOISONNÉE (décision de Fofana Mohamed, 23/11/2026) =======================
    · nouvelle filière AUX, choisie à l'inscription comme IDE / Sage-femme ;
    · un élève AUX ne voit QUE les cours marqués fil:['AUX'] ; un élève des autres filières ne les voit jamais
      (les cours de l'autre groupe sont retirés des listes, des sujets, des quiz, de la recherche et des questions) ;
