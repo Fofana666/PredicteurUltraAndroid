@@ -8,13 +8,13 @@ const script = fs.readFileSync(path.join(__dirname, '../auth-gate.js'), 'utf8');
 const user = {id:'test-user', email:'eleve@gmail.com', email_confirmed_at:'2026-11-30T00:00:00Z', is_anonymous:false};
 const tokens = {access_token:'test-access', refresh_token:'test-refresh', expires_at:Math.floor(Date.now()/1000)+3600, user};
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
-async function setup(t, handler, stored) {
+async function setup(t, handler, stored, config = {}) {
   const dom = new JSDOM('<!doctype html><html class="ri-auth-locked"><head></head><body><div id="app">Cours</div></body></html>', {
     url:'https://example.test/', runScripts:'outside-only', pretendToBeVisual:true
   });
   t.after(() => dom.window.close());
   const w = dom.window, calls = [];
-  w.RI_AUTH_CONFIG = {url:'https://auth.test',key:'public-test',sessionKey:'ri_cloud_session',timeoutMs:100,resendSeconds:60};
+  w.RI_AUTH_CONFIG = {url:'https://auth.test',key:'public-test',sessionKey:'ri_cloud_session',timeoutMs:100,resendSeconds:60,...config};
   w.AbortController = AbortController;
   if (stored) w.localStorage.setItem('ri_cloud_session',JSON.stringify(stored));
   w.fetch = async (url, options) => {
@@ -169,4 +169,36 @@ test('les services métier partagent le même renouvellement de session vérifi�
  assert.equal(ui.calls.filter(c=>c.path==='token?grant_type=refresh_token').length,1);
  assert.ok(result.every(s=>s.user.id===user.id));
  ui.w.RIAuth.lock();assert.equal(ui.w.RIAuth.currentSession(),null);assert.equal(await ui.w.RIAuth.getSession(),null);
+});
+
+test('site public : connexion explicite obligatoire même avec une ancienne session administrateur',async t=>{
+ const admin={...user,id:'admin-test',email:'proprietaire@gmail.com',role:'admin'};
+ const ui=await setup(t,()=>{throw Error('Aucune restauration implicite attendue');},{...tokens,user:admin},{rememberSession:false});
+ assert.equal(ui.w.RIAuth.allowed(),false);assert.equal(ui.calls.length,0);
+ assert.equal(ui.w.RIAuth.currentSession(),null);assert.equal(ui.w.localStorage.getItem('ri_cloud_session'),null);
+ assert.ok(!ui.w.document.getElementById('ri-auth').hidden);assert.match(ui.status(),/Aucun compte/);
+ assert.ok(ui.w.document.getElementById('ria-email'));assert.ok(ui.w.document.getElementById('ria-password'));
+ ui.w.dispatchEvent(new ui.w.StorageEvent('storage',{key:'ri_cloud_session',newValue:JSON.stringify(tokens)}));
+ await tick();assert.equal(ui.w.RIAuth.allowed(),false);assert.equal(ui.calls.length,0);
+});
+
+test('session non mémorisée : mot de passe obligatoire, validation serveur et renouvellement en mémoire',async t=>{
+ const ui=await setup(t,call=>({data:call.path==='user'?user:tokens}),null,{rememberSession:false});
+ ui.set('email',user.email);ui.set('password','mot-de-passe-test');await ui.submit();
+ assert.equal(ui.w.RIAuth.allowed(),true);assert.deepEqual(ui.calls.map(c=>c.path),['token?grant_type=password','user']);
+ assert.equal(ui.w.localStorage.getItem('ri_cloud_session'),null);assert.equal(ui.w.sessionStorage.length,0);
+ assert.equal(ui.w.document.getElementById('ria-password').value,'');
+ ui.w.RIAuth.currentSession().expires_at=Math.floor(Date.now()/1000)+1;
+ const renewed=await Promise.all([ui.w.RIAuth.getSession(),ui.w.RIAuth.getSession()]);
+ assert.ok(renewed.every(s=>s.user.id===user.id));assert.equal(ui.calls.filter(c=>c.path==='token?grant_type=refresh_token').length,1);
+ assert.equal(ui.w.localStorage.getItem('ri_cloud_session'),null);
+ ui.w.dispatchEvent(new ui.w.PageTransitionEvent('pageshow',{persisted:true}));
+ assert.equal(ui.w.RIAuth.allowed(),false);assert.equal(ui.w.RIAuth.currentSession(),null);
+});
+
+test('configuration publique : aucune connexion mémorisée et aucun renvoi vers l’administration',()=>{
+ const vm=require('node:vm'),context={window:{}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../auth-config.js'),'utf8'),context);
+ assert.equal(context.window.RI_AUTH_CONFIG.rememberSession,false);
+ assert.doesNotMatch(script,/location[.](?:href|replace|assign).*verification[.]html/);
 });

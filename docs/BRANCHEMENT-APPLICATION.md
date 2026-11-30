@@ -1,4 +1,4 @@
-# Branchement application ↔ nouveau serveur — étape 07
+# Branchement application ↔ nouveau serveur — étape 09
 
 ## État exact
 
@@ -16,6 +16,17 @@ Les parcours réels du téléphone, SMTP, photos et fournisseur restent à véri
 Les tarifs et coordonnées Mobile Money ont ensuite été confirmés par le propriétaire ;
 configuration dans `supabase/configuration/20261130_tarifs-et-mobile-money.sql`.
 Contributions, essais avancés et Wave automatique restent à construire.
+
+## Entrée publique corrigée
+
+Le site public est la racine `index.html`, pas `verification.html` (console propriétaire).
+La configuration publique `rememberSession: false` exige Gmail + mot de passe à
+chaque chargement ; une ancienne session enregistrée n’ouvre plus automatiquement
+le compte. Après inscription, le code numérique reste obligatoire. Les jetons
+restent en mémoire durant la page courante, avec renouvellement serveur ; aucune
+reconnexion n’est nécessaire simplement en changeant d’onglet puis revenant.
+Recharger ou naviguer vers une autre page demande une nouvelle connexion.
+Aucun compte ni réglage commercial serveur n’est effacé par ce changement.
 
 ## Ce qui est branché
 
@@ -79,7 +90,7 @@ Contributions, essais avancés et Wave automatique restent à construire.
 ## Livraisons
 
 Continuer à remettre une archive sur le Drive connecté à chaque étape terminée,
-puis donner son lien au propriétaire. L'archive étape 07 contient les fichiers
+puis donner son lien au propriétaire. L'archive étape 09 contient les fichiers
 modifiés de l'application, les données et chapitres JavaScript, les lots serveur,
 le socle, les tests inclus et le bilan. Ce n'est **ni un APK, ni une copie complète
 du catalogue d’images/applis annexes, ni une sauvegarde Supabase**. Ne pas partager le
