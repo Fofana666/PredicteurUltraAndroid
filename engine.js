@@ -3425,7 +3425,8 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
   if(/^xaux/i.test(d.mid||'')&&!(S&&S.fil==='AUX')){LS.set(PK,'');message(T('cp.aux.h','🩹 Composition des auxiliaires'),T('cp.aux','Cette composition est réservée aux élèves inscrits « Auxiliaire de santé ». Choisis cette filière dans ton profil pour la faire.'));return}
   if(d.protocole!=='serveur-v1'||!Array.isArray(d.qids)){message('Mise à jour du serveur requise','Cette composition ne fournit pas le protocole de notation attendu.');return}
   const m=MATI[d.mid];if(!m){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.nos','Le sujet de cette composition n’est plus dans l’appli.'));return}
-  try{const p=typeof plusPret==='function'&&plusPret(d.mid);if(p)await p}catch(e){}
+  try{const p=typeof plusPret==='function'&&plusPret(d.mid);if(p)await p;await ensureX(d.mid)}catch(e){}
+  if(RICloud.uid()!==owner)return;
   const L=sujets(d.mid);let k=-1;
   if(d.sujet_titre){if(L[d.k]&&sujTitre(d.mid,d.k)===d.sujet_titre)k=d.k;else k=L.findIndex((x,i)=>sujTitre(d.mid,i)===d.sujet_titre)}else if(L[d.k])k=d.k;
   if(k<0){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.nos','Le sujet de cette composition n’est plus dans l’appli.'));return}

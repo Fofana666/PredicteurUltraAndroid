@@ -61,6 +61,8 @@ def exporter():
         if not asset.is_relative_to(ROOT) or not asset.is_file():
             raise SystemExit('Ressource JavaScript invalide : ' + src)
         names.append(src)
+    # Le moteur charge aussi les chapitres JavaScript à la demande via __MATF.
+    names.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'data').glob('*.js')))
     files = {name: (ROOT / name).read_bytes() for name in dict.fromkeys(names)}
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
@@ -86,8 +88,8 @@ CONSTRUIT ET TESTÉ LOCALEMENT
    serveur, barème privé, remise idempotente et note calculée côté serveur.
 7. Moteur branché en brouillon : transport authentifié, session renouvelée par
    RIAuth, files séparées par compte, photos privées et réponses réelles aux compos.
-8. Fichier HTML et scripts/données JavaScript de démarrage inclus. Ce paquet ne
-   contient pas le catalogue complet des cours, illustrations, applis et icônes.
+8. Fichier HTML et scripts/données JavaScript de démarrage et chapitres différés inclus.
+   Ce paquet ne contient pas les illustrations, applis annexes et icônes.
 
 TESTS
 Dépôt complet : {summary['pass']}/{summary['tests']} tests réussis, {summary['fail']} échec.

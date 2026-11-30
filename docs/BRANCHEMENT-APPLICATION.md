@@ -71,7 +71,7 @@ Les comptes Gmail/OTP déjà configurés par le propriétaire ne sont pas effac�
 
 Continuer à remettre une archive sur le Drive connecté à chaque étape terminée,
 puis donner son lien au propriétaire. L'archive étape 06 contient les fichiers
-modifiés de l'application, les données JavaScript de démarrage, les lots serveur,
+modifiés de l'application, les données et chapitres JavaScript, les lots serveur,
 le socle, les tests inclus et le bilan. Ce n'est **ni un APK, ni une copie complète
-du catalogue de cours/images, ni une sauvegarde Supabase**. Ne pas partager le
+du catalogue d’images/applis annexes, ni une sauvegarde Supabase**. Ne pas partager le
 fichier publiquement et ne jamais y inclure de secret.
