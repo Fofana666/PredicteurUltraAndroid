@@ -7,6 +7,7 @@ on:
       - "android/**"
       - ".github/workflows/android-test.yml"
       - "tests/android-test.test.cjs"
+      - "tools/transporter-apk-test.py"
   workflow_dispatch:
 
 permissions:
@@ -43,24 +44,17 @@ jobs:
           cp android/LIRE-AVANT-INSTALLATION.txt livraison-apk/
           sha256sum livraison-apk/*.apk > livraison-apk/SHA256SUMS.txt
           printf 'Commit source : %s\nSignature : développement, pas production.\nGoogle Play Integrity : NON CONFIGURÉ.\n' "$GITHUB_SHA" > livraison-apk/CONSTRUCTION.txt
-      # Le sandbox ne peut pas joindre le stockage Azure des artifacts GitHub.
-      # Export borné du seul APK public (jamais du keystore) via l'API Checks GitHub.
-      - name: Transport borné de l’APK public vers le workspace
-        shell: python
-        run: |
-          import base64, hashlib, json, os
-          from pathlib import Path
-          data = Path('livraison-apk/Revision-INFAS-test-0.12.0.apk').read_bytes()
-          if len(data) > 200000:
-              raise SystemExit('APK trop grand pour ce transport : utiliser les artifacts.')
-          encoded = base64.b64encode(data).decode('ascii')
-          parts = [encoded[i:i+40000] for i in range(0, len(encoded), 40000)]
-          metadata = {'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data),
-              'parts': len(parts), 'commit': os.environ['GITHUB_SHA'],
-              'signature': Path('livraison-apk/SIGNATURE-TEST.txt').read_text()}
-          print('::notice title=APK_EXPORT_META::' + json.dumps(metadata))
-          for i, part in enumerate(parts):
-              print(f'::notice title=APK_EXPORT_DATA_{i+1:04d}::' + part)
+      # Seulement l'APK public ; jamais le keystore. Fragments compatibles Checks.
+      - name: Transport public APK 1/5
+        run: python3 tools/transporter-apk-test.py 0
+      - name: Transport public APK 2/5
+        run: python3 tools/transporter-apk-test.py 1
+      - name: Transport public APK 3/5
+        run: python3 tools/transporter-apk-test.py 2
+      - name: Transport public APK 4/5
+        run: python3 tools/transporter-apk-test.py 3
+      - name: Transport public APK 5/5
+        run: python3 tools/transporter-apk-test.py 4
       - name: APK signé de test et notices
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

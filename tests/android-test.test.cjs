@@ -40,3 +40,10 @@ test('logo infirmière inclus dans les cinq densités Android',()=>{
   assert.equal(image.subarray(1,4).toString(),'PNG');assert.ok(image.length>500);
  }
 });
+
+test('transport APK : fragments intègres et bornés, aucun secret de signature lu',()=>{
+ const {spawnSync}=require('node:child_process');
+ const result=spawnSync('python3',['tools/transporter-apk-test.py','--self-test'],{cwd:root,encoding:'utf8'});
+ assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/réussi/);
+ const source=read('tools/transporter-apk-test.py');assert.match(source,/4000/);assert.doesNotMatch(source,/Path\([^)]*(?:[.]jks|[.]keystore)/);
+});
