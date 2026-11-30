@@ -19,7 +19,7 @@ test('véritable moteur : statistiques, signalement, compositions et note serveu
    if(url==='corrections.json')return new Response(fs.readFileSync(root+'/corrections.json','utf8'));
    const body=opts.body?JSON.parse(opts.body):null;calls.push({url,headers:opts.headers,body});
    const fn=url.split('/rpc/')[1];let result=[];
-   if(fn==='mon_statut')result={statut:'actif',prenom:'Alice',nom:'Test',role};
+   if(fn==='mon_statut')result={statut:'actif',prenom:'Alice',nom:'Test',role,protocole_acces:'essai-7j-v1',acces:true,acces_type:'essai',essai_fin:new Date(Date.now()+86400000).toISOString(),acces_fin:new Date(Date.now()+86400000).toISOString(),maintenant:new Date().toISOString()};
    else if(fn==='enregistrer_appareil'||fn==='maj_mon_profil'||fn==='noter_choix')result={ok:true};
    else if(fn==='ri_admin_creer_composition')result={ok:true,id:'composition-test',code:'AABBCCDDEEFF'};
    else if(fn==='compo_lire')result=fiche;

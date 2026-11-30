@@ -231,6 +231,8 @@ test('serveur reconstruit : SQL réel, rôles, RLS, comptes, paiements et codes'
   assert.deepEqual((await db.query('select user_id,premium_fin from public.ri_profiles order by user_id')).rows,before);
  });
 
+ await require('./reconstruction-essai.cjs')({t,db,call,reject,as,ADMIN});
+
  await t.test('aucune RPC privilégiée exécutable anonymement, search_path fixé',async()=>{
   const rows=(await db.query(`select n.nspname,p.proname,p.proconfig,
    has_function_privilege('anon',p.oid,'execute') as anon_execute
@@ -247,7 +249,7 @@ test('serveur reconstruit : SQL réel, rôles, RLS, comptes, paiements et codes'
   const changed=await call(ADMIN,"update public.app_settings set valeur='{}' where cle='public.access' returning cle");
   assert.equal(changed.length,0);
   const setting=(await db.query("select valeur from public.app_settings where cle='public.access'")).rows[0].valeur;
-  assert.equal(setting.defaut,'gratuit');
+  assert.equal(setting.defaut,'premium');
  });
 
 });

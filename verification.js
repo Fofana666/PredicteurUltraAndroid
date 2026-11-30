@@ -20,6 +20,7 @@
   try{const account=await rpc('mon_statut',{},who);if(ticket!==generation)return;
    text('identity',cloud.current().user?.email||'Compte Gmail confirmé');
    text('account','Compte '+account.statut+' · '+(account.role==='admin'?'Administrateur':'Élève')+(account.premium_fin?' · Premium jusqu’au '+new Date(account.premium_fin).toLocaleString('fr-FR'):''));
+   if(account.essai_fin)text('account',$('account').textContent+' · Essai jusqu’au '+new Date(account.essai_fin).toLocaleString('fr-FR')+' · Accès : '+account.acces_type);
    const corrections=await rpc('ri_etat_services',{},who);if(ticket!==generation)return;
    text('status','Serveur accessible · '+corrections.corrections+' corrections actives · photos '+(corrections.photos_privees?'privées':'à vérifier')+'.');
    const admin=account.role==='admin';$('admin').hidden=!admin;$('no-admin').hidden=admin;if(!admin)return;

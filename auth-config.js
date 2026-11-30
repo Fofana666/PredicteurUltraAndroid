@@ -5,6 +5,7 @@ window.RI_AUTH_CONFIG = Object.freeze({
   sessionKey: 'ri_cloud_session',
   // Chaque nouveau chargement exige une connexion explicite (session en mémoire).
   rememberSession: false,
+  requireAccess: true,
   resendSeconds: 60,
   styleVersion: 'ebd16853',
   timeoutMs: 15000
