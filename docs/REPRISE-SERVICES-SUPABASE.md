@@ -19,6 +19,36 @@ silencieusement désactivé pour permettre la publication.
   PredicteurUltraAndroid.
 - Capture SQL du nouveau projet : zéro table dans le schéma `public`.
 
+## Piste du dépôt d’origine fournie ensuite par le propriétaire
+
+- Application : https://github.com/qidevelloper-cpu/daniel-noufe-revision-infas
+  Arbre complet de `main` inspecté (1 340 entrées, non tronqué), sans scripts SQL
+  ni dossier Supabase. La seconde branche `studio-personnalisation` a aussi été
+  inspectée (1 192 entrées, non tronqué), sans chemin SQL/Supabase identifié.
+- Tableau de bord retrouvé parmi les dépôts du même compte :
+  https://github.com/qidevelloper-cpu/tableau-de-bord-infas
+  Sept fichiers au total sur la branche par défaut. Le README décrit les élèves,
+  paiements Mobile Money, Premium, annonces et signalements. Le code pointe vers
+  l’ancien projet `fsdcxvszvyjquzdjanpo`, pas vers celui du propriétaire actuel.
+  Aucun script SQL n’est présent dans cet arbre. Il cite `supabase-schema.sql`
+  et au moins 25 migrations `supabase/.../*.sql` absentes. Les requêtes d’historique
+  pour `supabase/` et `supabase-schema.sql` n’ont retourné aucun commit.
+- Le README de https://github.com/qidevelloper-cpu/revision-infas-editeur
+  cite comme source `qidevelloper-cpu/revision-infas-sources`, branche
+  `lot-2b-editeur-central`, commit `360f30c`. La consultation API de ce dépôt source
+  renvoie 404 : il n’est pas accessible à la connexion actuelle. Un 404 ne permet
+  pas de distinguer un dépôt privé, supprimé ou renommé.
+- Arbres par défaut de `revision-infas-test` et `revision-infas-editeur` inspectés
+  sans fichier SQL/Supabase identifié par nom. Aucun droit d’accès n’a été élargi,
+  aucun compte administrateur demandé, aucune donnée serveur téléchargée.
+
+La piste est désormais précise : demander au propriétaire d’origine une copie
+explicitement autorisée de `supabase-schema.sql`, du dossier `supabase/` et des
+Edge Functions, ou une sauvegarde appropriée du serveur. Le tableau de bord seul
+est un client : il ne contient pas les règles et fonctions du serveur. Vérifier
+les droits de réutilisation avant d’importer du code d’un dépôt tiers ; la
+consultation d’un dépôt public ne vaut pas licence de redistribution.
+
 ## État
 
 Auth testé par le propriétaire : inscription, OTP, connexion, récupération.
