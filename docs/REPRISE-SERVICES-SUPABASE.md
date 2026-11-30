@@ -6,6 +6,17 @@ Le propriétaire a choisi de conserver tous les services en ligne, et non une
 version limitée à Gmail et aux cours/quiz locaux. Aucun service ne doit être
 silencieusement désactivé pour permettre la publication.
 
+Après identification des sources manquantes, le propriétaire refuse de contacter
+l'auteur d'origine et autorise la construction d'un nouveau serveur. Il ne s'agit
+donc plus d'une migration des anciennes données, mais d'une reconstruction
+indépendante des fonctions, dont le périmètre complet reste à réaliser.
+
+Les lots initiaux sont dans [`supabase/reconstruction`](../supabase/reconstruction/README.md) :
+comptes/réglages, puis paiements manuels/codes. Ils sont testés localement en SQL,
+pas installés sur Supabase. Les services non reconstruits restent explicitement
+listés ; aucun succès fictif ne doit masquer leur absence. L'application publique
+et ses réglages ne sont pas modifiés par ces scripts dans le dépôt.
+
 ## Sources vérifiées
 
 - Dépôt et historique SQL local : seul le script des hooks Gmail est disponible.

@@ -1,0 +1,114 @@
+# Nouveau serveur Révision INFAS — reconstruction indépendante
+
+## État : partiel, non installé, ne pas publier le portail complet
+
+Le propriétaire autorise une nouvelle implémentation des services sans contacter
+l'auteur d'origine. Ce travail ne restaure ni ses données privées, ni son code SQL,
+ni son tableau de bord. Il ne récupère aucun paiement passé ou ancien droit Premium.
+Les comptes déjà créés dans le **nouveau** projet et les hooks Gmail existants ne
+sont pas effacés par ces scripts.
+
+Les deux premiers lots sont exécutés en tests avec PostgreSQL embarqué (PGlite).
+Les identités et rôles Supabase y sont simulés pour tester le SQL, les privilèges et
+RLS. Ce n'est pas un déploiement Supabase, un essai PostgREST, Storage, de fournisseur
+de paiement ni une preuve de résistance aux accès concurrents en production.
+
+## Livrables
+
+| Lot | Couverture | État |
+|---|---|---|
+| `001_comptes-et-reglages.sql` | Profils privés, deux appareils maximum, statut, configuration publique, plans et annonces publiques, opérations admin gardées | Écrit et testé localement |
+| `002_paiements-manuels-et-codes.sql` | Déclaration de paiement, vérification manuelle par admin, consultation de ses paiements, codes Premium hachés à usage unique | Écrit et testé localement |
+| Statistiques, présence, installations | Collecte authentifiée, limites et lecture admin | À construire |
+| Signalements et corrections | Texte, photos privées, réponses, publication et delta de corrections | À construire |
+| Compositions et résultats | Création admin, participation, copies, tentatives et scores | À construire |
+| Contributeurs et évaluations | Invitations, réponses et circuit de validation | À construire |
+| Tableau de bord propriétaire | Nouvelle interface compatible avec ces RPC, sans reprendre le client tiers | À construire |
+| Essais/offres avancées, codes partagés | Durées et règles à définir/tester sans abus | À construire |
+| Paiement Wave automatique | Edge Functions, vérification du webhook et idempotence | À construire et configurer avec le fournisseur |
+| Données historiques | Comptes, transactions, droits, fichiers de l'ancien serveur | Non disponibles, pas inventés |
+
+Les fonctions absentes ne sont pas remplacées par des succès fictifs ou des listes
+vides présentées comme une restauration. La connexion obligatoire reste en PR
+brouillon. Les changements de ce dossier ne sont pas installés sur le projet réel.
+
+## Garanties visées par les lots actuels
+
+- Identité déterminée par `auth.uid()` puis vérifiée dans `auth.users` : Gmail exact,
+  adresse confirmée, compte non anonyme. Pas de confiance dans `user_metadata`.
+- Les élèves ne peuvent pas modifier directement les profils, droits ou appareils.
+  Les RPC de profil n'acceptent aucun paramètre de rôle ou de droit Premium.
+- Les administrateurs sont dans `ri_private.admins`, non accessible aux clients.
+  Le premier admin doit être désigné explicitement par le propriétaire en SQL.
+- `enregistrer_appareil` sérialise l'opération via le verrou du profil. Un appareil
+  est un identifiant d'usage, pas une preuve matérielle ni un second facteur.
+- Réglages publics : seules les clés `public.access` et `public.paiement` sont
+  lisibles publiquement. Ne jamais y mettre de secret SMTP, paiement ou API.
+- Les plans inactifs et les annonces ciblées ne sont pas divulgués publiquement.
+  La diffusion ciblée doit passer par une future RPC authentifiée ; elle n'est pas
+  prise en charge par la simple lecture publique actuelle du moteur.
+- Le paiement reste fermé dans les réglages initiaux. Aucun tarif, compte marchand
+  ou numéro Mobile Money n'est inventé. Les tests emploient des données fictives.
+- Une déclaration prend le prix et les jours depuis l'offre côté serveur, et ne
+  débloque aucun accès. Elle attend une vérification réelle par un administrateur.
+- La validation manuelle exige la référence vérifiée et le montant exact ; une
+  référence opérateur validée ne peut être réutilisée. Un rejeu n'allonge pas le pass.
+  **La base ne vérifie pas le versement chez l'opérateur** : l'administrateur doit
+  réellement le contrôler avant de valider. Aucun Wave automatique livré ici.
+- Un code est généré aléatoirement, stocké sous forme de SHA-256 et visible une
+  seule fois pour l'admin qui le crée. Usage unique, expiration, maximum cinq
+  tentatives de saisie par compte et heure. Ni code ni mot de passe dans l'audit.
+- Les compteurs de quiz sont déclaratifs, jamais des preuves de paiement/réussite.
+- Les privilèges `SECURITY DEFINER` ont un `search_path` vide et des contrôles
+  explicites ; l'exécution anonyme des RPC sensibles est révoquée.
+
+## Avant toute installation réelle
+
+1. Examiner et sauvegarder le nouveau projet, notamment les comptes de test Auth.
+2. Garder les deux hooks Gmail activés. Vérifier leurs choix et permissions.
+3. Installer les lots dans l'ordre seulement sur le projet attendu et après revue.
+   Les scripts sont transactionnels, sans suppression de compte ni réinitialisation
+   des lignes existantes. Leur réexécution est testée sur leur propre schéma, pas
+   sur un serveur tiers doté de tables homonymes de structure différente.
+4. Désigner le premier administrateur par son UUID `auth.users.id` après avoir
+   vérifié qu'il s'agit du compte Gmail confirmé du propriétaire. Ne pas attribuer
+   le rôle par un formulaire utilisateur ou par `user_metadata`. Exemple à adapter
+   **uniquement dans SQL Editor**, jamais avec un UUID inventé :
+
+   ```sql
+   insert into ri_private.admins(user_id)
+   select id from auth.users
+   where id = 'UUID_REEL_VERIFIE_PAR_LE_PROPRIETAIRE'::uuid
+     and email_confirmed_at is not null
+     and email ~* '^[a-z0-9][a-z0-9._+\-]*@gmail[.]com$'
+     and not coalesce(is_anonymous,false)
+   on conflict do nothing;
+   ```
+
+5. Configurer ses propres offres et coordonnées uniquement lorsque le parcours
+   admin de validation est prêt. Les anciens prix et numéros ne sont pas repris.
+6. Tester depuis de vrais comptes Supabase : séparation A/B, droits admin, refus
+   d'écriture directe, expiration/renouvellement, compte bloqué et transactions.
+7. Installer et vérifier les autres lots, l'interface et les headers client avant
+   de connecter le moteur complet. Par exemple, les futurs signalements privés
+   ne doivent pas continuer à être envoyés avec une simple clé publique.
+8. Ajouter limites serveur, gestion de quotas, rétention, sauvegarde et procédure
+   d'effacement. Les paiements référencent les profils pour éviter une destruction
+   accidentelle de la piste financière ; définir une procédure d'anonymisation
+   conforme au besoin avant la production.
+
+## Tests
+
+```sh
+npm ci
+node --test tests/serveur-reconstruction.test.cjs
+npm test
+```
+
+Les tests exercent des requêtes SQL réelles avec `SET ROLE anon/authenticated`,
+identités distinctes et un admin explicitement attribué dans la fixture. Aucun
+appel au serveur d'origine, aucun secret ni envoi d'argent.
+
+Même terminé, ce serveur ne rendra pas privés les cours encore distribués dans
+les fichiers publics GitHub Pages. Leur confidentialité demanderait un stockage
+privé et un contrôle d'autorisation serveur pour chaque téléchargement.
