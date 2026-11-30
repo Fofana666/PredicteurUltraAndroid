@@ -1,10 +1,10 @@
 {
- "v": "fm20261130d",
+ "v": "fm20261130f",
  "date": "2026-11-30",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Nouveau logo infirmière pour l’installation Android et iPhone et les notifications"
+   "t": "Actualisation renforcée du logo d’installation et du cache du manifeste"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261130f",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Actualisation renforcée du logo d’installation et du cache du manifeste"
+    }
+   ]
+  },
   {
    "v": "fm20261130d",
    "date": "2026-11-30",
