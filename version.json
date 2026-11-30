@@ -1,0 +1,215 @@
+{
+ "v": "48b5255865",
+ "date": "2026-11-30",
+ "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
+ "notes": [
+  {
+   "t": "Nouvelle mise à jour"
+  }
+ ],
+ "mats": {
+  "sonu": {
+   "t": "SONU — Soins obstétricaux et néonatals d’urgence",
+   "h": "0c38eb72e51b08b58d537f32eabc8daadf4b7052"
+  },
+  "gyneco": {
+   "t": "Gynéco-Obstétrique",
+   "h": "e49ee390477d595fbc7f7829294f0718a35ad112"
+  },
+  "vih": {
+   "t": "VIH & traitement ARV",
+   "h": "d73db429b969cf64b5b2e4ade244ad767aeb8998"
+  },
+  "pathotrop": {
+   "t": "Pathologies tropicales & maladies infectieuses",
+   "h": "9c705f302ed7f38dca2bdb89d5d9c2fed86e40ca"
+  },
+  "orl": {
+   "t": "ORL — Oto-rhino-laryngologie",
+   "h": "bc84d72fcff20e484f297f3bdce883a97b27bc3b"
+  },
+  "dermato": {
+   "t": "Dermatologie-Vénérologie",
+   "h": "24a4da6cf8dcff347701b08f899657784c4edf50"
+  },
+  "chir": {
+   "t": "Chirurgie ",
+   "h": "35cade549c5034ab5b782d93143d330c565a3b25"
+  },
+  "endo": {
+   "t": "Endocrinologie & Oncologie",
+   "h": "cc58c4abda2f9150c902b0bf78c71b6cee39ef42"
+  },
+  "xmvkq4zed": {
+   "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "h": "6a877c35a92e021230a8a102e28cef54601e1d0b"
+  },
+  "xmvkq53re": {
+   "t": "Pharmacologie",
+   "h": "7b2cb0688e341bfe06d2debbfb929c056533f97c"
+  },
+  "xmvkq580o": {
+   "t": "SSR · Planification familiale",
+   "h": "9129f94eecfc57e5beef373cca0332fefb8272f4"
+  },
+  "xmvkq5cba": {
+   "t": "SANTE INFANTILE",
+   "h": "5417f6d4e43f6a00733fadaa2701eab07b0da154"
+  },
+  "xmvkq5gqn": {
+   "t": "Pédiatrie",
+   "h": "fc8d2cdede205f27a97dacf031d5504891071844"
+  },
+  "xmvkq5l1e": {
+   "t": "Médecine IDE L2 — pathologies",
+   "h": "b000deddf63d30db83d23b21d2202bb92804a312"
+  },
+  "xmvkq5pc5": {
+   "t": "Appareil digestif",
+   "h": "0887cb32a91204aba189de6f955a8c2f2d08bfa5"
+  },
+  "xmvkq5tml": {
+   "t": "Système nerveux",
+   "h": "dfefd0144cc2ac885e50d67b7f286d7a317039d2"
+  },
+  "xmvkq5y0h": {
+   "t": "Ostéologie & Arthrologie",
+   "h": "44fcef9c55e037fef4a2fcfe82e44d610fc8d1b7"
+  },
+  "xmvkq62d4": {
+   "t": "Cytologie, Histologie & Myologie",
+   "h": "698b334b13aeda07ff2f4b58d3de6331cce487c7"
+  },
+  "xmvkq66ok": {
+   "t": "Santé publique",
+   "h": "411bd6acc559c310af06e746af5095fb186bfd0a"
+  },
+  "xprepade": {
+   "t": "Tous les sujets prépa D.E",
+   "h": "51a9644ac09ec37b3bdaa472a9b711bebffb6cd2"
+  },
+  "xformules": {
+   "t": "Réviser les formules",
+   "h": "806077a53b56c4e6454feaba55b0578ec062c8b6"
+  },
+  "xmvm9jr75": {
+   "t": "Ophtalmologie",
+   "h": "864477f569d744990ba9ccbbd3a43fd64a031847"
+  },
+  "xchir2": {
+   "t": "Chirurgie 2 — Infectiologie, plaies et brûlures",
+   "h": "0e6a78be0b9e41aaee49ed56d7ecb11673b750fe"
+  },
+  "xmedann": {
+   "t": "Médecine — Annales corrigées L3 IDE",
+   "h": "da1668a3cde14d3203d0ee651fa460c299e649de"
+  },
+  "xpedexo": {
+   "t": "Pédiatrie — Exercices & Corrigés",
+   "h": "405e714fab0a2c0dfb3775e8fdb55a16410948f6"
+  },
+  "xresped": {
+   "t": "Résumé de Pédiatrie pour le D.E",
+   "h": "21e1ab9721a143e8bd954eaa77f0507f40a30a4b"
+  }
+ },
+ "hist": [
+  {
+   "v": "48b5255865",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "96d30ed526",
+   "date": "2026-11-30",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "351930593f",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "c887d5a3dc",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "⋮ Nouveau : tes notions, favoris et glossaire dans ton espace"
+    }
+   ]
+  },
+  {
+   "v": "e2c803efe5",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "📘 Nouveau : tes sujets L1 et L2 réunis au même endroit"
+    }
+   ]
+  },
+  {
+   "v": "29edae3269",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "🧮 Calculatrice : corrige un chiffre et revois tes anciens résultats"
+    }
+   ]
+  },
+  {
+   "v": "b7159d3303",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "5138b656b4",
+   "date": "2026-11-29",
+   "notes": [
+    {
+     "t": "Mes notes : compare tes essais, refais tes erreurs"
+    }
+   ]
+  },
+  {
+   "v": "cc0bd7ffe2",
+   "date": "2026-11-28",
+   "notes": [
+    {
+     "t": "Nouveau : Chirurgie 2, 150 questions"
+    },
+    {
+     "t": "📘 Nouveau cours : Chirurgie 2 — Infectiologie, plaies et brûlures",
+     "m": "xchir2"
+    }
+   ]
+  },
+  {
+   "v": "a77e15dd03",
+   "date": "2026-11-28",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  }
+ ],
+ "moteur": 2,
+ "format": 2,
+ "oblig": 1
+}
