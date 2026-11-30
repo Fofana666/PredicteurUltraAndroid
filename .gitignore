@@ -8,3 +8,12 @@ coverage/
 
 # Documents de livraison privés (envoyés au Drive, pas au site public).
 /livraisons/
+
+# Constructions Android et clés de signature privées.
+android/.gradle/
+android/**/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

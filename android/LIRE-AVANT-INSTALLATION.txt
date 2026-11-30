@@ -1,0 +1,52 @@
+RÉVISION INFAS — APK ANDROID DE TEST 0.12.0
+Fofana Mohamed — 30 novembre 2026
+
+IMPORTANT : GOOGLE PLAY INTEGRITY N'EST PAS ACTIVÉ.
+Le propriétaire ne dispose pas encore de compte Google Play Console.
+Aucun jeton d'attestation n'est produit ou accepté comme preuve serveur.
+Cet APK n'est pas une version de production attestée.
+
+CONTENU
+- Application installable sur Android 6.0 et suivants (API 23 minimum).
+- Nouveau logo infirmière, interface de test distincte de la PWA.
+- Ouverture du site officiel Révision INFAS en HTTPS dans Android WebView.
+- Connexion Gmail, essai, paiement et administration restent gérés par le site
+  et le serveur existants. Internet et un Android System WebView à jour sont nécessaires.
+- Identifiant d'installation dérivé d'une clé Android Keystore, commun aux Gmail
+  qui se connectent dans cet APK. Aucun IMEI ou numéro de série n'est lu.
+- Le bouton « Sécurité » montre les limites et l'état NON CONFIGURÉ de Play Integrity.
+- Sélection d'une photo via le sélecteur Android pour les signalements, sans
+  permission générale d'accès aux photos. Les fichiers PDF/liens externes sont
+  confiés aux applications du téléphone ; leurs protections ne sont pas garanties.
+
+LIMITES
+- La clé n'est PAS attestée auprès du serveur. L'identifiant reste déclaratif :
+  un client modifié peut envoyer une autre valeur.
+- Un changement de Gmail dans cet APK ne change pas sa clé ; une désinstallation,
+  un effacement de toutes les données ou une réinitialisation peut en créer une autre.
+- La clé ne permet pas de reconnaître à coup sûr le téléphone physique.
+- Les fichiers distants déjà publics et les copies téléchargées ne deviennent pas privés.
+- Les parcours réels du téléphone, de l'authentification, des photos et des paiements
+  doivent être vérifiés ; la compilation et les tests ne les remplacent pas.
+- Cet APK utilise une signature de développement générée par la compilation.
+  Une autre compilation peut avoir une autre signature et ne pas pouvoir remplacer
+  ce test sans désinstallation. Ne pas lancer un abonnement réel uniquement pour
+  tester l'installation ; conserver les comptes et preuves de paiement existants.
+
+INSTALLATION DE TEST
+1. Télécharger Revision-INFAS-test-0.12.0.apk depuis le Drive privé du propriétaire.
+2. Ouvrir ce fichier sur Android.
+3. Si Android le demande, autoriser temporairement l'installation depuis cette
+   application de téléchargement, après avoir vérifié la provenance du fichier.
+4. Installer « Révision INFAS · Test ». Ne pas désactiver Google Play Protect.
+5. Retirer ensuite l'autorisation d'installation depuis la source si elle a été activée.
+6. Ouvrir l'application, consulter « Sécurité », puis tester sa connexion Gmail.
+
+POUR ACTIVER UNE VÉRITABLE ATTESTATION ENSUITE
+- Compte Google Play Console et projet Google Cloud lié avec Play Integrity.
+- Identité de production et signature de production stables, protégées et sauvegardées.
+- Distribution sur une piste Google Play appropriée, pas simple renvoi de cet APK debug.
+- Client Play Integrity + challenge serveur, vérification côté serveur du package,
+  certificat, fraîcheur, contexte de requête et verdicts Google, protection anti-rejeu.
+- Tests sur un appareil réel et politique documentée pour les appareils non reconnus.
+Aucun mot de passe, fichier de clé privée ou code de vérification n'est à envoyer dans le chat.
