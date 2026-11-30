@@ -20,13 +20,32 @@ réellement privés, il faut les retirer des fichiers publics et les distribuer
 par un serveur / stockage privé avec autorisations et RLS vérifiées côté serveur.
 Les hooks ci-dessous restreignent les comptes et jetons Auth, pas les fichiers Pages.
 
+## Essai réel rapporté par le propriétaire — 30 novembre 2026
+
+Le propriétaire confirme avoir reçu un code dans Gmail, l’avoir saisi dans la
+page de test `/unifiee/test-gmail.html`, puis obtenu la validation. Il s’agit
+d’une confirmation utilisateur d’un envoi et d’une validation réels, pas d’un
+test automatisé du serveur ni d’un audit des réglages. La simple apparition de
+l’écran de résultat ne suffit pas, à elle seule, à prouver le parcours : le
+propriétaire a explicitement confirmé la réception et la saisie du code.
+
+SMTP Gmail avec mot de passe d’application et modèle d’inscription contenant
+`{{ .Token }}` déclarés enregistrés. Aucun secret SMTP ni code OTP collecté.
+
+Restent notamment à vérifier avant la connexion obligatoire : déconnexion et
+reconnexion, code faux/expiré, modèle et essai réel de récupération, restrictions
+Gmail côté serveur (hooks), limites, politiques RLS et schéma métier du nouveau
+projet. Le service SMTP Gmail n’est pas une garantie de capacité de production.
+La connexion obligatoire reste dans la PR brouillon, non déployée.
+
 ## Nouveau projet fourni par le propriétaire
 
 La version brouillon utilise désormais `https://avrjcjdmvwgakfzlfqhq.supabase.co`
 et la clé publique fournie par le propriétaire. L’authentification et les appels
 API métier lisent la même configuration `RI_AUTH_CONFIG` pour éviter d’envoyer
-les nouveaux jetons au précédent projet. La clé n’a pas été validée sur le serveur
-réel ; les tests restent locaux et simulés. L’application publiée n’est pas modifiée.
+les nouveaux jetons au précédent projet. Le propriétaire confirme un parcours OTP
+réel réussi dans la page de test ; les tests automatisés restent locaux et simulés.
+Le portail public reste sans connexion obligatoire.
 
 Créer un projet neuf ne copie pas les anciennes tables, fonctions RPC, politiques
 RLS, droits Premium, comptes ni objets Storage. Avant publication, inventorier et
