@@ -15,6 +15,16 @@
   set(name,value,owner=uid()){localStorage.setItem(key(name,owner),JSON.stringify(value));},
   remove(name,owner=uid()){localStorage.removeItem(key(name,owner));}
  };
+ // Identifiant aléatoire de cette installation, partagé entre comptes, pas un ID matériel.
+ function installation(){
+  try{
+   const saved=JSON.parse(localStorage.getItem('ri_device_id')||'null');
+   if(typeof saved==='string'&&/^[a-zA-Z0-9_-]{8,160}$/.test(saved))return saved;
+   const value='dev-'+global.crypto.randomUUID();
+   localStorage.setItem('ri_device_id',JSON.stringify(value));
+   return JSON.parse(localStorage.getItem('ri_device_id')||'null')===value?value:'';
+  }catch(_){return '';}
+ }
  function error(message,status=0,code=''){const e=new Error(message);e.status=status;e.code=code;return e;}
  async function request(path,{method='POST',body,raw=false,headers={},owner=uid()}={}){
   if(!owner)throw error('Connecte-toi avec ton compte Gmail vérifié.',401);
@@ -24,6 +34,7 @@
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
   try{
    const response=await fetch(config.url+path,{method,headers:{...headers,apikey:config.key,
+    'x-client-info':'revision-infas/'+installation(),
     'Content-Type':raw?'image/jpeg':'application/json',Authorization:'Bearer '+session.access_token},
     body:body===undefined?undefined:raw?body:JSON.stringify(body),signal:controller.signal,cache:'no-store'});
    const text=await response.text();let data=null;try{data=text?JSON.parse(text):null}catch(_){if(response.ok)throw error('Réponse serveur illisible.');}
@@ -68,5 +79,5 @@
   }
   return result;
  }
- global.RICloud=Object.freeze({uid,key,store,request,rpc,photo,reponses,current});
+ global.RICloud=Object.freeze({uid,key,store,request,rpc,photo,reponses,current,installation});
 })(window);

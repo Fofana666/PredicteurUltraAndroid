@@ -1,8 +1,8 @@
-# Branchement application ↔ nouveau serveur — étape 10
+# Branchement application ↔ nouveau serveur — étape 11
 
 ## État exact
 
-Les lots SQL 001–008 sont installés sur le vrai Supabase et le socle comporte
+Les lots SQL 001–009 sont installés sur le vrai Supabase et le socle comporte
 4 790 corrections. Le propriétaire a demandé la publication immédiate après
 vérification. La livraison comprend `verification.html` et le choix d’un sujet
 pour créer une composition depuis l’application. L’interface utilise seulement
@@ -99,7 +99,7 @@ publics et les copies téléchargées non révocables.
 ## Livraisons
 
 Continuer à remettre une archive sur le Drive connecté à chaque étape terminée,
-puis donner son lien au propriétaire. L'archive étape 10 contient les fichiers
+puis donner son lien au propriétaire. L'archive étape 11 contient les fichiers
 modifiés de l'application, les données et chapitres JavaScript, les lots serveur,
 le socle, les tests inclus et le bilan. Ce n'est **ni un APK, ni une copie complète
 du catalogue d’images/applis annexes, ni une sauvegarde Supabase**. Ne pas partager le

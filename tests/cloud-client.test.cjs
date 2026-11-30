@@ -76,3 +76,12 @@ test('le transport commun est chargé et versionné avant le moteur, y compris d
  assert.ok(html.includes('cloud-client.js?v='+hash));assert.ok(sw.includes('cloud-client.js?v='+hash));
  assert.ok(html.indexOf('auth-gate.js')<html.indexOf('cloud-client.js'));assert.ok(html.indexOf('cloud-client.js')<html.indexOf('engine.js'));
 });
+
+test('identifiant d’installation persistant et commun aux comptes, transmis avec le jeton',async()=>{
+ const x=setup(),id=x.client.installation();assert.match(id,/^dev-[a-f0-9-]{36}$/);
+ await x.client.rpc('mon_statut',{});x.as(B);assert.equal(x.client.installation(),id);await x.client.rpc('mon_statut',{});
+ assert.equal(x.calls[0].headers['x-client-info'],'revision-infas/'+id);assert.equal(x.calls[1].headers['x-client-info'],x.calls[0].headers['x-client-info']);
+ assert.equal(x.calls[1].headers.Authorization,'Bearer token-'+B);
+ x.context.localStorage.setItem=()=>{throw Error('stockage refusé');};x.data.delete('ri_device_id');
+ assert.equal(x.client.installation(),'');await x.client.rpc('mon_statut',{});assert.equal(x.calls[2].headers['x-client-info'],'revision-infas/');
+});

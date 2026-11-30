@@ -32,7 +32,7 @@
     <h2>Connexion obligatoire</h2>
     <p>L’accès à l’interface nécessite un compte avec une adresse @gmail.com confirmée par un code envoyé par e-mail. Une connexion Internet est nécessaire pour valider la session, y compris à la réouverture. Les anciens utilisateurs doivent aussi se connecter ; leur progression locale n’est pas effacée.</p>
     <p>Utilise un mot de passe propre à cette application, pas celui de ta boîte Gmail. Le mot de passe est transmis en HTTPS au service d’authentification Supabase et n’est pas enregistré par l’application. Les codes temporaires sont vérifiés par ce service. L’application n’a pas accès à ta messagerie Gmail.</p>
-    <p>Un jeton de session est conservé dans ton navigateur pour maintenir ta connexion. Déconnecte-toi sur un appareil partagé. La progression reste enregistrée sur cet appareil et n’est pas automatiquement synchronisée entre plusieurs comptes.</p>
+    <p>Les jetons de connexion restent en mémoire pendant la page ouverte, sans être sauvegardés dans le stockage local. Un nouveau chargement demande une connexion. La progression locale est séparée par compte sur cet appareil ; elle n’est pas automatiquement synchronisée entre appareils.</p>
   </section>
 
   <section>
@@ -46,6 +46,13 @@
       <li>les téléphones utilisés avec ton compte (2 au maximum), pour éviter le partage de compte.</li>
     </ul>
     <p>Ces informations servent uniquement à faire fonctionner ton compte, à activer ton accès Premium et à suivre l’utilisation de l’application.</p>
+  </section>
+
+  <section>
+    <h2>Essai gratuit et installation</h2>
+    <p>Un seul essai de sept jours est proposé par installation de l’application. Un identifiant aléatoire est conservé dans le stockage local du navigateur et transmis au serveur, qui en garde une empreinte SHA-256 et l’attribution de l’essai. Ce marqueur sert à empêcher un nouvel essai en changeant simplement de compte Gmail.</p>
+    <p>Ce n’est pas un identifiant matériel : aucun IMEI, numéro de série, empreinte numérique du téléphone ou suivi publicitaire n’est utilisé pour ce contrôle. Un autre navigateur ou l’effacement des données peut créer une nouvelle installation. Un abonnement validé n’est pas refusé au seul motif que l’essai a déjà été utilisé.</p>
+    <p>Le marqueur d’essai est conservé pour éviter la répétition de l’offre. Lors d’une suppression du compte, sa référence est retirée du marqueur ; une empreinte d’installation pseudonyme et la date limite de l’essai peuvent subsister sans adresse Gmail ni mot de passe. Tu peux contacter l’administrateur pour toute demande concernant ce marqueur.</p>
   </section>
 
   <section>

@@ -1,8 +1,9 @@
 # Essai individuel de sept jours et abonnement
 
-## Règle livrée — étape 10
+## Règle livrée — étape 11
 
-- Un compte Gmail confirmé reçoit un essai unique de **7 × 24 heures**, comptées à partir de la confirmation de son adresse par Supabase.
+- Un compte Gmail confirmé peut recevoir un essai unique de **7 × 24 heures**, comptées à partir de la confirmation de son adresse par Supabase.
+- Le lot 009 réserve aussi l’essai à une seule identité sur la même installation. Le premier compte qui utilise l’essai y est associé ; un autre Gmail ne redonne pas de semaine gratuite, même après expiration du premier essai. Un abonnement validé ou un administrateur reste admis.
 - La date est conservée dans `ri_private.essais`, inaccessible aux élèves. Une reconnexion, une réinstallation, des métadonnées modifiées ou une nouvelle confirmation du même compte ne redonnent pas sept jours.
 - Les comptes déjà confirmés utilisent leur première confirmation connue, pas une nouvelle semaine à chaque visite. Aucun historique antérieur à ce nouveau serveur n'est restauré.
 - Pendant l'essai, l'application normale est déverrouillée. La date limite est affichée. Aucun faux paiement ni droit Premium n'est enregistré pour simuler l'essai.
@@ -25,10 +26,12 @@ La page `verification.html` reste accessible après authentification pour gérer
 
 Pour protéger les téléchargements futurs, il faut migrer les contenus vers un stockage privé, vérifier l'essai/abonnement avant chaque délivrance et retirer les anciennes copies publiques ; l'historique d'un dépôt public ne devient pas secret. Même ce chantier ne peut pas révoquer des copies déjà obtenues pendant un essai ou un abonnement.
 
-L'essai est unique **par compte**, pas par personne physique. Créer plusieurs comptes/adresses Gmail peut contourner une offre d'essai par compte ; aucune garantie anti-multi-compte n'est annoncée. La concurrence en production, les parcours opérateur et la validation sur téléphone restent à surveiller.
+L'essai est limité **par compte et identifiant d’installation**, pas par personne physique. `cloud-client.js` conserve un identifiant aléatoire dans `ri_device_id`, commun aux comptes, et l’envoie dans l’en-tête CORS standard `x-client-info`. Le serveur ne garde qu’une empreinte SHA-256 dans `ri_private.installation_essais`, non exposée au client. La clé primaire arbitre deux premières demandes concurrentes ; les anciens identifiants `ri_devices` sont repris au déploiement. L’expiration et la suppression du compte ne libèrent pas ce marqueur (référence du compte mise à null). Aucun autre Gmail n’est révélé lors d’un refus.
+
+**Limite assumée :** l’identifiant est déclaratif, pas une attestation matérielle. L’effacement des données, un autre navigateur ou la substitution volontaire de l’identifiant permet une nouvelle installation. Plusieurs comptes sur des installations différentes ne sont pas identifiés comme la même personne. Pas d’IMEI, d’empreinte matérielle ni de promesse anti-contournement absolu. Un stockage local indisponible interdit seulement l’essai ; l’abonnement payé reste admis. La concurrence en production, les parcours opérateur et la validation sur téléphone restent à surveiller.
 
 ## Déploiement et réexécution
 
-Installer 008 sur le serveur après les lots précédents ; publier les nouveaux scripts/HTML avec leur version de cache. Ne pas réexécuter 001 ou 003–005 après 008 sans réappliquer/revoir 008 : ils définissent les anciennes versions des mêmes RPC.
+Installer 008 puis 009 sur le serveur après les lots précédents ; publier les nouveaux scripts/HTML avec leur version de cache. Ne pas réexécuter 001 ou 003–005 après 008 sans réappliquer/revoir 008 puis 009 : ils définissent les anciennes versions des mêmes RPC. Ne pas réexécuter 008 seul après 009 : cela remplacerait le contrôle d’installation de `mon_statut`.
 
 Les tests comprennent l'expiration en page ouverte, le refus réseau, les réponses tardives entre comptes, la déclaration sans déblocage, la validation administrateur et la nouvelle expiration. Les essais SQL réels éventuels doivent être transactionnels et annulés, sans conserver de faux paiement ou Premium.

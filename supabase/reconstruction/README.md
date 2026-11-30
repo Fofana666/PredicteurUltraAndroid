@@ -1,6 +1,6 @@
 # Nouveau serveur Révision INFAS — reconstruction indépendante
 
-## État au 30 novembre 2026 : lots 001–008 installés sur le nouveau Supabase
+## État au 30 novembre 2026 : lots 001–009 installés sur le nouveau Supabase
 
 Le propriétaire autorise une nouvelle implémentation des services sans contacter
 l'auteur d'origine. Ce travail ne restaure ni ses données privées, ni son code SQL,
@@ -8,7 +8,7 @@ ni son tableau de bord. Il ne récupère aucun paiement passé ou ancien droit P
 Les comptes déjà créés dans le **nouveau** projet et les hooks Gmail existants ne
 sont pas effacés par ces scripts.
 
-Les lots 001–008 et le socle de 4 790 corrections sont installés sur le projet
+Les lots 001–009 et le socle de 4 790 corrections sont installés sur le projet
 `avrjcjdmvwgakfzlfqhq`. Des contrôles SQL transactionnels sur le vrai serveur ont
 validé comptes isolés, refus élève/admin, paiements manuels, code à usage unique,
 signalement/réponse, corrections et composition notée au serveur. Les données de
@@ -25,8 +25,11 @@ Les tarifs et coordonnées ont été confirmés : 90 jours à 5 000 F CFA et
 sont affichés au choix, sans double versement. Le contrôle opérateur reste manuel.
 Les règles d’accès aux contenus restent inchangées ; aucun droit historique inventé.
 
-## Essai et abonnement — étape 10
+## Essai et abonnement — étape 11
 
+Le lot `009_essai-par-installation.sql` limite aussi l’essai au premier compte
+utilisateur d’un identifiant d’installation (marqueur aléatoire navigateur, pas une
+attestation matérielle). Les abonnements validés et admins sont exemptés.
 Le lot `008_essai-sept-jours.sql` remplace l'accès gratuit permanent par un essai
 individuel de sept jours depuis confirmation Gmail. Après expiration, l'interface
 contenus est bloquée sans Premium validé par l'administrateur. La déclaration de
