@@ -55,6 +55,7 @@
   }
   function explain(error) {
     const m = String(error.message || '');
+    if (/invalid.*api.*key|invalid_api_key/i.test(m)) return 'La clé publique du projet est refusée. Transmets ce message à Fofana Mohamed, sans mot de passe ni code.';
     if (error.status === 429 || /rate_limit|too many|security purposes/i.test(m)) return 'Trop de tentatives. Attends quelques minutes avant de réessayer.';
     if (/invalid_credentials|Invalid login credentials/i.test(m)) return 'Adresse Gmail ou mot de passe incorrect.';
     if (/otp_expired|otp_disabled|Token has expired|invalid.*token/i.test(m)) return 'Code incorrect ou expiré. Vérifie-le ou demande un nouveau code.';
@@ -111,7 +112,7 @@
     const emailOnly = mode === 'resend' || mode === 'forgot';
     const titles = {login:'Bienvenue', signup:'Créer mon compte', verify:'Vérifier mon adresse', resend:'Recevoir un nouveau code', forgot:'Mot de passe oublié', 'recovery-code':'Vérifier le code de récupération', 'reset-password':'Nouveau mot de passe'};
     const actions = {login:'Se connecter', signup:'Recevoir mon code', verify:'Valider mon code', resend:'Envoyer le code', forgot:'Envoyer un code de récupération', 'recovery-code':'Vérifier le code', 'reset-password':'Enregistrer et accéder à l’application'};
-    root.innerHTML = `<section class="ria-card"><a class="ria-brand" href="#" aria-label="Révision INFAS">✚ RÉVISION INFAS</a><p class="ria-owner">Fofana Mohamed</p><h1>${titles[mode]}</h1>
+    root.innerHTML = `<section class="ria-card"><a class="ria-brand" href="#" aria-label="Révision INFAS">✚ TEST GMAIL — RÉVISION INFAS</a><p class="ria-owner">Fofana Mohamed · Test réel, séparé de l’application publique</p><h1>${titles[mode]}</h1>
       <p class="ria-intro">${otp ? 'Saisis le code envoyé à <strong>' + escape(email) + '</strong>. Vérifie aussi les spams.' : reset ? 'Choisis un nouveau mot de passe pour ton compte.' : 'Connecte-toi avec ton adresse Gmail vérifiée pour accéder à l’application.'}</p>
       <form id="ria-form">${!otp && !reset ? field('Adresse Gmail','email','ria-email','email',`value="${escape(email)}" placeholder="exemple@gmail.com" maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false"`) : ''}
       ${(!otp && !emailOnly) ? field(reset ? 'Nouveau mot de passe' : 'Mot de passe','password','ria-password', signup || reset ? 'new-password' : 'current-password',`${signup || reset ? 'minlength="8"' : ''} maxlength="128"`) : ''}
@@ -120,7 +121,7 @@
       <p id="ria-status" role="status" aria-live="polite" tabindex="-1">${escape(message)}</p><button class="ria-primary" type="submit">${actions[mode]}</button>
       </form><div class="ria-links">${mode === 'login' ? '<button type="button" data-mode="signup">Créer un compte</button><button type="button" data-mode="resend">Vérifier mon adresse</button><button type="button" data-mode="forgot">Mot de passe oublié ?</button>' : '<button type="button" data-mode="login">Retour à la connexion</button>'}
       ${otp ? '<button type="button" id="ria-resend">Renvoyer un code</button><button type="button" data-mode="' + (mode === 'verify' ? 'resend' : 'forgot') + '">Changer d’adresse</button>' : ''}</div>
-      <p class="ria-note">Seules les adresses @gmail.com sont acceptées. Utilise un mot de passe propre à Révision INFAS, pas celui de ta messagerie Gmail. Ne partage jamais ton code.</p><a class="ria-privacy" href="${new URL('confidentialite.html', scriptUrl).href}">Confidentialité</a></section>`;
+      <p class="ria-note">Seules les adresses @gmail.com sont acceptées. Utilise un mot de passe propre à Révision INFAS, pas celui de ta messagerie Gmail. Ne partage jamais ton code.</p><a class="ria-privacy" href="${new URL('../confidentialite.html', scriptUrl).href}">Confidentialité</a></section>`;
     root.querySelector('#ria-form').onsubmit = submit;
     root.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => {
       if (busy) return;
