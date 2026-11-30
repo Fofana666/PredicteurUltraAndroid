@@ -59,6 +59,14 @@ test('véritable moteur : statistiques, signalement, compositions et note serveu
  const creation=calls.find(c=>c.url.endsWith('/rpc/ri_admin_creer_composition'));assert.ok(creation,w.document.querySelector('#ccMessage').textContent);
  assert.ok(creation.body.p_questions.length>0);assert.ok(creation.body.p_questions.every(q=>typeof q.qid==='string'&&typeof q.cle==='string'));
  assert.match(w.document.querySelector('#ccMessage').textContent,/Composition créée/);
+ // Deux destinations Wave, un seul opérateur : jamais deux versements demandés.
+ w.eval(`RIC.cfg.paiement={visible:true,actif:true,wave_auto:false,numeros:{wave:'+2250574252584',mtn:'+2250574252584',orange:'+2250778443038'},wave_secondaire:'+2250778443038'};RIC.cfg.plans=[{id:'pass-3-mois',nom:'3 mois',jours:90,prix_xof:5000},{id:'pass-annuel',nom:'1 an',jours:365,prix_xof:10000}];RIC.payer('pass-3-mois')`);
+ let pay=w.document.querySelector('#ripayer');assert.ok(pay);assert.match(pay.textContent,/2250574252584/);assert.match(pay.textContent,/2250778443038/);assert.match(pay.textContent,/Un seul versement/);assert.equal(pay.querySelector('#riWave'),null);
+ let copied;Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async value=>{copied=value}},configurable:true});
+ await pay.querySelector('#riCopySecond').onclick();assert.equal(copied,'+2250778443038');
+ pay.querySelector('[data-op="mtn"]').click();assert.equal(pay.querySelector('#riCopySecond'),null);assert.match(pay.textContent,/2250574252584/);
+ pay.querySelector('[data-op="orange"]').click();assert.match(pay.textContent,/2250778443038/);assert.equal(pay.querySelector('#riCopySecond'),null);
+ pay.querySelector('#riPX').click();
  // Une autre connexion sur ce téléphone ne récupère ni le nom local ni les files de A.
  w.RICloud.store.set('ri_cloud_rq',[{id:'ancienne-demande',row:{message:'Privé Alice'}}]);
  const beforeReports=calls.filter(c=>c.url.endsWith('/rest/v1/reports')).length;

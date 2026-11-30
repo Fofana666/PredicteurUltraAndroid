@@ -19,8 +19,11 @@ La page `verification.html` expose les contrôles propriétaire. Le lot 006 rés
 le rôle à l’adresse désignée, uniquement après inscription et confirmation Auth ;
 aucun compte, mot de passe ni OTP n’est créé à sa place. Le lot 007 fournit un
 état léger des services, sans liste de comptes accessible aux élèves.
-Les paiements restent fermés tant que les vrais tarifs et coordonnées ne sont pas
-configurés. Aucun droit historique n’est inventé.
+Les tarifs et coordonnées ont été confirmés : 90 jours à 5 000 F CFA et
+365 jours à 10 000 F CFA. Configuration idempotente dans
+`../configuration/20261130_tarifs-et-mobile-money.sql` ; deux comptes Wave
+sont affichés au choix, sans double versement. Le contrôle opérateur reste manuel.
+Les règles d’accès aux contenus restent inchangées ; aucun droit historique inventé.
 
 ## Livrables
 

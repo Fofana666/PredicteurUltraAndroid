@@ -219,6 +219,18 @@ test('serveur reconstruit : SQL réel, rôles, RLS, comptes, paiements et codes'
   await reject(()=>as('anon',null,'select public.ri_etat_services()'));
  });
 
+ await t.test('tarifs confirmés : configuration idempotente, deux Wave, aucun droit offert',async()=>{
+  const config=fs.readFileSync(path.join(__dirname,'../supabase/configuration/20261130_tarifs-et-mobile-money.sql'),'utf8');
+  const before=(await db.query('select user_id,premium_fin from public.ri_profiles order by user_id')).rows;
+  await db.exec(config);await db.exec(config);
+  const plans=(await db.query("select id,jours,prix_xof from public.plans where id in ('pass-3-mois','pass-annuel') order by jours")).rows;
+  assert.deepEqual(plans,[{id:'pass-3-mois',jours:90,prix_xof:5000},{id:'pass-annuel',jours:365,prix_xof:10000}]);
+  const cfg=(await db.query("select valeur from public.app_settings where cle='public.paiement'")).rows[0].valeur;
+  assert.equal(cfg.visible,true);assert.equal(cfg.actif,true);assert.equal(cfg.wave_auto,false);
+  assert.equal(cfg.numeros.mtn,'+2250574252584');assert.equal(cfg.numeros.wave,'+2250574252584');assert.equal(cfg.numeros.orange,'+2250778443038');assert.equal(cfg.wave_secondaire,'+2250778443038');
+  assert.deepEqual((await db.query('select user_id,premium_fin from public.ri_profiles order by user_id')).rows,before);
+ });
+
  await t.test('aucune RPC privilégiée exécutable anonymement, search_path fixé',async()=>{
   const rows=(await db.query(`select n.nspname,p.proname,p.proconfig,
    has_function_privilege('anon',p.oid,'execute') as anon_execute

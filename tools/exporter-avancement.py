@@ -49,6 +49,7 @@ def exporter():
         'supabase/reconstruction/005_compositions-et-resultats.sql',
         'supabase/reconstruction/006_reservation-administrateur.sql',
         'supabase/reconstruction/007_etat-services.sql',
+        'supabase/configuration/20261130_tarifs-et-mobile-money.sql',
         'tests/serveur-reconstruction.test.cjs',
         'tests/reconstruction-lot3.cjs',
         'tests/reconstruction-compositions.cjs',
@@ -70,7 +71,7 @@ def exporter():
     files['supabase/reconstruction/IMPORT-SOCLE-APRES-003.sql'] = seed.encode()
     files['RESULTATS-TESTS-DEPOT.txt'] = tests.encode()
     now = datetime.now(timezone.utc)
-    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 07
+    bilan = f'''RÉVISION INFAS — SERVEUR ET BRANCHEMENT APPLICATION, ÉTAPE 08
 Fofana Mohamed
 Date UTC : {now.isoformat()}
 Branche : {branche}
@@ -80,6 +81,9 @@ CE FICHIER N'EST PAS UN APK NI UNE SAUVEGARDE DE LA BASE SUPABASE.
 Nouveau serveur reconstruit indépendamment ; aucune donnée privée récupérée.
 Lots métier 001–007 installés sur le vrai Supabase, socle de 4 790 corrections.
 Publication GitHub Pages autorisée ; état du déploiement à vérifier sur GitHub.
+Tarifs et numéros Mobile Money confirmés : configuration SQL incluse.
+3 mois : 90 jours / 5 000 F CFA ; annuel : 365 jours / 10 000 F CFA.
+Deux comptes Wave affichés ; contrôle manuel avant toute attribution Premium.
 
 CONSTRUIT ET TESTÉ LOCALEMENT
 1. Comptes Gmail confirmés, profils privés, appareils et réglages.
@@ -109,7 +113,8 @@ RESTANT AVANT ACTIVATION COMPLÈTE
 - Contributions et essais/offres avancées.
 - Wave automatique et configuration fournisseur, rétention et quotas robustes.
 - Vérifications de bout en bout sur téléphone avec le compte propriétaire confirmé.
-- Configurer les vrais tarifs/coordonnées avant ouverture des paiements manuels.
+- Effectuer une vérification réelle opérateur avant chaque validation de paiement.
+- Les règles d’accès gratuit/Premium des contenus restent inchangées par ces tarifs.
 
 NE PAS COLLER TOUS LES FICHIERS AVEUGLÉMENT DANS SUPABASE.
 Lire supabase/reconstruction/README.md. Les hooks Gmail existants ne doivent pas
@@ -125,7 +130,7 @@ Aucun mot de passe ni clé secrète n'est requis dans la conversation.
                      for name, data in files.items()},
     }
     files['MANIFESTE.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
-    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-07-{now:%Y%m%d}-{commit[:7]}.zip'
+    output = ROOT / '.cache/livraisons' / f'Revision-INFAS-branchement-etape-08-{now:%Y%m%d}-{commit[:7]}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

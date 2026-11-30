@@ -33,6 +33,7 @@
    options('code-plan',plans.filter(p=>p.actif),p=>p.nom+' · '+p.prix_xof+' F CFA');
    paymentConfig=settings[0]?.valeur||{};const f=$('payment-settings');
    ['wave','orange','mtn','moov'].forEach(k=>{field(f,k).value=paymentConfig.numeros?.[k]||''});
+   field(f,'wave_secondaire').value=paymentConfig.wave_secondaire||'';
    field(f,'visible').checked=paymentConfig.visible===true;field(f,'actif').checked=paymentConfig.actif===true;
    rows('payments',payments,p=>p.id+'\n'+p.plan_nom+' · '+p.montant_xof+' F CFA · '+p.operateur+' · '+p.statut+'\nTéléphone : '+p.telephone+' · Référence déclarée : '+p.reference);
    options('payment-select',payments.filter(p=>p.statut==='a_verifier'),p=>p.plan_nom+' · '+p.montant_xof+' F · '+p.reference+' · '+p.id);
@@ -52,8 +53,11 @@
   catch(e){if(cloud.uid()===who)text('status',e.message);}finally{button.disabled=false;}};}
  form('plan-form',(f,who)=>put('plans',{id:field(f,'id').value.trim(),nom:field(f,'nom').value.trim(),jours:+field(f,'jours').value,prix_xof:+field(f,'prix_xof').value,actif:field(f,'actif').checked},'id',who));
  form('payment-settings',(f,who)=>{const numeros={};for(const op of ['wave','orange','mtn','moov']){const n=field(f,op).value.trim();if(n&&!/^[+0-9 ]{8,24}$/.test(n))throw Error('Numéro invalide : '+op);if(n)numeros[op]=n;}
+  const waveSecond=field(f,'wave_secondaire').value.trim();
+  if(waveSecond&&!/^\+225[0-9]{10}$/.test(waveSecond.replace(/ /g,'')))throw Error('Second numéro Wave : utilise +225 suivi de 10 chiffres.');
+  if(waveSecond&&!numeros.wave)throw Error('Renseigne aussi le compte Wave principal.');
   if(field(f,'actif').checked&&!Object.keys(numeros).length)throw Error('Ajoute au moins ton propre numéro opérateur.');
-  return put('app_settings',{cle:'public.paiement',valeur:{...paymentConfig,numeros,visible:field(f,'visible').checked,actif:field(f,'actif').checked,wave_auto:false}},'cle',who);});
+  return put('app_settings',{cle:'public.paiement',valeur:{...paymentConfig,numeros,wave_secondaire:waveSecond,visible:field(f,'visible').checked,actif:field(f,'actif').checked,wave_auto:false}},'cle',who);});
  form('payment-review',(f,who)=>{const validate=field(f,'decision').value==='valide';
   if(validate&&(!field(f,'controle').checked||!field(f,'reference').value.trim()||!field(f,'montant').value))throw Error('Contrôle opérateur, montant reçu et référence vérifiée obligatoires.');
   if(!validate&&!field(f,'motif').value.trim())throw Error('Indique le motif du refus.');
