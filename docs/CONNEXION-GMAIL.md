@@ -32,11 +32,18 @@ propriétaire a explicitement confirmé la réception et la saisie du code.
 SMTP Gmail avec mot de passe d’application et modèle d’inscription contenant
 `{{ .Token }}` déclarés enregistrés. Aucun secret SMTP ni code OTP collecté.
 
-Restent notamment à vérifier avant la connexion obligatoire : déconnexion et
-reconnexion, code faux/expiré, modèle et essai réel de récupération, restrictions
-Gmail côté serveur (hooks), limites, politiques RLS et schéma métier du nouveau
-projet. Le service SMTP Gmail n’est pas une garantie de capacité de production.
-La connexion obligatoire reste dans la PR brouillon, non déployée.
+Le propriétaire confirme également la déconnexion/reconnexion après inscription,
+puis le parcours de récupération : réception d’un e-mail, saisie du code,
+choix et confirmation d’un nouveau mot de passe. Il confirme ensuite que la
+reconnexion avec ce nouveau mot de passe réussit. Le modèle de récupération avec
+`{{ .Token }}` a été vu sur capture avant enregistrement ; son utilisation réelle
+est rapportée par le propriétaire. Aucun code ni mot de passe recueilli.
+
+Restent notamment à vérifier avant la connexion obligatoire : rejet d’un code
+faux/expiré, restrictions Gmail côté serveur (hooks), limites, politiques RLS et
+schéma métier du nouveau projet. Le service SMTP Gmail n’est pas une garantie de
+capacité de production. La connexion obligatoire reste dans la PR brouillon,
+non déployée.
 
 ## Nouveau projet fourni par le propriétaire
 
