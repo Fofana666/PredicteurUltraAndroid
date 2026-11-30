@@ -7,7 +7,7 @@
  "related_applications": [
   {
    "platform": "webapp",
-   "url": "manifest.json"
+   "url": "manifest-install-v3.webmanifest"
   }
  ],
  "background_color": "#F2EFE4",
