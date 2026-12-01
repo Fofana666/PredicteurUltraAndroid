@@ -1,10 +1,14 @@
 {
- "v": "fm20261130q",
- "date": "2026-11-30",
+ "v": "fm20261201a",
+ "date": "2026-12-01",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Un seul compte bénéficiaire de l’essai par identifiant d’installation"
+   "t": "Nouveaux sujets corrigés : D.E blanc 2 d'Agboville en Médecine"
+  },
+  {
+   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "m": "xmvkq4zed"
   }
  ],
  "mats": {
@@ -42,7 +46,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "6a877c35a92e021230a8a102e28cef54601e1d0b"
+   "h": "95a121cc2d58f680ef9ae9e10c0a07853c7e5ab9"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -114,6 +118,90 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261201a",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouveaux sujets corrigés : D.E blanc 2 d'Agboville en Médecine"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
+  {
+   "v": "85c1685311",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
+  {
+   "v": "c060111513",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "3d467a5ee3",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "d1de2a5a05",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouveau : D.E blanc 2 d'Agboville en Médecine"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
+  {
+   "v": "8bb8aa7310",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "1e09586beb",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
+  {
+   "v": "702b9b7f7d",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Nouvelle mise à jour"
+    }
+   ]
+  },
   {
    "v": "fm20261130p",
    "date": "2026-11-30",
