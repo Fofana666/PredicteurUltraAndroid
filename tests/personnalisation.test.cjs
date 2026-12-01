@@ -70,3 +70,20 @@ test('les versions et empreintes de cache sont synchronisées', () => {
     assert.ok(sw.includes(`${file}?v=${hash}`), `${file} dans sw.js`);
   }
 });
+
+test('la présentation importée utilise les couleurs vert et corail par défaut sans supprimer le choix personnel', () => {
+  const css = html.match(/<style id="app-css">([\s\S]*?)<\/style>/)[1];
+  for (const value of ['--bg:#F4F1EA', '--h1:#0E3B33', '--h2:#17594C', '--coral:#E8772E']) {
+    assert.ok(css.includes(value), value);
+  }
+  const section = engine.slice(engine.indexOf('const PALETTES_DEF='), engine.indexOf('const SHAPES='));
+  const context = {META: {}, E: {palette: null}, S: {theme: null}};
+  vm.runInNewContext(section + '\nthis.getPalette = palette;', context);
+  const selected = context.getPalette();
+  assert.equal(selected.h1, '#0E3B33');
+  assert.equal(selected.acc, '#E8772E');
+  assert.equal(selected.bg, '#F4F1EA');
+  context.S.theme = {custom: {h1: '#123456'}};
+  assert.equal(context.getPalette().h1, '#123456');
+  assert.deepEqual(JSON.parse(embedded('app-edits')).studio, {format: 2, moteurMin: 2});
+});
