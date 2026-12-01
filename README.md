@@ -22,7 +22,11 @@ Cette version du code ajoute une inscription avec mot de passe, vérification pa
 code numérique e-mail, connexion et récupération du mot de passe. Le serveur
 Supabase est installé. Un essai de sept jours depuis confirmation Gmail précède
 un abonnement validé par l’administrateur ; une déclaration de paiement seule
-ne débloque pas l’accès. Lire [les règles et limites](docs/ESSAI-ET-ABONNEMENT.md).
+ne débloque pas l’accès. Après une première connexion réussie, l’application
+s’ouvre et fonctionne aussi hors ligne : la dernière décision du serveur (fin
+d’essai ou d’abonnement) est conservée sur l’appareil pour borner cet usage ;
+aucun mot de passe ni jeton n’est enregistré et la déconnexion efface
+l’autorisation. Lire [les règles et limites](docs/ESSAI-ET-ABONNEMENT.md).
 
 Consulter [le guide de configuration](docs/CONNEXION-GMAIL.md), puis installer les
 [hooks de restriction Gmail](supabase/gmail-auth-hooks.sql) dans le projet Supabase.

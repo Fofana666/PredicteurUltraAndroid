@@ -20,9 +20,26 @@
   function clearStored() {
     try { localStorage.removeItem(config.sessionKey); localStorage.removeItem('ri_cloud_statut'); } catch (_) {}
   }
+  // Travail hors ligne : une « passe » locale (aucun jeton, aucun mot de passe)
+  // mémorise qu'une connexion vérifiée par le serveur a déjà eu lieu sur cet
+  // appareil. Elle ne prouve rien auprès du serveur : les services cloud restent
+  // indisponibles tant qu'Internet ne revient pas.
+  const PASS = 'ri_offline_pass_v1';
+  function lirePasse() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PASS) || 'null');
+      return p && typeof p.uid === 'string' && p.uid.length >= 8 && p.uid.length <= 64
+        && typeof p.email === 'string' && p.email.includes('@') && typeof p.at === 'number' ? p : null;
+    } catch (_) { return null; }
+  }
+  function garderPasse(user) {
+    try { localStorage.setItem(PASS, JSON.stringify({v:1, uid:user.id, email:user.email, at:Date.now()})); } catch (_) {}
+  }
+  function jetterPasse() { try { localStorage.removeItem(PASS); } catch (_) {} }
+  const horsLigne = () => navigator.onLine === false;
   function lock(message = '') {
     generation++; clearTimeout(refreshTimer); session = null; verified = false; recovery = null;
-    clearStored(); locked(); mode = 'login'; draw(message); notify();
+    clearStored(); jetterPasse(); locked(); mode = 'login'; draw(message); notify();
   }
   function allowed() { return !!(verified && session && session.expires_at * 1000 > Date.now()); }
   function show() { if (!allowed()) { locked(); if (!root.childElementCount) draw(); } }
@@ -87,12 +104,25 @@
     // Aucun mot de passe ni code n’est enregistré dans le navigateur.
     if (rememberSession) { try { localStorage.setItem(config.sessionKey, JSON.stringify(session)); } catch (_) {} }
     else clearStored();
+    // Autorise les ouvertures ultérieures hors ligne (passe locale, sans jeton).
+    garderPasse(candidate.user);
     // Le formulaire masqué ne doit pas conserver le mot de passe saisi dans le DOM.
     root.querySelectorAll('input[type=password], #ria-code').forEach(input => { input.value = ''; });
     root.hidden = true; document.documentElement.classList.remove('ri-auth-locked');
     schedule(); notify(); for (const callback of waiters) callback(); waiters.clear();
   }
+  // Ouverture hors ligne : session locale minimale sans jeton réseau. Le serveur
+  // n'a validé ce compte qu'au moment de la connexion enregistrée par la passe.
+  function ouvrirHorsLigne(p) {
+    generation++;
+    session = {user:{id:p.uid, email:p.email, email_confirmed_at:'hors-ligne'}, offline:true,
+      expires_at:Math.floor(Date.now()/1000) + 86400, access_token:'', refresh_token:''};
+    verified = true; recovery = null;
+    root.hidden = true; document.documentElement.classList.remove('ri-auth-locked');
+    notify(); for (const callback of waiters) callback(); waiters.clear(); schedule();
+  }
   function schedule() {
+    if (session && session.offline) return;
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => getSession(), Math.max(1000, session.expires_at * 1000 - Date.now() - 60000));
   }
@@ -106,11 +136,21 @@
       }
       const checked = await validate(candidate);
       if (ticket === generation) accept(checked);
-    } catch (error) { if (ticket === generation) lock(candidate ? explain(error) : ''); }
+    } catch (error) {
+      if (ticket !== generation) return;
+      if (horsLigne()) {
+        const p = lirePasse();
+        if (p) { ouvrirHorsLigne(p); return; }
+        lock('Connecte-toi une première fois avec Internet pour ouvrir ton compte, puis l’application fonctionnera aussi hors ligne.');
+        return;
+      }
+      lock(candidate ? explain(error) : '');
+    }
   }
   async function getSession() {
     if (refreshFlight) { await refreshFlight; return allowed() ? session : null; }
     if (!verified || !session) return null;
+    if (session.offline) return session;
     if (session.expires_at * 1000 - Date.now() < 60000) {
       refreshFlight = restore(session);
       try { await refreshFlight; } finally { refreshFlight = null; }
@@ -206,16 +246,30 @@
   locked(); draw();
   let stored = null; try { stored = JSON.parse(localStorage.getItem(config.sessionKey)); } catch (_) {}
   if (rememberSession) restore(stored);
-  else { clearStored(); draw('Connexion requise à chaque nouveau chargement. Aucun compte n’est ouvert automatiquement sur cet appareil.'); }
+  else {
+    clearStored();
+    // Hors ligne : une passe valide (connexion déjà vérifiée sur cet appareil) ouvre l'application.
+    const passe = horsLigne() ? lirePasse() : null;
+    if (passe) ouvrirHorsLigne(passe);
+    else draw(horsLigne()
+      ? 'Hors ligne : connecte-toi une première fois avec Internet pour ouvrir ton compte, puis l’application fonctionnera aussi sans connexion.'
+      : 'Connexion requise à chaque nouveau chargement. Aucun compte n’est ouvert automatiquement sur cet appareil.');
+  }
   setInterval(updateCooldown, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && session) getSession(); });
+  // Internet revient : la session hors ligne ne peut pas être renouvelée (aucun
+  // jeton stocké) — une reconnexion explicite resynchronise le compte.
+  global.addEventListener('online', () => {
+    if (session && session.offline) lock('Internet est revenu. Reconnecte-toi pour synchroniser ta progression.');
+  });
   global.addEventListener('storage', event => {
     if (event.key !== config.sessionKey && event.key !== null) return;
     if (!rememberSession) { if (!event.newValue) lock('Tu es déconnecté.'); return; }
     let next = null; try { next = JSON.parse(event.newValue); } catch (_) {} restore(next);
   });
-  // Un retour arrière depuis le cache mémoire du navigateur ne rouvre pas le compte.
+  // Un retour arrière depuis le cache mémoire du navigateur ne rouvre pas le compte
+  // (sauf session hors ligne déjà ouverte, qui reste l'état voulu de l'application).
   global.addEventListener('pageshow', event => {
-    if (!rememberSession && event.persisted) lock('Reconnecte-toi pour rouvrir ton compte.');
+    if (!rememberSession && event.persisted && !(session && session.offline)) lock('Reconnecte-toi pour rouvrir ton compte.');
   });
 })(typeof window === 'undefined' ? globalThis : window);

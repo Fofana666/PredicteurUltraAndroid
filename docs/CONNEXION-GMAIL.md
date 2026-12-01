@@ -156,11 +156,16 @@ la livraison dans la boîte principale plutôt que les spams ne peut pas être g
 - Un compte Gmail existant mais non confirmé peut demander un nouveau code.
 - Un compte confirmé peut se reconnecter, renouveler sa session et se déconnecter.
 - Une ancienne session invitée/non Gmail n’ouvre plus l’interface.
-- Site public : `rememberSession: false`. Chaque nouveau chargement affiche Gmail +
+- Site public : `rememberSession: false`. Chaque nouveau chargement en ligne affiche Gmail +
   mot de passe, même si une ancienne session administrateur était enregistrée.
   Aucun jeton de connexion n’est sauvegardé dans localStorage/sessionStorage.
   La connexion explicite et le renouvellement en mémoire vérifient `/user`.
-  Hors ligne ou serveur indisponible : accès refusé, pas de faux succès.
+  En ligne, serveur injoignable ou réponse invalide : accès refusé, pas de faux succès.
+- Travail hors ligne : après une première connexion réussie, une « passe » locale
+  (`ri_offline_pass_v1`, sans jeton ni mot de passe) permet d’ouvrir l’application
+  sans Internet. Hors ligne, les services cloud répondent un échec clair et la
+  progression reste sur l’appareil ; le retour d’Internet exige une connexion
+  explicite pour resynchroniser. La déconnexion efface la passe.
 - Le retour depuis le cache arrière/avant du navigateur redemande la connexion.
 - Une connexion dans un autre onglet ne connecte pas cet onglet automatiquement.
 - Les pages `/plus/` et `/unifiee/` affichent aussi le verrou.
@@ -180,10 +185,13 @@ python -m http.server 8000 --bind 0.0.0.0
 Les clés présentes dans `auth-config.js` sont des clés **publiques** Supabase.
 Ne jamais ajouter une clé `service_role`. Le gate est chargé sur les trois pages,
 et le moteur attend une identité vérifiée avant de démarrer. Le verrou est remis
-à la déconnexion ou à l’expiration. Le site public ne restaure plus les anciennes
-sessions : une connexion explicite est nécessaire à chaque chargement, y compris
-après actualisation ou passage vers la page de vérification. Les jetons restent
-en mémoire seulement ; changer d’onglet sans recharger ne déconnecte pas.
+à la déconnexion ou à l’expiration. En ligne, le site public ne restaure plus les
+anciennes sessions : une connexion explicite est nécessaire à chaque chargement, y
+compris après actualisation ou passage vers la page de vérification. Les jetons
+restent en mémoire seulement ; changer d’onglet sans recharger ne déconnecte pas.
+Hors ligne, la passe locale ouvre l’application après une première connexion (la
+décision d’abonnement datée par le serveur reste en cache côté accès). Le cache
+PWA ne doit pas contourner la connexion en ligne.
 La page historique `test-connexion/` garde son comportement de test indépendant.
 Cette exigence nécessite Internet même pour rouvrir l’application installée. Le cache PWA ne doit pas contourner la connexion.
 

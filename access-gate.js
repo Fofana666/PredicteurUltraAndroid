@@ -9,6 +9,12 @@
  const banner=document.createElement('aside');banner.id='ri-access-banner';banner.hidden=true;
  document.body.prepend(root);document.body.appendChild(banner);
  const $=id=>document.getElementById(id);
+ /* Dernière décision du serveur conservée localement : sert uniquement à ouvrir
+    l'application hors ligne, dans la limite exacte de la date de fin décidée par
+    le serveur. Aucun droit n'est inventé : hors ligne sans décision valide, blocage. */
+ const CACHE='ri_access_cache_v1';
+ function cacheEcrire(who,state){try{localStorage.setItem(CACHE,JSON.stringify({uid:who,at:Date.now(),acces_fin:state.acces_fin||null,acces_type:state.acces_type,essai_fin:state.essai_fin||null}))}catch(_){}}
+ function cacheLire(who){try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');return c&&c.uid===who?c:null}catch(_){return null}}
  const allowed=()=>permitted&&auth.allowed()&&cloud.uid()===owner&&(until===Infinity||performance.now()<until);
  function block(message){permitted=false;document.documentElement.classList.add('ri-access-locked');root.hidden=false;banner.hidden=true;if(message)$('ria-access-status').textContent=message;}
  function reset(){ticket++;clearTimeout(timer);owner='';until=0;loaded=false;kind='';block('Connecte-toi pour vérifier ton accès.');$('ria-access-title').textContent='Vérification de ton accès…';$('ria-access-payment').hidden=true;
@@ -39,7 +45,7 @@
    const admin=state.role==='admin'&&state.acces_type==='admin';
    until=admin?Infinity:started+Math.max(0,end-now);
    if(state.acces===true&&(admin||(Number.isFinite(end)&&end>now&&until>performance.now()))){
-    permitted=true;root.hidden=true;document.documentElement.classList.remove('ri-access-locked');
+    permitted=true;cacheEcrire(who,state);root.hidden=true;document.documentElement.classList.remove('ri-access-locked');
     banner.hidden=state.acces_type!=='essai';banner.textContent='Essai gratuit jusqu’au '+new Date(state.essai_fin).toLocaleString('fr-FR')+' — ensuite, abonnement après validation de ton paiement.';
     for(const cb of waiters)cb();waiters.clear();window.dispatchEvent(new Event('ri-access-change'));
    }else{
@@ -56,7 +62,21 @@
     }
     $('ria-access-payment').hidden=false;if(!loaded)await payment(who,stamp);
    }
-  }catch(e){if(stamp===ticket&&cloud.uid()===who){block(e.message);$('ria-access-title').textContent='Accès non vérifié';}}
+  }catch(e){if(stamp===ticket&&cloud.uid()===who){
+   const reseau=navigator.onLine===false||e.name==='TypeError';
+   const cache=reseau?cacheLire(who):null;
+   const fin=cache&&cache.acces_fin?Date.parse(cache.acces_fin):null;
+   const adminFrais=!!cache&&cache.acces_type==='admin'&&Date.now()-cache.at<30*864e5;
+   if(cache&&(adminFrais||(Number.isFinite(fin)&&fin>Date.now()))){
+    owner=who;permitted=true;kind=cache.acces_type;until=adminFrais?started+30*864e5:started+Math.max(0,fin-Date.now());
+    root.hidden=true;document.documentElement.classList.remove('ri-access-locked');
+    banner.hidden=false;banner.textContent='Mode hors ligne : accès ouvert jusqu’au '+new Date(adminFrais?Date.now()+30*864e5:fin).toLocaleString('fr-FR')+'. Reconnecte-toi à Internet pour synchroniser ta progression.';
+    for(const cb of waiters)cb();waiters.clear();window.dispatchEvent(new Event('ri-access-change'));
+   }else if(reseau){
+    block('Tu es hors ligne. Connecte-toi une première fois avec Internet : l’application fonctionnera ensuite même sans connexion.');
+    $('ria-access-title').textContent='Accès hors ligne indisponible';
+   }else{block(e.message);$('ria-access-title').textContent='Accès non vérifié';}
+  }}
   finally{busy=false;if(cloud.uid()===who&&stamp===ticket){clearTimeout(timer);const delay=allowed()&&until!==Infinity?Math.max(10,Math.min(60000,until-performance.now())):60000;
    timer=setTimeout(()=>{if(permitted&&!allowed())block('Ton accès vient d’expirer. Vérification…');check();},delay);}else if(cloud.uid())check();}
  }

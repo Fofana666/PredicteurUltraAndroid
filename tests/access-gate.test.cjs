@@ -9,9 +9,33 @@ async function setup(t,handler=()=>status()){
  w.RICloud={uid:()=>owner,rpc:async(fn,args,who)=>{calls.push({fn,args,who});return handler(fn,args,who);},request:async(url,opts)=>{calls.push({url,...opts});return url.includes('/plans?')?[{id:'pass',nom:'3 mois',jours:90,prix_xof:5000}]:[{valeur:{visible:true,actif:true,numeros:{wave:'+2250574252584',orange:'+2250778443038'},wave_secondaire:'+2250778443038'}}];}};
  w.eval(script);await wait(5);return {w,calls,$:id=>w.document.getElementById(id),setOwner(x){owner=x;w.dispatchEvent(new w.Event('ri-auth-session'));}};
 }
-test('essai autorisé serveur : contenu ouvert, date de fin affichée sans stockage de droits',async t=>{
+test('essai autorisé serveur : contenu ouvert, date de fin affichée, décision seule en cache pour le hors-ligne',async t=>{
  const x=await setup(t);assert.equal(x.w.RIAccess.allowed(),true);assert.equal(x.w.RIAccess.type(),'essai');assert.ok(!x.w.document.documentElement.classList.contains('ri-access-locked'));
- assert.match(x.$('ri-access-banner').textContent,/Essai gratuit jusqu’au/);assert.equal(x.w.localStorage.length,0);
+ assert.match(x.$('ri-access-banner').textContent,/Essai gratuit jusqu’au/);
+ const cles=Object.keys(x.w.localStorage);assert.deepEqual(cles,['ri_access_cache_v1']);
+ const cache=JSON.parse(x.w.localStorage.getItem('ri_access_cache_v1'));
+ assert.equal(cache.acces_type,'essai');assert.ok(cache.acces_fin);assert.ok(cache.uid);
+ assert.ok(!JSON.stringify(cache).includes('token'));
+});
+test('hors ligne : la dernière décision du serveur ouvre l’accès jusqu’à sa date de fin',async t=>{
+ const x=await setup(t);assert.equal(x.w.RIAccess.allowed(),true);
+ Object.defineProperty(x.w.navigator,'onLine',{get:()=>false,configurable:true});
+ x.w.RICloud.rpc=async()=>{throw new TypeError('Failed to fetch');};
+ await x.w.RIAccess.check();
+ assert.equal(x.w.RIAccess.allowed(),true);
+ assert.match(x.$('ri-access-banner').textContent,/hors ligne/i);
+ const cache=JSON.parse(x.w.localStorage.getItem('ri_access_cache_v1'));cache.acces_fin=new Date(Date.now()-1000).toISOString();
+ x.w.localStorage.setItem('ri_access_cache_v1',JSON.stringify(cache));
+ await x.w.RIAccess.check();
+ assert.equal(x.w.RIAccess.allowed(),false);
+ assert.match(x.$('ria-access-status').textContent,/hors ligne/i);
+});
+test('hors ligne sans décision en cache : aucun accès de complaisance',async t=>{
+ const x=await setup(t,()=>{throw new TypeError('Failed to fetch');});
+ Object.defineProperty(x.w.navigator,'onLine',{get:()=>false,configurable:true});
+ await x.w.RIAccess.check();
+ assert.equal(x.w.RIAccess.allowed(),false);
+ assert.match(x.$('ria-access-status').textContent,/hors ligne/i);
 });
 test('essai expiré : contenu bloqué mais tarifs et deux Wave accessibles',async t=>{
  const x=await setup(t,()=>status(false,'expire',-86400000));assert.equal(x.w.RIAccess.allowed(),false);assert.ok(x.w.document.documentElement.classList.contains('ri-access-locked'));
