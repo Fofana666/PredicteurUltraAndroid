@@ -1,14 +1,10 @@
 {
- "v": "fm20261201a",
+ "v": "fm20261201b",
  "date": "2026-12-01",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Nouveaux sujets corrigés : D.E blanc 2 d'Agboville en Médecine"
-  },
-  {
-   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "m": "xmvkq4zed"
+   "t": "Travail hors ligne : après une première connexion, l'application s'ouvre et fonctionne sans Internet"
   }
  ],
  "mats": {
@@ -118,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261201b",
+   "date": "2026-12-01",
+   "notes": [
+    {
+     "t": "Travail hors ligne : après une première connexion, l'application s'ouvre et fonctionne sans Internet"
+    }
+   ]
+  },
   {
    "v": "fm20261201a",
    "date": "2026-12-01",

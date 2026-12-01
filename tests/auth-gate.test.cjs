@@ -8,7 +8,7 @@ const script = fs.readFileSync(path.join(__dirname, '../auth-gate.js'), 'utf8');
 const user = {id:'test-user', email:'eleve@gmail.com', email_confirmed_at:'2026-11-30T00:00:00Z', is_anonymous:false};
 const tokens = {access_token:'test-access', refresh_token:'test-refresh', expires_at:Math.floor(Date.now()/1000)+3600, user};
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
-async function setup(t, handler, stored, config = {}) {
+async function setup(t, handler, stored, config = {}, opts = {}) {
   const dom = new JSDOM('<!doctype html><html class="ri-auth-locked"><head></head><body><div id="app">Cours</div></body></html>', {
     url:'https://example.test/', runScripts:'outside-only', pretendToBeVisual:true
   });
@@ -16,6 +16,7 @@ async function setup(t, handler, stored, config = {}) {
   const w = dom.window, calls = [];
   w.RI_AUTH_CONFIG = {url:'https://auth.test',key:'public-test',sessionKey:'ri_cloud_session',timeoutMs:100,resendSeconds:60,...config};
   w.AbortController = AbortController;
+  if (opts.offline) Object.defineProperty(w.navigator,'onLine',{get:()=>false,configurable:true});
   if (stored) w.localStorage.setItem('ri_cloud_session',JSON.stringify(stored));
   w.fetch = async (url, options) => {
     const call = {path:url.replace('https://auth.test/auth/v1/',''), ...options, body:options.body ? JSON.parse(options.body) : null};
@@ -201,4 +202,51 @@ test('configuration publique : aucune connexion mémorisée et aucun renvoi vers
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../auth-config.js'),'utf8'),context);
  assert.equal(context.window.RI_AUTH_CONFIG.rememberSession,false);
  assert.doesNotMatch(script,/location[.](?:href|replace|assign).*verification[.]html/);
+});
+
+test('après une connexion réussie, l’application s’ouvre hors ligne sans aucun jeton stocké',async t=>{
+ const ui=await setup(t,call=>{
+  if(call.path==='signup')return{data:{user:{...user,email_confirmed_at:null}}};
+  if(call.path==='verify')return{data:tokens};
+  if(call.path==='user')return{data:user};
+  throw Error('Requête inattendue '+call.path);
+ },null,{rememberSession:false});
+ ui.mode('signup');ui.set('email','eleve@gmail.com');ui.set('password','mot-de-passe-test');ui.set('confirm','mot-de-passe-test');await ui.submit();
+ ui.set('code','123456');await ui.submit();
+ assert.equal(ui.w.RIAuth.allowed(),true);
+ const passe=JSON.parse(ui.w.localStorage.getItem('ri_offline_pass_v1'));
+ assert.equal(passe.email,'eleve@gmail.com');assert.equal(passe.uid,'test-user');
+ assert.equal(ui.w.localStorage.getItem('ri_cloud_session'),null);
+ // Rechargement hors ligne : la passe ouvre l'application, sans requête réseau ni jeton.
+ Object.defineProperty(ui.w.navigator,'onLine',{get:()=>false,configurable:true});
+ const appels=ui.calls.length;
+ ui.w.eval(script);await tick();
+ assert.equal(ui.w.RIAuth.allowed(),true);
+ assert.ok(ui.w.document.getElementById('ri-auth').hidden);
+ assert.equal(ui.w.RIAuth.currentSession().user.email,'eleve@gmail.com');
+ assert.equal(ui.w.RIAuth.currentSession().access_token,'');
+ assert.equal(ui.w.localStorage.getItem('ri_cloud_session'),null);
+ assert.equal(ui.calls.length,appels);
+ // Internet revient : reconnexion explicite exigée, la passe est effacée.
+ ui.w.dispatchEvent(new ui.w.Event('online'));await tick();
+ assert.equal(ui.w.RIAuth.allowed(),false);
+ assert.ok(ui.w.document.documentElement.classList.contains('ri-auth-locked'));
+ assert.equal(ui.w.localStorage.getItem('ri_offline_pass_v1'),null);
+});
+
+test('hors ligne sans passe : l’interface reste verrouillée avec un message clair',async t=>{
+ const ui=await setup(t,()=>{throw Error('Aucune requête attendue');},null,{rememberSession:false},{offline:true});
+ assert.equal(ui.w.RIAuth.allowed(),false);
+ assert.ok(ui.w.document.documentElement.classList.contains('ri-auth-locked'));
+ assert.match(ui.status(),/Internet/);assert.equal(ui.calls.length,0);
+ assert.equal(ui.w.localStorage.getItem('ri_offline_pass_v1'),null);
+});
+
+test('la déconnexion efface la passe hors ligne, même si le serveur est injoignable',async t=>{
+ const ui=await setup(t,call=>call.path==='logout'?Promise.reject(new TypeError('offline')):{data:user},tokens);
+ await tick();assert.equal(ui.w.RIAuth.allowed(),true);
+ assert.ok(ui.w.localStorage.getItem('ri_offline_pass_v1'));
+ await ui.w.RIAuth.signOut();
+ assert.equal(ui.w.RIAuth.allowed(),false);
+ assert.equal(ui.w.localStorage.getItem('ri_offline_pass_v1'),null);
 });

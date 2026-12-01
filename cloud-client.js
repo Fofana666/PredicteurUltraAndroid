@@ -29,7 +29,9 @@
  async function request(path,{method='POST',body,raw=false,headers={},owner=uid()}={}){
   if(!owner)throw error('Connecte-toi avec ton compte Gmail vérifié.',401);
   if(!/^\/(rest\/v1\/|storage\/v1\/)/.test(path)||path.includes('..')||path.includes('\\')||path.includes('#'))throw error('Chemin serveur interdit.');
+  if(global.navigator&&global.navigator.onLine===false)throw error('Tu es hors ligne : ce service reprendra à la reconnexion. Ta progression reste enregistrée sur cet appareil.',0,'hors-ligne');
   const session=await global.RIAuth.getSession();
+  if(session&&session.offline)throw error('Tu es hors ligne : reconnecte-toi à Internet pour synchroniser ton compte.',0,'hors-ligne');
   if(!session?.access_token||session.user?.id!==owner||uid()!==owner)throw error('Compte changé : demande conservée pour son propriétaire.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
   try{
