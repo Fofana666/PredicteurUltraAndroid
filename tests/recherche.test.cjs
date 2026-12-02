@@ -29,7 +29,7 @@ test('l’onglet Recherche existe : menu, écran, blocs et carte sur l’accueil
  assert.ok(w.eval("layoutOf('home').some(b=>b.id==='home.recherche')"));
  w.eval("go('recherche')");
  const sections=[...w.document.querySelectorAll('#app section.blk')].map(s=>s.dataset.inst);
- assert.deepEqual(sections,['recherche.locale','recherche.sites','recherche.photo']);
+ assert.deepEqual(sections,['recherche.locale','recherche.sites','recherche.ia','recherche.photo']);
  assert.ok(w.document.getElementById('rechQ'),'champ de recherche web');
  const cam=w.document.getElementById('rechCam');
  assert.equal(cam.getAttribute('capture'),'environment','photo depuis la caméra');
@@ -77,6 +77,36 @@ test('la recherche croisée cours + sites part de la description de la photo',as
  w.eval("rechClear()");
  assert.equal(w.document.getElementById('rechAct').hidden,true);
  assert.ok(!w.document.getElementById('rechPrev').getAttribute('src'));
+});
+test('les IA médicales s’ouvrent avec la question encodée, sans injection possible',async t=>{
+ const {w}=await setup(t);
+ // Le bloc IA est affiché avec ses assistants, bouton multi et avertissement.
+ w.eval("go('recherche')");
+ const sec=[...w.document.querySelectorAll('#app section.blk')].map(s=>s.dataset.inst);
+ assert.ok(sec.includes('recherche.ia'),'bloc IA rendu');
+ const txt=w.document.body.textContent;
+ assert.ok(txt.includes('Perplexity')&&txt.includes('MediSearch')&&txt.includes('OpenEvidence'),'principales IA listées');
+ assert.ok(txt.includes('peuvent se tromper'),'avertissement d’usage affiché');
+ // Lien individuel : la question est encodée, jamais injectée.
+ let ouv=[];w.open=u=>{ouv.push(u);return {}};
+ w.document.getElementById('rechQ').value='<script>alert(1)</script> & palu';
+ w.eval("rechIaGo('perplexity')");
+ assert.equal(ouv.length,1);
+ assert.ok(ouv[0].startsWith('https://www.perplexity.ai/search?q='),ouv[0]);
+ assert.ok(ouv[0].includes('%3Cscript%3E')&&!ouv[0].includes('<script>'));
+ // Sans requête écrite, le bouton multi part de la description de la photo : 3 IA gratuites.
+ ouv=[];
+ w.document.getElementById('rechQ').value='';
+ w.document.getElementById('rechCtx').value='plaie au tibia avec rougeur';
+ w.eval("window.setTimeout=function(f){try{Promise.resolve().then(function(){try{if(!window.closed)f()}catch(e){}})}catch(e){}return 0}");
+ w.eval("rechIaAll()");
+ await new Promise(r=>setTimeout(r,100));
+ assert.equal(ouv.length,3,'Perplexity, MediSearch et Copilot');
+ assert.ok(ouv.every(u=>u.includes(encodeURIComponent('plaie au tibia avec rougeur'))),u=>u);
+ // Toutes les IA sont en https et ne contiennent aucun secret.
+ const all=w.eval("JSON.stringify(RECH_IA.map(t=>t.u('x')))");
+ assert.ok(!/http:\/\//.test(all));
+ assert.ok(!/(apikey|secret|password|bearer\s)/i.test(w.eval('RECH_IA.map(t=>t.n+t.d).join("|")')));
 });
 test('les rappels de recherche partagent la même barre que la recherche globale',async t=>{
  const {w}=await setup(t);

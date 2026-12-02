@@ -223,7 +223,7 @@ const SCREENS={
  autres:{n:'4 · Autres cours',onb:1,blocks:['autres.ask']},
  home:{n:'Accueil',main:1,hdr:()=>header(''),blocks:['home.hello','home.resume','home.step','home.mat','home.fav','home.diff']},
  matieres:{n:'Matières',main:1,hdr:()=>header(T('matieres.where','📚 Mes matières')),blocks:['matieres.list','matieres.more']},
- recherche:{n:'Recherche',main:1,hdr:()=>header(T('rech.where','🔎 Recherche & analyse')),blocks:['recherche.locale','recherche.sites','recherche.photo']},
+ recherche:{n:'Recherche',main:1,hdr:()=>header(T('rech.where','🔎 Recherche & analyse')),blocks:['recherche.locale','recherche.sites','recherche.ia','recherche.photo']},
  programme:{n:'Programme',main:1,hdr:()=>header(T('programme.where','🗓️ Programme d’étude')),blocks:['programme.choose','programme.today','programme.week','programme.me','programme.table','programme.gen']},
  stats:{n:'Statistiques',main:1,hdr:()=>header(T('stats.where','📈 Statistiques')),blocks:['stats.kpis','stats.mat','stats.exams']},
  profile:{n:'Profil',main:1,hdr:()=>header(T('profile.where','👤 Profil')),blocks:['profile.identity','profile.cursus','profile.colors','profile.data']},
@@ -913,6 +913,20 @@ const RECH_DICTS=[
  {k:'vulgaris',i:'🔤',n:'Vulgaris Médical',d:'Encyclopédie médicale (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:vulgaris-medical.com '+q)},
  {k:'larousse',i:'📗',n:'Larousse santé',d:'Dictionnaire santé grand public (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:larousse.fr '+q)},
  {k:'orphanet',i:'🧩',n:'Orphanet',d:'Maladies rares (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:orpha.net '+q)}];
+/* IA de médecine & science : assistants grand public et IA cliniques de référence.
+   Comme pour les sites : liens publics https, requête encodée, aucun secret.
+   c:1 = compte gratuit/pro requis sur le site. */
+const RECH_IA=[
+ {k:'perplexity',i:'🧭',n:'Perplexity',d:'Réponses avec sources — sans compte',u:q=>'https://www.perplexity.ai/search?q='+encodeURIComponent(q)},
+ {k:'medisearch',i:'🩺',n:'MediSearch',d:'IA médicale avec sources scientifiques — sans compte',u:q=>'https://medisearch.io/?q='+encodeURIComponent(q)},
+ {k:'consensus',i:'📚',n:'Consensus',d:'Synthèse IA d’articles scientifiques',u:q=>'https://consensus.app/'},
+ {k:'elicit',i:'🔬',n:'Elicit',d:'Recherche dans 138 M d’articles scientifiques',u:q=>'https://elicit.com/search?q='+encodeURIComponent(q)},
+ {k:'semsch',i:'🎓',n:'Semantic Scholar',d:'Résumés automatiques par IA des articles',u:q=>'https://www.semanticscholar.org/search?q='+encodeURIComponent(q)},
+ {k:'chatgpt',i:'💬',n:'ChatGPT',d:'Explique, résume, vulgarise — compte gratuit',u:q=>'https://chatgpt.com/?q='+encodeURIComponent(q),c:1},
+ {k:'copilot',i:'🤖',n:'Copilot',d:'IA de Microsoft — gratuite',u:q=>'https://copilot.microsoft.com/?q='+encodeURIComponent(q)},
+ {k:'claude',i:'🧠',n:'Claude',d:'Raisonnement clinique détaillé — compte gratuit',u:q=>'https://claude.ai/new?q='+encodeURIComponent(q),c:1},
+ {k:'gemini',i:'✨',n:'Gemini',d:'IA de Google — compte Google',u:q=>'https://gemini.google.com/app',c:1},
+ {k:'openev',i:'🏥',n:'OpenEvidence',d:'IA clinique fondée sur les preuves — compte pro',u:q=>'https://www.openevidence.com',c:1}];
 function rechQ(){const a=$('#rechQ'),b=$('#rechCtx');const v=(a&&a.value.trim())||(b&&b.value.trim())||'';return v}
 function rechOpen(url){try{window.open(url,'_blank','noopener')}catch(e){location.href=url}}
 function rechGo(k){const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
@@ -929,6 +943,13 @@ function rechWebAll(){const a=$('#rechQ'),c=$('#rechCtx');if(a&&!a.value.trim()&
  const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
  RECH_SITES.concat(RECH_DICTS).filter(x=>['pubmed','msd','scholar','acad'].includes(x.k)).forEach((x,i)=>setTimeout(()=>rechOpen(x.u(q)),i*350));
  toast(Tx('rech.web.n','🌐 Ouverture de 4 sites de référence avec ta recherche…'))}
+function rechIaGo(k){const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
+ const t=RECH_IA.find(x=>x.k===k);if(!t)return;try{if(window.RIC&&RIC.track)RIC.track('ia_web',{ia:k})}catch(e){}
+ rechOpen(t.u(q))}
+function rechIaAll(){const a=$('#rechQ'),c=$('#rechCtx');if(a&&!a.value.trim()&&c&&c.value.trim())a.value=c.value.trim();
+ const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
+ RECH_IA.filter(x=>['perplexity','medisearch','copilot'].includes(x.k)).forEach((x,i)=>setTimeout(()=>rechOpen(x.u(q)),i*350));
+ toast(Tx('rech.ia.n','🤖 Ta question part vers 3 IA gratuites — compare leurs réponses…'))}
 /* Photo : capture, aperçu, partage vers Google Lens / applications d’analyse, description pour la recherche croisée. */
 let RECH_IMG=null;
 function rechSetImage(dataUrl){RECH_IMG=dataUrl;const p=$('#rechPrev');if(p){p.src=dataUrl;p.style.display='block'}const d=$('#rechAct');if(d)d.hidden=false;const m=$('#rechMsg');if(m)m.textContent=''}
@@ -965,9 +986,17 @@ B('recherche.sites','Recherche sur les sites médicaux de référence',()=>{
  ${RECH_SITES.map(li).join('')}
  <div class="secT">${T('rech.grp.dict','DICTIONNAIRES & ENCYCLOPÉDIES')}<span class="ln"></span></div>
  ${RECH_DICTS.map(li).join('')}</div>`});
+B('recherche.ia','Interroger les IA médicales',()=>{
+ const li=t=>`<div class="li" style="cursor:pointer" onclick="rechIaGo('${t.k}')"><span class="em">${t.i}</span><span class="tx"><b>${esc(t.n)}${t.c?' <small>🔒 compte</small>':''}</b><small>${esc(t.d)}</small></span><span class="go">↗</span></div>`;
+ return `<div class="card sf"><h3>${T('rech.ia.h','🤖 IA de médecine & science')}</h3>
+ <div class="muted small">${T('rech.ia.help','Pose ta question à plusieurs IA et compare leurs réponses. Les IA qui acceptent la question dans le lien l’ouvrent déjà écrite ; sinon copie-la avec 📋 puis colle-la sur le site. Il faut Internet.')}</div>
+ <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechIaAll()">🤖 ${T('rech.ia.multi','3 IA gratuites avec ta question')}</button><button class="btn light" onclick="rechCopy()">📋 ${T('rech.copy2','Copier la requête')}</button></div>
+ <div class="secT">${T('rech.grp.ia','ASSISTANTS IA')}<span class="ln"></span></div>
+ ${RECH_IA.map(li).join('')}
+ <div class="muted small" style="margin-top:8px">⚠️ ${T('rech.ia.warn','Les IA peuvent se tromper : vérifie toujours avec tes cours, tes professeurs et un professionnel de santé.')}</div></div>`});
 B('recherche.photo','Photo : identifier et approfondir',()=>{
  return `<div class="card sf"><h3>${T('rech.ph.h','📸 Photo : identifier et approfondir')}</h3>
- <div class="muted small">${T('rech.ph.help','Prends une photo (plaie, médicament, schéma, page de cours, résultat de laboratoire…), puis décris ce que tu vois : l’application lance la recherche dans tes cours et prépare l’identification de l’image par Google Lens et les sites de référence.')}</div>
+ <div class="muted small">${T('rech.ph.help','Prends une photo (plaie, médicament, schéma, page de cours, résultat de laboratoire…), puis décris ce que tu vois : l’application lance la recherche dans tes cours, prépare l’identification de l’image par Google Lens et les sites de référence, et pose ta description aux IA médicales.')}</div>
  <div class="row2" style="margin-top:10px">
   <button class="btn coral" onclick="document.getElementById('rechCam').click()">📷 ${T('rech.ph.cam','Prendre une photo')}</button>
   <button class="btn light" onclick="document.getElementById('rechGal').click()">🖼️ ${T('rech.ph.gal','Choisir une image')}</button></div>
@@ -981,7 +1010,7 @@ B('recherche.photo','Photo : identifier et approfondir',()=>{
  <div class="lbl3" style="margin-top:10px">${T('rech.ph.ctx','Décris la photo : symptômes, contexte, question précise')}</div>
  <textarea id="rechCtx" rows="3" placeholder="${esc(Tx('rech.ph.ctxph','Ex. : plaie au tibia avec rougeur et chaleur, quelle conduite à tenir ?'))}" style="width:100%"></textarea>
  <div class="gschips" style="margin-top:8px">${[['conduite à tenir','🩺'],['définition','📖'],['traitement','💊'],['posologie','💉'],['diagnostic','🔬'],['prévention','🛡️']].map(([k,e])=>`<button onclick="rechCtxAdd(${jsq(k)})">${e} ${esc(k)}</button>`).join('')}</div>
- <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechCours()">🔍 ${T('rech.ph.loc','Chercher dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.ph.web','Sites de référence')}</button></div>
+ <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechCours()">🔍 ${T('rech.ph.loc','Chercher dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.ph.web','Sites de référence')}</button><button class="btn light" onclick="rechIaAll()">🤖 ${T('rech.ph.ia','Demander aux IA')}</button></div>
  <div class="muted small" style="margin-top:6px" id="rechMsg"></div></div>`});
 B('home.recherche','Onglet Recherche & analyse',()=>{
  return `<div class="card sf"><h3>${T('home.rech.h','🔎 Recherche & analyse médicale')}</h3>
