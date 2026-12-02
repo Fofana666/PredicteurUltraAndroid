@@ -3577,7 +3577,10 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
 
  /* ---------- ouvrir un lien ---------- */
  async function ouvrir(code){const owner=RICloud.uid();if(!owner){RIAuth.show();return}C=C||{code,owner};[0,800,1600,3000,5000].forEach(t=>setTimeout(cacherNote,t));boite(`<h3>${T('cp.load','⏳ Ouverture de la composition…')}</h3>`);let d;
-  try{const P=PRE&&PRE.code===code?PRE.p:null;PRE=null;d=await (P||rpc('compo_lire',{p_code:code,p_appareil:RIC.device()},owner));if(RICloud.uid()!==owner)return}
+  try{const P=PRE&&PRE.code===code?PRE.p:null;PRE=null;let er=null;const att=ms=>new Promise(r=>setTimeout(r,ms)),CK='ri_compo_lu_'+code;
+   for(let i=0;i<4&&!d;i++){try{d=await (i===0&&P?P:rpc('compo_lire',{p_code:code,p_appareil:RIC.device()},owner));if(RICloud.uid()!==owner)return}catch(e){er=e;if(i<3)await att([1200,3000,6000][i])}}
+   if(d&&d.ok){try{LS.set(CK,JSON.stringify(d))}catch(e){}}
+   if(!d){let c=null;try{c=JSON.parse(LS.get(CK,'')||'null')}catch(e){}if(c&&c.ok)d=c;else throw er||new Error('compo')}}
   catch(e){if(/^402 /.test(e.message||''))message(T('cp.q.h','⏳ Composition momentanément indisponible'),T('cp.q','Le serveur des compositions est surchargé pour le moment. Réessaie un peu plus tard avec le même lien.'),code);
    else message(T('cp.err.h','📶 Composition indisponible'),T('cp.err','Impossible d’ouvrir la composition. Vérifie ta connexion Internet puis réessaie.'),code);return}
   if(!d||!d.ok){LS.set(PK,'');
@@ -3586,14 +3589,20 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
   if(/^xaux/i.test(d.mid||'')&&!(S&&S.fil==='AUX')){LS.set(PK,'');message(T('cp.aux.h','🩹 Composition des auxiliaires'),T('cp.aux','Cette composition est réservée aux élèves inscrits « Auxiliaire de santé ». Choisis cette filière dans ton profil pour la faire.'));return}
   if(d.protocole!=='serveur-v1'||!Array.isArray(d.qids)){message('Mise à jour du serveur requise','Cette composition ne fournit pas le protocole de notation attendu.');return}
   const m=MATI[d.mid];if(!m){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.nos','Le sujet de cette composition n’est plus dans l’appli.'));return}
-  try{const p=typeof plusPret==='function'&&plusPret(d.mid);if(p)await p;await ensureX(d.mid)}catch(e){}
-  if(RICloud.uid()!==owner)return;
-  const L=sujets(d.mid);let k=-1;
+  let L=[];for(let i=0;i<4;i++){try{const p=typeof plusPret==='function'&&plusPret(d.mid);if(p)await p;await ensureX(d.mid)}catch(e){}
+   if(RICloud.uid()!==owner)return;
+   L=sujets(d.mid);if(L.length&&(L[d.k]||d.sujet_titre))break;if(i<3)await new Promise(r=>setTimeout(r,[1200,3000,6000][i]))}
+  if(!L.length||!(L[d.k]||d.sujet_titre)){message(T('cp.err.h','📶 Composition indisponible'),T('cp.err.q','Les questions de cette composition n’ont pas pu être chargées. Vérifie ta connexion Internet puis réessaie avec le même lien.'),code);return}
+  let k=-1;
   if(d.sujet_titre){if(L[d.k]&&sujTitre(d.mid,d.k)===d.sujet_titre)k=d.k;else k=L.findIndex((x,i)=>sujTitre(d.mid,i)===d.sujet_titre)}else if(L[d.k])k=d.k;
+  /* 01/12/2026 : sujet renommé depuis la création du lien (« · j1 et j7 identiques », titre changé au tableau de bord) : le lien suit son numéro */
+  if(k<0&&L[d.k])k=d.k;
   if(k<0){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.nos','Le sujet de cette composition n’est plus dans l’appli.'));return}
   if(d.deja){LS.set(PK,'');C={code:d.code,mid:d.mid,k};message(T('cp.deja.h','✅ Compo déjà effectuée'),(d.titre?'<b>'+esc(d.titre)+'</b><br>':'')+T('cp.deja','Tu as atteint la limite de tentatives pour ce compte.')+ouHTML(d.mid,k));return}
-  const ids=L[k].filter(id=>QI[id]&&!(typeof isNC==='function'&&isNC(QI[id])));
-  if(JSON.stringify(ids)!==JSON.stringify(d.qids)||ids.some(id=>!['qcm','vf'].includes(QI[id].t))){message('Sujet différent de la composition','La liste des questions ne correspond pas au serveur. Actualise l’application ou contacte Fofana Mohamed.');return}
+  const ids=L[k].filter(id=>QI[id]&&!(typeof isNC==='function'&&isNC(QI[id]))&&!(window.riQuestionCachee&&riQuestionCachee(id)));
+  if(!ids.length){message(T('cp.nos.h','📝 Sujet introuvable'),T('cp.off','Les questions de ce sujet sont en cours de correction : reviens un peu plus tard avec le même lien.'));return}
+  const qref=(d.qids||[]).filter(id=>QI[id]&&!(typeof isNC==='function'&&isNC(QI[id]))&&!(window.riQuestionCachee&&riQuestionCachee(id)));
+  if(JSON.stringify(ids)!==JSON.stringify(qref)||ids.some(id=>!['qcm','vf'].includes(QI[id].t))){message('Sujet différent de la composition','La liste des questions ne correspond pas au serveur. Actualise l’application ou contacte Fofana Mohamed.');return}
   const dec=Date.parse(d.maintenant)?Date.parse(d.maintenant)-Date.now():0;
   C={owner,code:d.code,titre:d.titre||'',mid:d.mid,k,mode:d.mode||'gratuit',chrono_min:d.chrono_min||0,fin:d.date_limite?Date.parse(d.date_limite)-dec:0,ids,sujet:sujTitre(d.mid,k),
    v2:'recompo' in d,recompo:!!d.recompo,essais:+d.essais||0,meilleure:d.meilleure!=null?+d.meilleure:null};
@@ -4520,6 +4529,11 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
  const _ac=applyContent;applyContent=function(){const r=_ac.apply(this,arguments);try{if(cache())Object.keys(QBM).forEach(m=>{const L=QBM[m];if(L&&L.some(cachee))QBM[m]=L.filter(q=>!cachee(q))})}catch(e){}return r};
  window.riQuestionOff=id=>!!(QI[id]&&QI[id].off);
  window.riQuestionCachee=id=>cache()&&cachee(QI[id]||{id});
+ /* 01/12/2026 : une question désactivée ne s'ouvre jamais chez l'élève, même quand une appli complète (Correction nationale…) envoie sa propre liste */
+ if(typeof startFil==='function'){const _sf=startFil;startFil=function(mid,ids){const a=[].slice.call(arguments);
+   if(cache()&&Array.isArray(ids)&&ids.some(id=>typeof id==='string'&&cachee(QI[id]||{id}))){a[1]=ids.filter(id=>!(typeof id==='string'&&cachee(QI[id]||{id})));
+    if(!a[1].length){try{toast(Tx('off.vide','Ces questions sont en cours de correction : reviens un peu plus tard.'),3500)}catch(e){}return}}
+   return _sf.apply(this,a)}}
  let derM=0;async function mises(force){try{if(typeof RIC==='undefined'||!RIC.url||!RIC.key||!navigator.onLine||!cache()||(RIC.off&&RIC.off()))return;const t=Date.now();if(!force&&t-derM<10*60e3)return;derM=t;
   const r=await fetch(RIC.url+'/rest/v1/rpc/questions_mises_de_cote',{method:'POST',headers:{apikey:RIC.key,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return;const j=await r.json();
   const L=j&&Array.isArray(j.qids)?j.qids.filter(x=>typeof x==='string'):null;if(!L)return;const avant=[...MISE].sort().join('|');MISE=new Set(L);try{localStorage.setItem(MK,JSON.stringify(L))}catch(e){}
@@ -5055,6 +5069,27 @@ function riCamera(fini,repli){if(!(navigator.mediaDevices&&navigator.mediaDevice
   const fin=()=>riBrouEffacer();['#rirepX','#rirepOk'].forEach(s=>{const b=o.querySelector(s);if(b)b.addEventListener('click',fin)});
   return r}})();
 {const w=()=>{if(window.PORTAIL_READY){riBrouReprendre();return}setTimeout(w,200)};setTimeout(w,300)}
+
+/* ---------- « pas encore vues » : questions jamais répondues (porté du site test, 01/12/2026) ---------- */
+/* 01/12/2026 : « pas encore vues » (jamais répondues) — sujets d'un cours (case à cocher) et sujet corrigé (bouton à part) */
+(function(){const nonVue=id=>!S.qs[id];
+ const B1=BLK['sujets.list'];if(B1){const _h=B1.html;B1.html=function(){let h=_h.apply(this,arguments);if((S.sujMode||'suj')!=='suj'||!/class="timed"/.test(h))return h;
+   const i=h.indexOf('</label>',h.indexOf('class="timed"'));if(i<0)return h;
+   const cb=`<label class="timed ri-nouv"><input type="checkbox" ${S.sujNew?'checked':''} onchange="S.sujNew=this.checked;save();render()"> ${T('sujets.new','🆕 Seulement les questions pas encore vues')}</label>`;
+   h=h.slice(0,i+8)+cb+h.slice(i+8);if(S.sujNew)setTimeout(riNouvCompter,0);return h}}
+ window.riNouvCompter=function(){document.querySelectorAll('.suj[onclick*="startSujet("]').forEach(el=>{const m=/startSujet\('([^']*)',(\d+)\)/.exec(el.getAttribute('onclick')||'');if(!m||el.querySelector('.ri-nv'))return;
+   const L=sujets(m[1])[+m[2]]||[],n=L.filter(nonVue).length,sm=el.querySelector('.tx small');if(!sm)return;const sp=document.createElement('span');sp.className='ri-nv';
+   sp.textContent=' · 🆕 '+(n?Tx('sujets.nv','{n} pas encore vue'+(n>1?'s':''),{n}):Tx('sujets.nv0','tout vu'));sm.appendChild(sp)})};
+ if(typeof startSujet==='function'){const _s=startSujet;startSujet=function(mid,k){if(!S.sujNew||VIEW!=='sujets')return _s.apply(this,arguments);
+   const L=(sujets(mid)||[])[k]||[];if(L.length&&!L.some(nonVue)){toast(Tx('sujets.toutvu','✅ Tu as déjà vu toutes les questions de ce sujet.'),3500);return}
+   window.__riNouv={mid,k,t:Date.now()};return _s.apply(this,arguments)}}   /* la fenêtre « ordre / aléatoire » peut s'ouvrir avant : le filtre attend le lancement du même sujet (2 min) */
+ if(typeof startFil==='function'){const _f=startFil;startFil=function(mid,ids,label,mode,k){const a=[].slice.call(arguments),N=window.__riNouv;
+   if(N&&S.sujNew&&Array.isArray(ids)&&N.mid===mid&&N.k===k&&Date.now()-N.t<120000){window.__riNouv=null;a[1]=ids.filter(nonVue)}return _f.apply(this,a)}}
+ const B2=BLK['dech.main'];if(B2){const _h=B2.html;B2.html=function(){let h=_h.apply(this,arguments);const mid=ctx.id,c=ctx.c,nv=(QBM[mid]||[]).filter(q=>q.c===c&&nonVue(q.id));
+   const j=h.indexOf('onclick="startQuiz('),i=j<0?-1:h.indexOf('</button>',j);if(!nv.length||i<0)return h;
+   const b=`<button class="btn ri-nouvb" onclick="startQuiz('${jsq(mid)}',QBM['${jsq(mid)}'].filter(q=>q.c===${c}&&!S.qs[q.id]).map(q=>q.id),'${jsq(chName(mid,c))}','chap')">${T('dech.new','🆕 Pas encore vues ({n})',{n:nv.length})}</button>`;
+   return h.slice(0,i+9)+b+h.slice(i+9)}}
+ const st=document.createElement('style');st.textContent='.ri-nouv{background:#E6FAF8;border:2px solid #0EA5A4;border-radius:14px;padding:9px 11px}.ri-nouv input{accent-color:#0EA5A4}.ri-nv{color:#0B8A89;font-weight:800}.btn.ri-nouvb{background:#0EA5A4;color:#fff}[data-theme="dark"] .ri-nouv,.dark .ri-nouv{background:#0E2E30}';document.head.appendChild(st)})();
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
