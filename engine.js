@@ -223,6 +223,7 @@ const SCREENS={
  autres:{n:'4 · Autres cours',onb:1,blocks:['autres.ask']},
  home:{n:'Accueil',main:1,hdr:()=>header(''),blocks:['home.hello','home.resume','home.step','home.mat','home.fav','home.diff']},
  matieres:{n:'Matières',main:1,hdr:()=>header(T('matieres.where','📚 Mes matières')),blocks:['matieres.list','matieres.more']},
+ recherche:{n:'Recherche',main:1,hdr:()=>header(T('rech.where','🔎 Recherche & analyse')),blocks:['recherche.locale','recherche.sites','recherche.photo']},
  programme:{n:'Programme',main:1,hdr:()=>header(T('programme.where','🗓️ Programme d’étude')),blocks:['programme.choose','programme.today','programme.week','programme.me','programme.table','programme.gen']},
  stats:{n:'Statistiques',main:1,hdr:()=>header(T('stats.where','📈 Statistiques')),blocks:['stats.kpis','stats.mat','stats.exams']},
  profile:{n:'Profil',main:1,hdr:()=>header(T('profile.where','👤 Profil')),blocks:['profile.identity','profile.cursus','profile.colors','profile.data']},
@@ -238,7 +239,7 @@ const SCREENS={
  exam:{n:'Examen',ctx:1,nonav:1,hdr:()=>miniHeader(T('exam.small','📝 Sujet type examen')+' · <span class="timer" id="tmr"></span>',T('exam.qnum','Question {i}/{n}',{i:EX.idx+1,n:EX.ids.length}),`<button class="back" onclick="askRI('${jsq(Tx('exam.abandon','Abandonner l’examen ?'))}',function(){finishExam(true)})">✕</button>`),blocks:['exam.main']},
  result:{n:'Résultat',ctx:1,hdr:()=>miniHeader(T('result.small','Résultat'),esc(RES?RES.label:'')),blocks:['result.score','result.review','result.actions']},
  appview:{n:'Application complète',ctx:1,raw:1,blocks:[]}};
-const MENU_DEF=[{v:'home',i:'🏠',l:'Accueil'},{v:'matieres',i:'📚',l:'Matières'},{v:'programme',i:'🗓️',l:'Programme'},{v:'stats',i:'📈',l:'Stats'},{v:'profile',i:'👤',l:'Profil'}];
+const MENU_DEF=[{v:'home',i:'🏠',l:'Accueil'},{v:'matieres',i:'📚',l:'Matières'},{v:'recherche',i:'🔎',l:'Recherche'},{v:'programme',i:'🗓️',l:'Programme'},{v:'stats',i:'📈',l:'Stats'},{v:'profile',i:'👤',l:'Profil'}];
 function menu(){return Array.isArray(E.menu)&&E.menu.length?E.menu:MENU_DEF}
 const NAVI={home:'home',matieres:'folder',programme:'clock',stats:'chart',profile:'user'};
 function buildNav(){const n=$('#nav');if(!n)return;n.innerHTML=menu().map(m=>`<button data-v="${esc(m.v)}"><span class="i">${ico(NAVI[m.v]||'star',esc(m.i))}</span><span class="nl">${esc(m.l)}</span></button>`).join('');$$('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v))}
@@ -891,6 +892,102 @@ function gsPick(i,el){const x=GSR[i];if(!x)return;
 function gsSync(){const sp=SCREENS[VIEW]||{};const off=!S.onb||sp.onb;let b=$('#gsBtn');if(!b){b=document.createElement('button');b.id='gsBtn';b.className='gsbtn';b.setAttribute('aria-label',Tx('gs.btn','Rechercher'));b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';b.onclick=gsOpen;document.body.appendChild(b)}
  const big=S.srch==='big'&&!sp.raw;b.style.display=off||big?'none':'flex';const pb=$('#paneBtns');const vis=pb&&getComputedStyle(pb).display!=='none';let occ=vis?pb.offsetWidth+14:0;if(!off&&!big){b.style.right=(vis?pb.offsetWidth+22:14)+'px';occ=(vis?pb.offsetWidth+22:14)+44}document.documentElement.style.setProperty('--fixR',(occ?occ+6:0)+'px');
  const app=$('#app');if(!app)return;let bar=$('#app .gsbar');if(big&&!off){if(!bar){bar=document.createElement('button');bar.className='gsbar';bar.innerHTML=`<span>🔍</span><span>${esc(Tx('gs.ph','Rechercher dans tous les cours…'))}</span>`;bar.onclick=gsOpen;const h=$('#app > header');if(h)h.after(bar);else app.prepend(bar)}}else if(bar)bar.remove()}
+
+/* ---------- 6b. ONGLET RECHERCHE & ANALYSE : sites de référence, dictionnaires, photo ---------- */
+/* Liens profonds vers les grands sites de recherche médicale et les dictionnaires.
+   Aucune clé secrète : ce sont des recherches publiques. Les requêtes sont encodées (encodeURIComponent). */
+const RECH_SITES=[
+ {k:'ggl',i:'🌐',n:'Google',d:'Recherche générale sur le web',u:q=>'https://www.google.com/search?q='+encodeURIComponent(q)},
+ {k:'pubmed',i:'🧬',n:'PubMed',d:'Articles scientifiques (NIH)',u:q=>'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(q)},
+ {k:'scholar',i:'🎓',n:'Google Scholar',d:'Publications académiques',u:q=>'https://scholar.google.com/scholar?q='+encodeURIComponent(q)},
+ {k:'oms',i:'🌍',n:'OMS · WHO',d:'Recommandations mondiales',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:who.int '+q)},
+ {k:'msd',i:'📕',n:'Manuels MSD (pro)',d:'Référence clinique en français',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:msdmanuals.fr '+q)},
+ {k:'mayo',i:'🏥',n:'Mayo Clinic',d:'Fiches pratiques (anglais)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:mayoclinic.org '+q)},
+ {k:'medline',i:'🇺🇸',n:'MedlinePlus',d:'Information santé fiable (NIH)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:medlineplus.gov '+q)},
+ {k:'cochrane',i:'📊',n:'Cochrane Library',d:'Revues systématiques',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:cochranelibrary.com '+q)},
+ {k:'omim',i:'🧪',n:'OMIM',d:'Génétique médicale',u:q=>'https://www.omim.org/search?index=entry&search='+encodeURIComponent(q)},
+ {k:'bing',i:'🅱️',n:'Bing',d:'Recherche générale sur le web',u:q=>'https://www.bing.com/search?q='+encodeURIComponent(q)},
+ {k:'wiki',i:'📖',n:'Wikipédia FR',d:'Encyclopédie générale',u:q=>'https://fr.wikipedia.org/w/index.php?search='+encodeURIComponent(q)}];
+const RECH_DICTS=[
+ {k:'acad',i:'🏛️',n:'Dictionnaire de l’Académie de médecine',d:'Définitions officielles (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:dictionnaire.academie-medecine.fr '+q)},
+ {k:'vulgaris',i:'🔤',n:'Vulgaris Médical',d:'Encyclopédie médicale (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:vulgaris-medical.com '+q)},
+ {k:'larousse',i:'📗',n:'Larousse santé',d:'Dictionnaire santé grand public (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:larousse.fr '+q)},
+ {k:'orphanet',i:'🧩',n:'Orphanet',d:'Maladies rares (FR)',u:q=>'https://www.google.com/search?q='+encodeURIComponent('site:orpha.net '+q)}];
+function rechQ(){const a=$('#rechQ'),b=$('#rechCtx');const v=(a&&a.value.trim())||(b&&b.value.trim())||'';return v}
+function rechOpen(url){try{window.open(url,'_blank','noopener')}catch(e){location.href=url}}
+function rechGo(k){const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
+ const t=RECH_SITES.concat(RECH_DICTS).find(x=>x.k===k);if(!t)return;try{if(window.RIC&&RIC.track)RIC.track('recherche_web',{site:k})}catch(e){}
+ rechOpen(t.u(q))}
+function rechCours(){const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
+ try{if(window.RIC&&RIC.track)RIC.track('recherche_cours',{q:q.slice(0,80)})}catch(e){}
+ gsOpen();const i=$('#gsQ');if(i){i.value=q;i.dispatchEvent(new Event('input'))}}
+function rechQset(x){const a=$('#rechQ');if(a){a.value=x}rechCours()}
+function rechCopy(){const q=rechQ();if(!q)return;const ok=()=>toast(Tx('rech.copied','📋 Requête copiée'));
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(q).then(ok,()=>{})}
+ else{try{const t=document.createElement('textarea');t.value=q;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()}catch(e){}}}
+function rechWebAll(){const a=$('#rechQ'),c=$('#rechCtx');if(a&&!a.value.trim()&&c&&c.value.trim())a.value=c.value.trim();
+ const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
+ RECH_SITES.concat(RECH_DICTS).filter(x=>['pubmed','msd','scholar','acad'].includes(x.k)).forEach((x,i)=>setTimeout(()=>rechOpen(x.u(q)),i*350));
+ toast(Tx('rech.web.n','🌐 Ouverture de 4 sites de référence avec ta recherche…'))}
+/* Photo : capture, aperçu, partage vers Google Lens / applications d’analyse, description pour la recherche croisée. */
+let RECH_IMG=null;
+function rechSetImage(dataUrl){RECH_IMG=dataUrl;const p=$('#rechPrev');if(p){p.src=dataUrl;p.style.display='block'}const d=$('#rechAct');if(d)d.hidden=false;const m=$('#rechMsg');if(m)m.textContent=''}
+function rechFile(inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;
+ const fin=u=>{inp.value='';if(/^data:image|^blob:/.test(String(u)))rechSetImage(u);else toast(Tx('rech.img.ko','Cette image ne peut pas être lue : essaie une autre photo.'))};
+ try{if(window.URL&&typeof URL.createObjectURL==='function'){fin(URL.createObjectURL(f));return}}catch(e){}
+ try{const r=new FileReader();r.onload=()=>fin(String(r.result));r.onerror=()=>fin(null);r.readAsDataURL(f)}catch(e){toast(Tx('rech.img.ko','Cette image ne peut pas être lue : essaie une autre photo.'))}}
+function rechShare(){if(!RECH_IMG)return;
+ const ok=()=>toast(Tx('rech.shared','✅ Photo partagée : choisis Google Lens ou ton navigateur pour l’identifier.'));
+ const ko=()=>toast(Tx('rech.share.ko','⚠️ Partage indisponible ici : enregistre la photo puis importe-la dans Google Lens ou ton navigateur.'));
+ let blob=null;
+ try{blob=fetch(RECH_IMG).then(r=>r.blob())}catch(e){}
+ if(!blob){ko();return}
+ blob.then(b=>{const f=new File([b],'recherche-infas.jpg',{type:b&&b.type||'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:Tx('rech.share.t','Recherche médicale Révision INFAS')}).then(ok,ko);
+  throw new Error('share-files-indisponible')}).catch(ko)}
+function rechSave(){if(!RECH_IMG)return;try{const a=document.createElement('a');a.href=RECH_IMG;a.download='recherche-infas.jpg';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+function rechClear(){RECH_IMG=null;const p=$('#rechPrev');if(p){p.removeAttribute('src');p.style.display='none'}const d=$('#rechAct');if(d)d.hidden=true}
+function rechCtxAdd(k){const t=$('#rechCtx');if(!t)return;t.value=(t.value?t.value.trim()+' ':'')+k;t.focus()}
+B('recherche.locale','Recherche approfondie dans toute l’application',()=>{
+ const ex=['Débit de perfusion','Paludisme','Gavage','DIU','Tuberculose','Score d’Apgar'];
+ return `<div class="card sf"><h3>${T('rech.loc.h','🔎 Recherche approfondie dans mes cours')}</h3>
+ <button class="gsbar" style="position:static" onclick="rechCours()"><span>🔍</span><span>${esc(Tx('rech.loc.ph','Questions, chapitres, cours, flashcards, matières…'))}</span></button>
+ <div class="muted small" style="margin-top:8px">${T('rech.loc.help','Cherche partout dans l’application : questions, réponses, chapitres, cours complets et applications complètes. Fonctionne aussi hors ligne pour les contenus déjà téléchargés sur ton téléphone.')}</div>
+ <div class="gschips" style="margin-top:8px">${ex.map(x=>`<button onclick="rechQset(${jsq(x)})">${esc(x)}</button>`).join('')}</div></div>`});
+B('recherche.sites','Recherche sur les sites médicaux de référence',()=>{
+ const li=t=>`<div class="li" style="cursor:pointer" onclick="rechGo('${t.k}')"><span class="em">${t.i}</span><span class="tx"><b>${esc(t.n)}</b><small>${esc(t.d)}</small></span><span class="go">↗</span></div>`;
+ return `<div class="card sf"><h3>${T('rech.sites.h','🌐 Sites médicaux de référence')}</h3>
+ <div class="lbl3">${T('rech.sites.q','Ta recherche')}</div>
+ <input id="rechQ" type="search" placeholder="${esc(Tx('rech.sites.ph','Ex. : prise en charge du paludisme simple'))}" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')rechCours()">
+ <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechCours()">🔍 ${T('rech.loc.btn','Dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.multi','4 sites de référence')}</button><button class="btn light" onclick="rechCopy()">📋</button></div>
+ <div class="muted small" style="margin-top:8px">${T('rech.sites.open','Chaque site s’ouvre dans ton navigateur avec ta recherche déjà écrite. Il faut Internet.')}</div>
+ <div class="secT">${T('rech.grp.ref','SITES DE RÉFÉRENCE')}<span class="ln"></span></div>
+ ${RECH_SITES.map(li).join('')}
+ <div class="secT">${T('rech.grp.dict','DICTIONNAIRES & ENCYCLOPÉDIES')}<span class="ln"></span></div>
+ ${RECH_DICTS.map(li).join('')}</div>`});
+B('recherche.photo','Photo : identifier et approfondir',()=>{
+ return `<div class="card sf"><h3>${T('rech.ph.h','📸 Photo : identifier et approfondir')}</h3>
+ <div class="muted small">${T('rech.ph.help','Prends une photo (plaie, médicament, schéma, page de cours, résultat de laboratoire…), puis décris ce que tu vois : l’application lance la recherche dans tes cours et prépare l’identification de l’image par Google Lens et les sites de référence.')}</div>
+ <div class="row2" style="margin-top:10px">
+  <button class="btn coral" onclick="document.getElementById('rechCam').click()">📷 ${T('rech.ph.cam','Prendre une photo')}</button>
+  <button class="btn light" onclick="document.getElementById('rechGal').click()">🖼️ ${T('rech.ph.gal','Choisir une image')}</button></div>
+ <input type="file" id="rechCam" accept="image/*" capture="environment" class="hide" onchange="rechFile(this)">
+ <input type="file" id="rechGal" accept="image/*" class="hide" onchange="rechFile(this)">
+ <img id="rechPrev" alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px">
+ <div id="rechAct" hidden class="row2" style="margin-top:8px">
+  <button class="btn coral" onclick="rechShare()">🌐 ${T('rech.ph.lens','Identifier (Lens / partage)')}</button>
+  <button class="btn light" onclick="rechSave()">⬇️ ${T('rech.ph.save','Enregistrer')}</button>
+  <button class="btn light" onclick="rechClear()">🗑️</button></div>
+ <div class="lbl3" style="margin-top:10px">${T('rech.ph.ctx','Décris la photo : symptômes, contexte, question précise')}</div>
+ <textarea id="rechCtx" rows="3" placeholder="${esc(Tx('rech.ph.ctxph','Ex. : plaie au tibia avec rougeur et chaleur, quelle conduite à tenir ?'))}" style="width:100%"></textarea>
+ <div class="gschips" style="margin-top:8px">${[['conduite à tenir','🩺'],['définition','📖'],['traitement','💊'],['posologie','💉'],['diagnostic','🔬'],['prévention','🛡️']].map(([k,e])=>`<button onclick="rechCtxAdd(${jsq(k)})">${e} ${esc(k)}</button>`).join('')}</div>
+ <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechCours()">🔍 ${T('rech.ph.loc','Chercher dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.ph.web','Sites de référence')}</button></div>
+ <div class="muted small" style="margin-top:6px" id="rechMsg"></div></div>`});
+B('home.recherche','Onglet Recherche & analyse',()=>{
+ return `<div class="card sf"><h3>${T('home.rech.h','🔎 Recherche & analyse médicale')}</h3>
+ <div class="li" style="cursor:pointer" onclick="go('recherche')"><span class="em" style="background:#0E7A5F;color:#fff">🔎</span><span class="tx"><b>${T('home.rech.t','Recherche approfondie')}</b><small>${T('home.rech.s','Sites de référence, dictionnaires et photo — dans un seul onglet')}</small></span><span class="go">›</span></div></div>`});
+const _layoutOfRech=layoutOf;layoutOf=function(sc){const L=_layoutOfRech(sc);if(sc!=='home'||!Array.isArray(L)||L.some(b=>b.id==='home.recherche'))return L;
+ const C=L.slice(),i=C.findIndex(b=>b.id==='home.commu');C.splice(i<0?C.length:i,0,{id:'home.recherche',inst:'home.recherche'});return C};
 
 /* ---------- 7. LECTURE : titres et sous-titres des cours en gras ---------- */
 function boldify(root){if(!root)return;$$('p,li,div.pgm+p',root).forEach(p=>{if(p.dataset.bt)return;p.dataset.bt=1;const t=(p.textContent||'').trim();if(!t||t.length>110)return;
