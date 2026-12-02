@@ -1,10 +1,10 @@
 {
- "v": "fm20261201d",
+ "v": "fm20261201e",
  "date": "2026-12-02",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "🤖 IA de médecine dans l'onglet Recherche : Perplexity, MediSearch, Consensus, Elicit, ChatGPT, Copilot, Claude, Gemini, OpenEvidence"
+   "t": "🚀 Recherche automatique : cours + 4 sites + 3 IA lancés d'un seul geste (Entrée ou bouton Tout ouvrir)"
   }
  ],
  "mats": {
@@ -114,6 +114,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261201e",
+   "date": "2026-12-02",
+   "notes": [
+    {
+     "t": "🚀 Recherche automatique : cours + 4 sites + 3 IA lancés d'un seul geste (Entrée ou bouton Tout ouvrir)"
+    }
+   ]
+  },
   {
    "v": "fm20261201d",
    "date": "2026-12-02",
