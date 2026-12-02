@@ -108,6 +108,26 @@ test('les IA médicales s’ouvrent avec la question encodée, sans injection po
  assert.ok(!/http:\/\//.test(all));
  assert.ok(!/(apikey|secret|password|bearer\s)/i.test(w.eval('RECH_IA.map(t=>t.n+t.d).join("|")')));
 });
+test('la recherche automatique lance cours + 4 sites + 3 IA d’un coup, sans attendre',async t=>{
+ const {w}=await setup(t);
+ w.eval("go('recherche')");
+ // Entrée dans le champ = recherche automatique complète.
+ assert.ok((w.document.getElementById('rechQ').getAttribute('onkeydown')||'').includes('rechTout'),'Entrée déclenche la recherche complète');
+ // La description de la photo alimente tout : cours + 4 sites + 3 IA gratuites.
+ let ouv=[];w.open=u=>{ouv.push(u);return {}};
+ w.document.getElementById('rechCtx').value='paludisme grave';
+ w.eval("window.setTimeout=function(f){try{Promise.resolve().then(function(){try{if(!window.closed)f()}catch(e){}})}catch(e){}return 0}");
+ w.eval("rechTout()");
+ await new Promise(r=>setTimeout(r,100));
+ assert.equal(w.eval("document.getElementById('gsQ')&&document.getElementById('gsQ').value"),'paludisme grave','recherche dans les cours lancée');
+ assert.equal(ouv.length,7,'4 sites + 3 IA gratuites');
+ assert.ok(ouv.every(u=>u.startsWith('https://')&&u.includes(encodeURIComponent('paludisme grave'))),u=>u);
+ assert.ok(ouv.some(u=>u.includes('pubmed'))&&ouv.some(u=>u.includes('medisearch')),'sites et IA présents ensemble');
+ // Aucune requête : message d'invite, rien ne s'ouvre.
+ ouv=[];w.document.getElementById('rechQ').value='';w.document.getElementById('rechCtx').value='';
+ w.eval("rechTout()");
+ assert.equal(ouv.length,0,'rien ne s’ouvre sans requête');
+});
 test('les rappels de recherche partagent la même barre que la recherche globale',async t=>{
  const {w}=await setup(t);
  w.document.getElementById('rechQ').value='gavage';

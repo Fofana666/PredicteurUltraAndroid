@@ -950,6 +950,15 @@ function rechIaAll(){const a=$('#rechQ'),c=$('#rechCtx');if(a&&!a.value.trim()&&
  const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
  RECH_IA.filter(x=>['perplexity','medisearch','copilot'].includes(x.k)).forEach((x,i)=>setTimeout(()=>rechOpen(x.u(q)),i*350));
  toast(Tx('rech.ia.n','🤖 Ta question part vers 3 IA gratuites — compare leurs réponses…'))}
+/* Recherche automatique complète : cours + 4 sites + 3 IA gratuites d'un seul geste.
+   La requête est aussi copiée pour les IA qui demandent un collage (Consensus, Gemini). */
+function rechTout(){const a=$('#rechQ'),c=$('#rechCtx');if(a&&!a.value.trim()&&c&&c.value.trim())a.value=c.value.trim();
+ const q=rechQ();if(!q){toast(Tx('rech.q1','✍️ Écris d’abord ta recherche : maladie, médicament, geste technique…'));return}
+ try{if(window.RIC&&RIC.track)RIC.track('recherche_tout',{q:q.slice(0,80)})}catch(e){}
+ rechCopy();
+ gsOpen();const i=$('#gsQ');if(i){i.value=q;i.dispatchEvent(new Event('input'))}
+ RECH_SITES.concat(RECH_DICTS,RECH_IA).filter(x=>['pubmed','msd','scholar','acad','perplexity','medisearch','copilot'].includes(x.k)).forEach((x,i)=>setTimeout(()=>rechOpen(x.u(q)),i*350));
+ toast(Tx('rech.tout.n','🚀 Recherche lancée : cours + 4 sites + 3 IA. Pour Consensus et Gemini, colle ta requête (déjà copiée 📋).'))}
 /* Photo : capture, aperçu, partage vers Google Lens / applications d’analyse, description pour la recherche croisée. */
 let RECH_IMG=null;
 function rechSetImage(dataUrl){RECH_IMG=dataUrl;const p=$('#rechPrev');if(p){p.src=dataUrl;p.style.display='block'}const d=$('#rechAct');if(d)d.hidden=false;const m=$('#rechMsg');if(m)m.textContent=''}
@@ -979,9 +988,9 @@ B('recherche.sites','Recherche sur les sites médicaux de référence',()=>{
  const li=t=>`<div class="li" style="cursor:pointer" onclick="rechGo('${t.k}')"><span class="em">${t.i}</span><span class="tx"><b>${esc(t.n)}</b><small>${esc(t.d)}</small></span><span class="go">↗</span></div>`;
  return `<div class="card sf"><h3>${T('rech.sites.h','🌐 Sites médicaux de référence')}</h3>
  <div class="lbl3">${T('rech.sites.q','Ta recherche')}</div>
- <input id="rechQ" type="search" placeholder="${esc(Tx('rech.sites.ph','Ex. : prise en charge du paludisme simple'))}" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')rechCours()">
- <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechCours()">🔍 ${T('rech.loc.btn','Dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.multi','4 sites de référence')}</button><button class="btn light" onclick="rechCopy()">📋</button></div>
- <div class="muted small" style="margin-top:8px">${T('rech.sites.open','Chaque site s’ouvre dans ton navigateur avec ta recherche déjà écrite. Il faut Internet.')}</div>
+ <input id="rechQ" type="search" placeholder="${esc(Tx('rech.sites.ph','Ex. : prise en charge du paludisme simple'))}" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')rechTout()">
+ <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechTout()">🚀 ${T('rech.tout','Tout ouvrir')}</button><button class="btn light" onclick="rechCours()">🔍 ${T('rech.loc.btn','Dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.multi','4 sites')}</button><button class="btn light" onclick="rechCopy()">📋</button></div>
+ <div class="muted small" style="margin-top:8px">${T('rech.sites.open','Entrée ou 🚀 : cours, 4 sites de référence et 3 IA gratuites s’ouvrent en même temps avec ta recherche déjà écrite. Il faut Internet pour les sites et les IA.')}</div>
  <div class="secT">${T('rech.grp.ref','SITES DE RÉFÉRENCE')}<span class="ln"></span></div>
  ${RECH_SITES.map(li).join('')}
  <div class="secT">${T('rech.grp.dict','DICTIONNAIRES & ENCYCLOPÉDIES')}<span class="ln"></span></div>
@@ -1010,7 +1019,7 @@ B('recherche.photo','Photo : identifier et approfondir',()=>{
  <div class="lbl3" style="margin-top:10px">${T('rech.ph.ctx','Décris la photo : symptômes, contexte, question précise')}</div>
  <textarea id="rechCtx" rows="3" placeholder="${esc(Tx('rech.ph.ctxph','Ex. : plaie au tibia avec rougeur et chaleur, quelle conduite à tenir ?'))}" style="width:100%"></textarea>
  <div class="gschips" style="margin-top:8px">${[['conduite à tenir','🩺'],['définition','📖'],['traitement','💊'],['posologie','💉'],['diagnostic','🔬'],['prévention','🛡️']].map(([k,e])=>`<button onclick="rechCtxAdd(${jsq(k)})">${e} ${esc(k)}</button>`).join('')}</div>
- <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechCours()">🔍 ${T('rech.ph.loc','Chercher dans mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.ph.web','Sites de référence')}</button><button class="btn light" onclick="rechIaAll()">🤖 ${T('rech.ph.ia','Demander aux IA')}</button></div>
+ <div class="row2" style="margin-top:8px"><button class="btn coral" onclick="rechTout()">🚀 ${T('rech.ph.tout','Tout ouvrir')}</button><button class="btn light" onclick="rechCours()">🔍 ${T('rech.ph.loc','Mes cours')}</button><button class="btn light" onclick="rechWebAll()">🌐 ${T('rech.ph.web','Sites')}</button><button class="btn light" onclick="rechIaAll()">🤖 ${T('rech.ph.ia','IA')}</button></div>
  <div class="muted small" style="margin-top:6px" id="rechMsg"></div></div>`});
 B('home.recherche','Onglet Recherche & analyse',()=>{
  return `<div class="card sf"><h3>${T('home.rech.h','🔎 Recherche & analyse médicale')}</h3>
