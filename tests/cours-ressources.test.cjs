@@ -12,7 +12,7 @@ vm.runInNewContext(read('resource-map.js').toString(), {window});
 test('les index des cours et images sont présents et indépendants des annonces de version', () => {
   assert.equal(Object.keys(window.__IMGF).length, 1115);
   assert.equal(Object.keys(window.__MATF).length, 28);
-  assert.equal(Object.keys(window.__APPF).length, 80);
+  assert.equal(Object.keys(window.__APPF).length, 81);
   assert.ok(!read('resource-map.js').toString().includes('__REL'));
   const html = read('index.html').toString();
   assert.ok(html.indexOf('src="resource-map.js?') < html.indexOf('src="engine.js?'));

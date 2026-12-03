@@ -1,10 +1,14 @@
 {
- "v": "fm20261201f",
- "date": "2026-12-02",
+ "v": "fm20261203a",
+ "date": "2026-12-03",
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "📊 Tableau de bord des correcteurs · 🆕 questions pas encore vues · liens de composition renforcés"
+   "t": "Nouveaux sujets corrigés : Partiel L1 de Korhogo · Techniques de laboratoire (50 questions)"
+  },
+  {
+   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+   "m": "xmvkq4zed"
   }
  ],
  "mats": {
@@ -114,6 +118,19 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261203a",
+   "date": "2026-12-03",
+   "notes": [
+    {
+     "t": "Nouveaux sujets corrigés : Partiel L1 de Korhogo · Techniques de laboratoire (50 questions)"
+    },
+    {
+     "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "fm20261201f",
    "date": "2026-12-02",
