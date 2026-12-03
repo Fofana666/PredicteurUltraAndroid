@@ -1,0 +1,153 @@
+{
+ "titre": "Évaluation 1AFP1203 : Maladies infectieuses et parasitaires (Version B)",
+ "session": "EVAL",
+ "annee": 2026,
+ "nq": 50,
+ "nsuj": 1,
+ "antenne": { "name": "ÉVALUATION 1AFP1203 (MIP)", "slug": "mip-1afp1203" },
+ "sujet": {
+  "name": "MALADIES INFECTIEUSES ET PARASITAIRES (VERSION B)",
+  "slug": "mip-vb",
+  "matiere": "Maladies infectieuses et parasitaires",
+  "source": "Évaluation de 1AFP1203 : Maladies infectieuses et parasitaires (VERSION B)"
+ },
+ "consignes": [
+  "Pour les questions QCD, cochez sur la grille, la lettre A si vous estimez que la proposition est VRAIE ou la lettre B si vous estimez qu'elle est fausse.",
+  "Pour les QCM, cochez sur la grille la ou les lettres correspondant à la ou aux réponses justes.",
+  "Pénalité QCD : Réponse fausse = -1 ; sans réponse = 0 ; réponse juste = 1.",
+  "Pénalité QCM : Réponse fausse = 0 ; sans réponse = 0 ; réponse juste = 1.",
+  "Aucun document, ni ordinateur, ni téléphone n'est autorisé."
+ ],
+ "casClinique": "Cas clinique : Vous êtes à la maison chez vous et votre voisin vient vous voir avec son fils petit KOFFI de 10 ans qui se plaint de céphalées, courbatures, vomissements passagers, température 39°8C. Vous faites le TDR du paludisme qui est positif. L'enfant pèse 20 kg.",
+ "questions": [
+  { "num": 1, "type": "QCD", "text": "Selon les directives nationales de prise en charge du paludisme l'ictère représente un signe de paludisme grave.", "answerLetters": ["A"], "explanation": "VRAI. Selon les directives nationales de prise en charge du paludisme, l'ictère (jaunisse) fait partie des signes de paludisme grave : il impose l'hospitalisation et le traitement par voie injectable." },
+  { "num": 2, "type": "QCD", "text": "Concernant le paludisme grave, l'Artéméther injectable s'administre à la posologie de 2.4mg/kg le 1er jour puis H10 H12 H24 puis 2.4mg les jours suivants du 2ème au 7ème jour.", "answerLetters": ["A"], "explanation": "VRAI. C'est le protocole des dérivés de l'artémisinine injectables enseigné par les directives nationales : 2,4 mg/kg le 1er jour avec injections répétées à H0 puis H12 et H24, puis 2,4 mg/kg une fois par jour du 2ème au 7ème jour, avec relais oral dès que le patient peut s'alimenter." },
+  { "num": 3, "type": "QCD", "text": "L'anophèle femelle pique le jour comme la nuit.", "answerLetters": ["B"], "explanation": "FAUX. L'anophèle femelle est un moustique nocturne : elle pique la nuit (surtout entre 22 h et 6 h). C'est pourquoi la moustiquaire imprégnée, utilisée pendant le sommeil, est le principal moyen de prévention individuel." },
+  { "num": 4, "type": "QCD", "text": "Les complications de la fièvre typhoïde surviennent au troisième septénaire de la maladie.", "answerLetters": ["A"], "explanation": "VRAI. Les complications de la fièvre typhoïde (perforation intestinale, hémorragie digestive, myocardite, cholécystite...) surviennent classiquement au cours du 3ème septénaire, au stade de la maladie constituée." },
+  { "num": 5, "type": "QCD", "text": "La transmission directe interhumaine se fait exclusivement par voie aérienne.", "answerLetters": ["B"], "explanation": "FAUX. La transmission directe interhumaine ne se limite pas à la voie aérienne : elle se fait aussi par contact (peau, muqueuses, rapports sexuels), par voie transplacentaire (de la mère à l'enfant) et par voie sanguine (transfusion, aiguilles souillées)." },
+  { "num": 6, "type": "QCD", "text": "L'incubation est le temps qui s'écoule entre le jour de la pénétration du germe dans l'organisme au jour où se manifestent les premiers signes de la maladie", "answerLetters": ["A"], "explanation": "VRAI. C'est la définition exacte de l'incubation : période qui s'étend du jour de la pénétration du germe dans l'organisme au jour où se manifestent les premiers signes de la maladie." },
+  { "num": 7, "type": "QCD", "text": "L'invasion est la période où apparaissent les premiers signes de la maladie.", "answerLetters": ["A"], "explanation": "VRAI. La phase d'invasion suit l'incubation : c'est la période où apparaissent les premiers signes de la maladie (fièvre, céphalées, malaise général...), encore non spécifiques." },
+  { "num": 8, "type": "QCD", "text": "Le patient souffrant de la varicelle peut transmettre le zona à une personne saine", "answerLetters": ["B"], "explanation": "FAUX. Le malade atteint de varicelle transmet le virus de la varicelle (VZV) : la personne saine contaminée développe une VARICELLE, jamais un zona. Le zona est une réactivation du virus resté dormant chez une personne déjà infectée." },
+  { "num": 9, "type": "QCD", "text": "La méningite purulente se transmet exclusivement par voie aérienne", "answerLetters": ["A"], "explanation": "VRAI. Les germes des méningites purulentes (méningocoque, pneumocoque, Haemophilus influenzae) habitent le rhinopharynx : leur transmission se fait exclusivement par voie aérienne, par les gouttelettes de salive (gouttelettes de Pfeiffer)." },
+  { "num": 10, "type": "QCD", "text": "Le vaccin contre les oreillons protège l'individu pour 3 ans.", "answerLetters": ["A"], "explanation": "VRAI. D'après le cours, la protection conférée par le vaccin contre les oreillons est estimée à 3 ans." },
+  { "num": 11, "type": "QCD", "text": "Le Typhos apparait au premier septénaire de la Fièvre Typhoïde", "answerLetters": ["B"], "explanation": "FAUX. Le « typhos » (état typhoïde : obnubilation, prostration, torpeur, langue saburrale) apparaît au 2ème septénaire, au stade de la maladie constituée. Le 1er septénaire est la phase d'invasion." },
+  { "num": 12, "type": "QCD", "text": "En Côte d'Ivoire, le traitement de deuxième intention du paludisme se fait avec la Quinine orale à la posologie de 25mg/kg/jour pendant 5 à 7 jours.", "answerLetters": ["A"], "explanation": "VRAI. En Côte d'Ivoire, après échec du traitement de première intention (ACTA), le traitement de deuxième intention du paludisme simple est la quinine orale : 25 mg/kg/jour pendant 5 à 7 jours." },
+  { "num": 13, "type": "QCD", "text": "BIBA pèse 63 Kg, elle est enceinte de 12 semaines et présente des vomissements à répétition, T=40°C, TDR positif Vous affirmez que BIBA fait un paludisme grave.", "answerLetters": ["A"], "explanation": "VRAI. BIBA cumule des critères de gravité : vomissements à répétition (qui empêchent le traitement oral), hyperthermie à 40 °C et grossesse. Le TDR positif confirme le paludisme : il s'agit d'un paludisme grave, qui exige l'hospitalisation et le traitement injectable." },
+  { "num": 14, "type": "QCD", "text": "La zona est maladie infectieuse et contagieuse à déclaration obligatoire.", "answerLetters": ["B"], "explanation": "FAUX. La zona est contagieuse (le contact avec ses lésions peut provoquer une varicelle chez une personne non immunisée), mais elle ne figure pas sur la liste des maladies à déclaration obligatoire." },
+  { "num": 15, "type": "QCM", "text": "indiquez la définition de L'infection parmi ces propositions :", "options": [
+    { "letter": "A", "text": "L'ensemble des manifestations cliniques résultant de la pénétration des micro-organismes pathogènes vivant dans l'organisme humain." },
+    { "letter": "B", "text": "L'ensemble des manifestations cliniques et biologiques résultant de la pénétration des micro-organismes pathogènes vivant dans l'organisme humain." },
+    { "letter": "C", "text": "L'ensemble des manifestations biologiques résultant de la pénétration des micro-organismes pathogènes vivant dans l'organisme humain." } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "L'infection est l'ensemble des manifestations CLINIQUES ET BIOLOGIQUES résultant de la pénétration des micro-organismes pathogènes vivant dans l'organisme humain. Les propositions A et C sont incomplètes (chacune ne cite qu'un seul type de manifestations)." },
+  { "num": 16, "type": "QCM", "text": "indiquez les 2 agents responsables des maladies infectieuses parmi ces propositions", "options": [
+    { "letter": "A", "text": "les virus" }, { "letter": "B", "text": "les mouches" }, { "letter": "C", "text": "les mycoses" }, { "letter": "D", "text": "les moustiques" }, { "letter": "E", "text": "les parasites" } ],
+   "multi": true, "answerLetters": ["A", "E"], "explanation": "Les AGENTS responsables des maladies infectieuses sont les virus et les parasites. Les mouches (B) et les moustiques (D) sont des VECTEURS, et « les mycoses » (C) désignent les MALADIES provoquées par les champignons, pas les agents eux-mêmes." },
+  { "num": 17, "type": "QCM", "text": "indiquez la définition de La virulence parmi ces propositions", "options": [
+    { "letter": "A", "text": "résister à la phagocytose." }, { "letter": "B", "text": "se multiplier dans l'organisme" }, { "letter": "C", "text": "se multiplier et à résister à la phagocytose." } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "La virulence est la capacité du germe à SE MULTIPLIER dans l'organisme ET À RÉSISTER à la phagocytose. Les propositions A et B ne citent chacune qu'un seul des deux éléments." },
+  { "num": 18, "type": "QCM", "text": "parmi ces produits contaminants, relève deux qui peuvent être responsables de la fièvre typhoïde :", "options": [
+    { "letter": "A", "text": "les selles des animaux ;" }, { "letter": "B", "text": "les selles de l'homme" }, { "letter": "C", "text": "les urines" }, { "letter": "D", "text": "le sang" }, { "letter": "E", "text": "les expectorations" } ],
+   "multi": true, "answerLetters": ["B", "C"], "explanation": "Le bacille d'Eberth est excrété par l'homme dans les SELLES et les URINES : ces deux produits contaminent les aliments et l'eau et peuvent être responsables de la fièvre typhoïde." },
+  { "num": 19, "type": "QCM", "text": "choisissez dans l'ordre chronologique la proposition correcte de l'évolution d'une maladie infectieuse dans cette liste", "options": [
+    { "letter": "A", "text": "invasion, l'incubation et la phase d'état" }, { "letter": "B", "text": "la phase d'état, l'invasion et l'incubation" }, { "letter": "C", "text": "l'incubation, l'invasion et la phase d'état" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "L'ordre chronologique de l'évolution d'une maladie infectieuse est : incubation → invasion → phase d'état." },
+  { "num": 20, "type": "QCM", "text": "indiquez La Période d'Etat d'une maladie infectieuse dans cette liste", "options": [
+    { "letter": "A", "text": "la période de la maladie entièrement constituée où les signes de la maladie sont présents" },
+    { "letter": "B", "text": "le début de la maladie, marqué par les 1ers symptômes de la maladie." },
+    { "letter": "C", "text": "la période qui s'étend du jour de la pénétration du germe dans l'organisme au jour où se manifestent les premiers signes de la maladie." } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "La période d'état est celle de la maladie entièrement constituée : tous les signes de la maladie sont présents. La proposition B décrit la phase d'invasion et la proposition C décrit l'incubation." },
+  { "num": 21, "type": "QCM", "text": "indiquez la définition de L'incubation d'une maladie infectieuses dans cette liste", "options": [
+    { "letter": "A", "text": "La période qui s'étend au jour de la pénétration du germe dans l'organisme au jour où se manifestent les signes de la maladie" },
+    { "letter": "B", "text": "La période qui s'étend du jour de la pénétration du germe dans l'organisme au jour où se manifestent les premiers signes de la maladie" },
+    { "letter": "C", "text": "La période où les signes sont présents" },
+    { "letter": "D", "text": "Le début de la maladie" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "L'incubation s'étend DU jour de la pénétration du germe AU jour où se manifestent les PREMIERS signes de la maladie (proposition B, complète et correctement formulée)." },
+  { "num": 22, "type": "QCM", "text": "indiquez La Complication cardio-vasculaires de la fièvre typhoïde dans ces propositions:", "options": [
+    { "letter": "A", "text": "Une myocardite" }, { "letter": "B", "text": "Une cholécystite" }, { "letter": "C", "text": "Une phlébite" }, { "letter": "D", "text": "Une Rectorragie" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "La complication cardio-vasculaire classique de la fièvre typhoïde est la MYOCARDITE. La cholécystite (B) et la rectorragie (D) sont des complications digestives ; la phlébite (C) est une complication thrombo-embolique." },
+  { "num": 23, "type": "QCM", "text": "La Prophylaxie individuelle de la fièvre typhoïde repose sur quelle proposition ?", "options": [
+    { "letter": "A", "text": "Le Lavage les mains 3 fois par jour" }, { "letter": "B", "text": "La construction, l'utilisation et l'entretien de latrines" }, { "letter": "C", "text": "L'assainissement du milieu" }, { "letter": "D", "text": "Lavage des légumes et fruits consommés crus" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "La prophylaxie INDIVIDUELLE repose sur l'hygiène personnelle : lavage des mains avant chaque repas et après usage des latrines (soit environ 3 fois par jour pour les 3 repas). Les propositions B et C relèvent de la prophylaxie COLLECTIVE ; le lavage des légumes et fruits crus (D) est aussi une mesure individuelle, mais la mesure de référence attendue ici est le lavage des mains." },
+  { "num": 24, "type": "QCM", "text": "La Prophylaxie collective de la fièvre typhoïde repose sur la lutte contre le péril fécal par quel moyen parmi ces propositions ?", "options": [
+    { "letter": "A", "text": "Lavage des mains avant chaque repas" }, { "letter": "B", "text": "La construction, l'utilisation et l'entretien de latrines" }, { "letter": "C", "text": "L'assainissement du milieu" }, { "letter": "D", "text": "Lavage des légumes et les fruits consommés crus" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "La prophylaxie COLLECTIVE repose sur la lutte contre le péril fécal, dont le moyen direct est la construction, l'utilisation et l'entretien des LATRINES (élimination hygiénique des excrétas). Les lavages des mains (A) et des légumes/fruits (D) sont des mesures individuelles." },
+  { "num": 25, "type": "QCM", "text": "indiquez La période d'incubation de la fièvre typhoïde parmi ces propositions", "options": [
+    { "letter": "A", "text": "7 à 15 jours" }, { "letter": "B", "text": "15 à 21 jours" }, { "letter": "C", "text": "3 à 10 jours" }, { "letter": "D", "text": "4 à 7 jours" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "La période d'incubation de la fièvre typhoïde est de 7 à 15 jours (en moyenne une dizaine de jours)." },
+  { "num": 26, "type": "QCM", "text": "Ces signes suivants sont ceux de la fièvre typhoïde chez l'adulte, sauf deux, lesquels ?", "options": [
+    { "letter": "A", "text": "Température élevée" }, { "letter": "B", "text": "vomissements" }, { "letter": "C", "text": "céphalées" }, { "letter": "D", "text": "épistaxis" }, { "letter": "E", "text": "insomnie" }, { "letter": "F", "text": "convulsion" } ],
+   "multi": true, "answerLetters": ["B", "F"], "explanation": "Chez l'ADULTE, les signes de la fièvre typhoïde sont : température élevée (montée en escargot), céphalées, insomnie, épistaxis, constipation... Les VOMISSEMENTS et les CONVULSIONS (comme la diarrhée) sont des signes observés chez l'ENFANT, pas chez l'adulte." },
+  { "num": 27, "type": "QCM", "text": "indiquez Le signe pathognomonique de la fièvre typhoïde parmi ces prropositions", "options": [
+    { "letter": "A", "text": "Le vertige" }, { "letter": "B", "text": "L'insomnie" }, { "letter": "C", "text": "Les céphalées" }, { "letter": "D", "text": "La dissociation du pouls et la température" } ],
+   "multi": false, "answerLetters": ["D"], "explanation": "Le signe pathognomonique (spécifique) de la fièvre typhoïde est la DISSOCIATION DU POULS ET DE LA TEMPÉRATURE : le pouls reste lent alors que la fièvre est élevée." },
+  { "num": 28, "type": "QCM", "text": "Parmi ces grands groupes d'agents pathogènes, un est responsable de la sécrétion de toxine, lequel ?", "options": [
+    { "letter": "A", "text": "Virus" }, { "letter": "B", "text": "Parasites" }, { "letter": "C", "text": "Bactéries" }, { "letter": "D", "text": "Champignons" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "Ce sont les BACTÉRIES qui sécrètent des toxines (exotoxines et endotoxines) responsables des symptômes : toxine diphtérique, tétanospasmine du tétanos, choléragène du choléra..." },
+  { "num": 29, "type": "QCM", "text": "indiquez la nature du germe de La rougeole parmi ces propositions", "options": [
+    { "letter": "A", "text": "Bactérie" }, { "letter": "B", "text": "Parasite" }, { "letter": "C", "text": "Virus" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "La rougeole est due à un VIRUS : le Morbillivirus (famille des Paramyxoviridae)." },
+  { "num": 30, "type": "QCM", "text": "indiquez la nature du germe de La poliomyélite parmi ces propositions Bactérienne", "options": [
+    { "letter": "A", "text": "Parasite" }, { "letter": "B", "text": "Virus" }, { "letter": "C", "text": "champignon" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "La poliomyélite est due à un VIRUS : le poliovirus (entérovirus)." },
+  { "num": 31, "type": "QCM", "text": "Le RAA est une maladie infectieuse d'origine :", "options": [
+    { "letter": "A", "text": "Bactérienne" }, { "letter": "B", "text": "Parasitaire" }, { "letter": "C", "text": "Virale" }, { "letter": "D", "text": "Mycosique" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "Le RAA (Rhumumatisme Articulaire Aigu) est une maladie infectieuse d'origine BACTÉRIENNE : il fait suite à une infection ORL par le streptocoque bêta-hémolytique du groupe A." },
+  { "num": 32, "type": "QCM", "text": "indiquez la nature du germe bacille de Nicolaier parmi ces propositions Bactérienne", "options": [
+    { "letter": "A", "text": "Parasite" }, { "letter": "B", "text": "Virus" }, { "letter": "C", "text": "bactérie" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "Le bacille de Nicolaier (Clostridium tetani) est une BACTÉRIE : bacille Gram positif, anaérobie, sporulant." },
+  { "num": 33, "type": "QCM", "text": "indiquez l'examen biologique de certitude de la fièvre typhoïde parmi ces propositions", "options": [
+    { "letter": "A", "text": "La coproculture" }, { "letter": "B", "text": "Le sérodiagnostic de Widal et Félix" }, { "letter": "C", "text": "NFS" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "L'examen de CERTITUDE met en évidence le germe lui-même : la COPROCULTURE (comme l'hémoculture au 1er septénaire) isole le bacille d'Eberth. Le sérodiagnostic de Widal et Félix (B) n'est qu'un examen d'orientation et la NFS (C) n'est pas spécifique." },
+  { "num": 34, "type": "QCM", "text": "indiquez Le réservoir du germe responsable de la fièvre typhoïde parmi ces propositions", "options": [
+    { "letter": "A", "text": "Les légumes non lavés" }, { "letter": "B", "text": "Les aliments exposés aux mouches" }, { "letter": "C", "text": "Le porteur chronique" }, { "letter": "D", "text": "L'eau souillée" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "Le réservoir du bacille d'Eberth est l'HOMME, en particulier le PORTEUR CHRONIQUE (portage vésiculaire après la guérison) qui dissémine le germe. Les légumes non lavés, les aliments exposés aux mouches et l'eau souillée sont des VÉHICULES de contamination, pas des réservoirs." },
+  { "num": 35, "type": "QCM", "text": "indiquez le diagnostic differentiel de la rougeole dans cette liste", "options": [
+    { "letter": "A", "text": "La varicelle" }, { "letter": "B", "text": "La rubéole" }, { "letter": "C", "text": "La grippe" }, { "letter": "D", "text": "L'angine" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "Le diagnostic différentiel de la rougeole est la RUBÉOLE : les deux donnent une éruption maculeuse fébrile avec catarrhe. L'éruption de la rougeole débute derrière les oreilles et est descendante ; celle de la rubéole est plus discrète, avec des adénopathies rétro-auriculaires." },
+  { "num": 36, "type": "QCM", "text": "indiquez la conséquence de la Déshydratation moyenne dans cette liste", "options": [
+    { "letter": "A", "text": "la perte hydrique est < 5% du poids corporel." }, { "letter": "B", "text": "une perte hydrique comprise entre 5% et 10% du poids corporel" }, { "letter": "C", "text": "une perte hydrique > à 10% du poids corporel." } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "La déshydratation MOYENNE correspond à une perte hydrique comprise entre 5 % et 10 % du poids corporel (moins de 5 % : légère ; plus de 10 % : sévère)." },
+  { "num": 37, "type": "QCM", "text": "indiquez parmi ces propositions celle qui répond à la survenue du tétanos", "options": [
+    { "letter": "A", "text": "Deux conditions" }, { "letter": "B", "text": "trois conditions" }, { "letter": "C", "text": "quatre conditions" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "La survenue du tétanos exige la réunion de TROIS CONDITIONS : l'existence d'une porte d'entrée, la contamination de cette porte d'entrée par les spores du bacille de Nicolaier, et l'absence de vaccination efficace." },
+  { "num": 38, "type": "QCM", "text": "Pour qu'il y ait tétanos une des conditions ci-après n'en fait pas partie. Laquelle ?", "options": [
+    { "letter": "A", "text": "L'existence d'une porte d'entrée" }, { "letter": "B", "text": "L'accouchement à domicile" }, { "letter": "C", "text": "L'absence de vaccination efficace" }, { "letter": "D", "text": "La contamination de la porte d'entrée par les spores de Clostridium tétani" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "Les trois conditions du tétanos sont : l'existence d'une porte d'entrée (A), la contamination de la porte d'entrée par les spores de Clostridium tetani (D) et l'absence de vaccination efficace (C). L'ACCOUCHEMENT À DOMICILE (B) n'est pas une condition en soi : c'est une circonstance qui peut fournir une porte d'entrée (section du cordon dans de mauvaises conditions d'hygiène)." },
+  { "num": 39, "type": "QCM", "text": "Le virus de la rougeole se transmet par les éléments suivants sauf un, lequel ?", "options": [
+    { "letter": "A", "text": "les gouttelettes de salive émises par la toux dans l'air." }, { "letter": "B", "text": "les urines émises dans les toilettes" }, { "letter": "C", "text": "par contact direct avec les sécrétions du nez des personnes infectées." }, { "letter": "D", "text": "par contact direct avec les sécrétions de la gorge des personnes infectées." } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "La rougeole se transmet par les gouttelettes de salive émises par la toux (A) et par contact direct avec les sécrétions du nez (C) et de la gorge (D) des personnes infectées. Les URINES (B) ne transmettent pas la rougeole." },
+  { "num": 40, "type": "QCM", "text": "La chronologie de l'apparition de l'éruption de la rougeole est descendante", "options": [
+    { "letter": "A", "text": "De la tête aux pieds." }, { "letter": "B", "text": "Du thorax aux pieds" }, { "letter": "C", "text": "De l'abdomen aux pieds" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "L'éruption de la rougeole est DESCENDANTE : elle débute derrière les oreilles puis descend du visage vers le tronc et les membres, de la TÊTE AUX PIEDS." },
+  { "num": 41, "type": "QCM", "text": "Choisissez le couple (agent pathogène ; maladie) correspondant à la bonne réponse", "options": [
+    { "letter": "A", "text": "(Bacille de Bordet-Gengou ; Diphtérie)" }, { "letter": "B", "text": "(Bordetella pertussis ; Rougeole)" }, { "letter": "C", "text": "(Bacille de Nicolaier ; Choléra)" }, { "letter": "D", "text": "(Bacille d'Eberth ; Fièvre typhoïde)" } ],
+   "multi": false, "answerLetters": ["D"], "explanation": "Le Bacille d'Eberth (Salmonella typhi) est l'agent de la FIÈVRE TYPHOÏDE. Le bacille de Bordet-Gengou et Bordetella pertussis sont les agents de la coqueluche ; le bacille de Nicolaier est l'agent du tétanos (pas du choléra)." },
+  { "num": 42, "type": "QCM", "text": "Choisissez le couple (agent pathogène ; maladie) correspondant à la bonne réponse", "options": [
+    { "letter": "A", "text": "(streptocoque beta hémolytique du groupe A ; Angine à fausses membranes)" }, { "letter": "B", "text": "(Bacille d'Eberth) ; Tétanos)" }, { "letter": "C", "text": "(Virus paramyxovirus ; Zona)" }, { "letter": "D", "text": "(Morbillivirus ; Rougeole)" } ],
+   "multi": false, "answerLetters": ["D"], "explanation": "Le Morbillivirus est l'agent de la ROUGEOLE. Le streptocoque bêta-hémolytique du groupe A donne une angine érythémato-pultacée (les angines à fausses membranes sont dues au bacille de Löffler, agent de la diphtérie) ; le bacille d'Eberth donne la fièvre typhoïde (pas le tétanos) ; le zona est dû au VZV, un Herpèsvirus (pas un paramyxovirus)." },
+  { "num": 43, "type": "QCM", "text": "indiquez L'âge de prédilection de l'apparition de la maladie de Bouillaud parmi ces propositions", "options": [
+    { "letter": "A", "text": "5 à 15 ans" }, { "letter": "B", "text": "15 à 20 ans" }, { "letter": "C", "text": "3 à 5 ans" }, { "letter": "D", "text": "0 à 5 ans" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "La maladie de Bouillaud (atteinte cardiaque du RAA) apparaît avec prédilection entre 5 et 15 ans, l'âge des angines à streptocoque répétées." },
+  { "num": 44, "type": "QCM", "text": "indiquez Le germe responsable du RAA parmi ces propositions", "options": [
+    { "letter": "A", "text": "le staphylocoque" }, { "letter": "B", "text": "le streptocoque" }, { "letter": "C", "text": "le clamdyiae" }, { "letter": "D", "text": "certains virus" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "Le germe responsable du RAA est le STREPTOCOQUE (bêta-hémolytique du groupe A), à la suite d'une infection ORL." },
+  { "num": 45, "type": "QCM", "text": "La diphtérie présente une fausse membrane avec des caractéristiques suivantes sauf une. Laquelle ?", "options": [
+    { "letter": "A", "text": "cunéouse" }, { "letter": "B", "text": "reproductive" }, { "letter": "C", "text": "extensible" }, { "letter": "D", "text": "indolore" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "Les caractères de la fausse membrane diphtérique : blanchâtre, adhérente, EXTENSIBLE (elle s'étend des amygdales au pharynx et au larynx), INDOLORE et REPRODUCTIVE (elle se reforme après ablation). « Cunéouse » (en forme de coin) n'est pas un de ses caractères." },
+  { "num": 46, "type": "QCM", "text": "La période d'incubation de la varicelle est en moyenne", "options": [
+    { "letter": "A", "text": "14 jours" }, { "letter": "B", "text": "5 jours" }, { "letter": "C", "text": "30 jours" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "La période d'incubation de la varicelle est en moyenne de 14 jours (extrêmes 10 à 21 jours)." },
+  { "num": 47, "type": "CAS_CLINIQUE", "text": "indiquez Le réservoir de germe du paludisme parmi ces propositions", "options": [
+    { "letter": "A", "text": "L'anophèle femelle" }, { "letter": "B", "text": "L'homme" }, { "letter": "C", "text": "L'eau stagnante" } ],
+   "multi": false, "answerLetters": ["B"], "explanation": "Le réservoir du plasmodium est l'HOMME (malade ou porteur sain). L'anophèle femelle (A) est le VECTEUR et l'eau stagnante (C) est le gîte larvaire, le lieu de reproduction du moustique." },
+  { "num": 48, "type": "CAS_CLINIQUE", "text": "indiquez La contamination interhumaine directe du paludisme parmi ces propositions", "options": [
+    { "letter": "A", "text": "D'homme à homme" }, { "letter": "B", "text": "De l'animal à l'homme" }, { "letter": "C", "text": "De la mère à son fœtus" }, { "letter": "D", "text": "De l'anophèle femelle à l'homme" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "La contamination interhumaine DIRECTE du paludisme se fait de la MÈRE À SON FŒTUS (voie transplacentaire). La transmission habituelle (homme → anophèle → homme) est indirecte car elle passe par le vecteur." },
+  { "num": 49, "type": "CAS_CLINIQUE", "text": "Parmi ces examens biologiques, un n'est pas indispensable pour le diagnostic du paludisme. Lequel ?", "options": [
+    { "letter": "A", "text": "NFS" }, { "letter": "B", "text": "TDR" }, { "letter": "C", "text": "GES/F" } ],
+   "multi": false, "answerLetters": ["A"], "explanation": "Les examens indispensables au diagnostic du paludisme sont le TDR (test de diagnostic rapide) et la GES/F (goutte épaisse et frottis mince), qui mettent en évidence le parasite. La NFS (A) est un examen d'accompagnement (anémie, thrombopénie) : elle n'est pas indispensable au diagnostic." },
+  { "num": 50, "type": "CAS_CLINIQUE", "text": "Vous disposez les différentes présentations d'antipaludique (Artesunate+ Amodiaquine) ci-après. Laquelle correspond au traitement de petit KOFFI ?", "options": [
+    { "letter": "A", "text": "40 mg/100 mg boite de 6 comprimés" }, { "letter": "B", "text": "20 mg /50 mg boite de 6 comprimés" }, { "letter": "C", "text": "80 mg /200 mg boite de 6 comprimés" }, { "letter": "D", "text": "60 mg/150 mg boite de 6 comprimés" } ],
+   "multi": false, "answerLetters": ["C"], "explanation": "À 20 kg, la dose journalière est de 80 mg d'artésunate + 200 mg d'amodiaquine (artésunate 4 mg/kg + amodiaquine 10 mg/kg), soit 1 comprimé de 80 mg/200 mg par jour pendant 3 jours. Chaque présentation correspond à une tranche de poids : 20/50 (5 kg), 40/100 (10 kg), 60/150 (15 kg), 80/200 (20 kg)." }
+ ]
+}
