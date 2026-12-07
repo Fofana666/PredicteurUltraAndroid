@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi — Atelier SIGNAL</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+    <a class="btn btn--petit btn--fantome" href="index.html">Retour au site</a>
+  </div>
+</header>
+<main class="section">
+  <div class="conteneur" style="max-width:760px">
+    <p class="eyebrow">Espace de suivi</p>
+    <h1 style="font-size:clamp(28px,4vw,42px)">Où en est ma demande ?</h1>
+    <p class="lead">Ce lien est personnel : il contient une clé de suivi. Ne le partagez pas publiquement.</p>
+    <div class="panneau mt-3" aria-live="polite">
+      <div class="alerte" id="alerte" role="alert"></div>
+      <div id="contenu"><p class="note-petite">Chargement…</p></div>
+    </div>
+    <div class="panneau mt-2">
+      <h3 style="font-size:16px">Statuts possibles</h3>
+      <div class="rangee">
+        <span class="etat-badge etat-badge--nouveau">Nouveau</span>
+        <span class="etat-badge etat-badge--contacte">Contacté</span>
+        <span class="etat-badge etat-badge--devis_envoye">Devis envoyé</span>
+        <span class="etat-badge etat-badge--gagne">Gagné</span>
+        <span class="etat-badge etat-badge--en_production">En production</span>
+        <span class="etat-badge etat-badge--livree">Livré</span>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="pied"><div class="conteneur pied__bas" style="margin-top:0;border-top:0">
+  <span>© <span id="annee"></span> Atelier SIGNAL</span>
+  <span><a href="confidentialite.html">Confidentialité</a></span>
+</div></footer>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var ref = params.get('ref') || params.get('commande') || '';
+  var cle = params.get('k') || '';
+  var alerte = document.getElementById('alerte');
+  var contenu = document.getElementById('contenu');
+  document.getElementById('annee').textContent = new Date().getFullYear();
+  function echapper(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f/g, ' ') + ' FCFA'; }
+
+  if (!ref || !cle) {
+    alerte.textContent = 'Lien incomplet : le numéro et la clé de suivi sont nécessaires.';
+    return;
+  }
+
+  var url = (ref.indexOf('CMD-') === 0 || ref.indexOf('SHP-') === 0)
+    ? '/api/commandes/' + encodeURIComponent(ref) + '?k=' + encodeURIComponent(cle)
+    : '/api/demandes/' + encodeURIComponent(ref) + '?k=' + encodeURIComponent(cle);
+
+  fetch(url).then(function (r) {
+    return r.json().then(function (c) { if (!r.ok) throw new Error(c.erreur || 'Erreur ' + r.status); return c; });
+  }).then(function (donnees) {
+    if (donnees.demande) {
+      var d = donnees.demande;
+      contenu.innerHTML = '<h2 style="font-size:22px;margin-bottom:6px">Demande ' + echapper(d.ref) + '</h2>' +
+        '<p class="note-petite">Reçue le ' + new Date(d.createdAt).toLocaleString('fr-FR') + '</p>' +
+        '<p><span class="etat-badge etat-badge--' + echapper(d.statut) + '">' + echapper(d.statut.replace('_', ' ')) + '</span></p>' +
+        (d.montantDevisHT ? '<div class="recap__ligne"><span>Montant du devis</span><span>' + fmt(d.montantDevisHT) + ' HT</span></div>' : '') +
+        '<p class="note-petite">Rappel sous 24 h ouvrées. Une question ? Écrivez-nous sur WhatsApp en précisant la référence ' + echapper(d.ref) + '.</p>';
+    } else if (donnees.commande) {
+      var c = donnees.commande;
+      contenu.innerHTML = '<h2 style="font-size:22px;margin-bottom:6px">Commande ' + echapper(c.numero) + '</h2>' +
+        '<p class="note-petite">Passée le ' + new Date(c.createdAt).toLocaleString('fr-FR') + '</p>' +
+        '<p><span class="etat-badge etat-badge--' + echapper(c.statut) + '">' + echapper(c.statut.replace(/_/g, ' ')) + '</span></p>' +
+        '<div class="recap">' + c.lignes.map(function (l) {
+          return '<div class="recap__ligne"><span>' + echapper(l.nom) + '<br><small>' + echapper(l.variante) + ' × ' + l.quantite + '</small></span><span>' + fmt(l.prixTTCUnitaire * l.quantite) + '</span></div>';
+        }).join('') +
+        '<div class="recap__ligne"><span>Livraison</span><span>' + echapper(c.livraison) + '</span></div>' +
+        '<div class="recap__ligne recap__ligne--total"><span>Total TTC</span><span>' + fmt(c.totalTTC) + '</span></div></div>' +
+        '<p class="note-petite">Délai estimé : ' + c.delaiJours + ' jour(s) ouvrés après validation de la maquette.</p>';
+    } else {
+      contenu.innerHTML = '<p>Rien à afficher pour ce lien.</p>';
+    }
+  }).catch(function (e) {
+    alerte.textContent = e.message;
+  });
+})();
+</script>
+</body>
+</html>

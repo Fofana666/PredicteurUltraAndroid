@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander — Atelier SIGNAL</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .etapes-livraison { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px; }
+  .etape-livraison { font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; background:#e6e0d2; color:#57523f; }
+  .etape-livraison.actif { background:var(--encre); color:var(--papier); }
+  .recommandations { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:900px){ .recommandations{grid-template-columns:1fr;} }
+  .reco { background:var(--papier); border:1px solid var(--bord); border-radius:8px; padding:16px; }
+  .reco strong { display:block; font-size:16px; margin-bottom:4px; }
+  .reco p { font-size:13px; color:#56534a; margin-bottom:10px; }
+  .reco span { font-size:12px; color:var(--verre, #0d6b52); font-weight:700; }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+    <a class="btn btn--petit btn--fantome" href="boutique.html">← Retour à la boutique</a>
+  </div>
+</header>
+
+<main class="section">
+  <div class="conteneur">
+    <div class="etapes-livraison">
+      <span class="etape-livraison" id="e1">1. Maquette validée</span>
+      <span class="etape-livraison actif" id="e2">2. Paiement & livraison</span>
+      <span class="etape-livraison" id="e3">3. Production</span>
+      <span class="etape-livraison" id="e4">4. Pose ou remise</span>
+    </div>
+
+    <div class="deux-colonnes">
+      <div>
+        <p class="eyebrow">Finaliser</p>
+        <h1 style="font-size:clamp(26px,3.4vw,40px)">Vos coordonnées et votre paiement.</h1>
+        <p class="lead">Vous ne payez que votre acompte de 50 % maintenant. Le solde se règle à la livraison, après contrôle de votre support.</p>
+
+        <div class="panneau mt-3">
+          <div class="alerte" id="alerte" role="alert"></div>
+          <div class="form-grille">
+            <div><label for="c-nom">Nom et prénom *</label><input id="c-nom" type="text" autocomplete="name"></div>
+            <div><label for="c-entreprise">Entreprise</label><input id="c-entreprise" type="text" autocomplete="organization"></div>
+            <div><label for="c-telephone">Téléphone / WhatsApp *</label><input id="c-telephone" type="tel" autocomplete="tel"></div>
+            <div><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
+            <div class="pleine"><label for="c-adresse">Adresse de livraison (quartier, rue, repère)</label><input id="c-adresse" type="text" autocomplete="street-address"></div>
+            <div>
+              <label for="c-zone">Zone</label>
+              <select id="c-zone"></select>
+            </div>
+            <div>
+              <label for="c-creneau">Créneau souhaité</label>
+              <select id="c-creneau">
+                <option>Peu importe, appelez-moi</option>
+                <option>Matin (8 h – 12 h)</option>
+                <option>Après-midi (12 h – 16 h)</option>
+                <option>Fin de journée (16 h – 18 h)</option>
+              </select>
+            </div>
+            <div class="pleine"><label for="c-notes">Instructions particulières</label><textarea id="c-notes" rows="2" placeholder="Portail bleu, 2e étage, présence d’un gardien…"></textarea></div>
+          </div>
+
+          <h3 class="mt-3" style="font-size:17px">Moyen de paiement</h3>
+          <div class="paiement-choix">
+            <label><input type="radio" name="paiement" value="shopify"><div><strong>Payer maintenant en ligne</strong><span>Carte bancaire, WhatsApp, mobile money — via la caisse sécurisée Shopify.</span></div></label>
+            <label><input type="radio" name="paiement" value="virement" checked><div><strong>Virement ou dépôt après confirmation</strong><span>Un conseiller vous envoie les coordonnées et confirme la maquette.</span></div></label>
+            <label><input type="radio" name="paiement" value="comptant"><div><strong>Comptant à la livraison</strong><span>Abidjan uniquement, à la remise du support.</span></div></label>
+          </div>
+          <div id="paiement-note" class="verrou-shopify"></div>
+
+          <label class="consentement mt-2"><input type="checkbox" id="c-consentement"> J’accepte les conditions de vente et l’utilisation de mes données pour traiter ma commande. *</label>
+          <button class="btn btn--jaune btn--large mt-2" type="button" id="b-payer">Confirmer et payer l’acompte</button>
+          <p class="aide">Prix calculés et vérifiés côté serveur. Acompte de 50 % TTC, solde à la livraison.</p>
+        </div>
+      </div>
+
+      <aside>
+        <div class="panneau panneau--colle">
+          <h3 style="font-size:18px">Votre commande</h3>
+          <div id="lignes-panier"></div>
+          <div class="recap" id="totaux"></div>
+          <p class="note-petite">Besoin d’un délai plus court ? <a href="index.html#devis">Passez par le configurateur</a> pour ajouter la production express (+30 %).</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section" style="padding-bottom:0">
+      <p class="eyebrow">Les clients ajoutent souvent</p>
+      <h2 style="font-size:clamp(22px,2.6vw,30px)">Trois compléments qui font vraiment la différence.</h2>
+      <div class="recommandations mt-3" id="recommandations"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="pied"><div class="conteneur pied__bas" style="margin-top:0;border-top:0">
+  <span>© <span id="annee"></span> Atelier SIGNAL</span>
+  <span><a href="confidentialite.html">Confidentialité</a> · <a href="index.html#faq">Questions fréquentes</a></span>
+</div></footer>
+
+<script src="moteur.js"></script>
+<script src="variantes.js"></script>
+<script src="assets/commander.js"></script>
+</body>
+</html>

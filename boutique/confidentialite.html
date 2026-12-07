@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentialité & données — Atelier SIGNAL</title>
+<meta name="description" content="Quelles données le site Atelier SIGNAL collecte, pourquoi, combien de temps, et comment demander leur suppression.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+    <a class="btn btn--petit btn--fantome" href="index.html">Retour au site</a>
+  </div>
+</header>
+<main class="section">
+  <div class="conteneur" style="max-width:820px">
+    <p class="eyebrow">Données personnelles</p>
+    <h1 style="font-size:clamp(28px,4vw,44px)">Ce que nous savons de vous,<br>et ce que nous n’en faisons pas.</h1>
+    <p class="lead">La collecte est réduite au strict nécessaire pour répondre à une demande de devis ou fabriquer une commande. Aucun compte client n’est créé sur ce site.</p>
+
+    <div class="panneau mt-4">
+      <h2 style="font-size:22px">Données collectées</h2>
+      <table class="tableau">
+        <thead><tr><th>Donnée</th><th>Pourquoi</th><th>Conservation</th></tr></thead>
+        <tbody>
+          <tr><td>Nom, entreprise, téléphone, e-mail</td><td>Vous rappeler et envoyer le devis</td><td>3 ans après le dernier contact</td></tr>
+          <tr><td>Adresse de livraison / ville</td><td>Livrer et chiffrer le transport</td><td>3 ans (obligations comptables si facture)</td></tr>
+          <tr><td>Contenu du devis et de la commande</td><td>Calculer le prix, produire le support</td><td>Devis brouillons : 90 jours. Commandes : durée légale</td></tr>
+          <tr><td>Panier</td><td>Garder votre sélection entre deux visites</td><td>Stocké dans votre navigateur uniquement, effaçable à tout moment</td></tr>
+        </tbody>
+      </table>
+      <p class="note-petite">Le jeton du back-office reste dans votre navigateur (session locale) et n’est jamais partagé avec des tiers.</p>
+    </div>
+
+    <div class="panneau mt-2">
+      <h2 style="font-size:22px">Aucun paiement sur ce site</h2>
+      <p>Quand le paiement en ligne est activé, le client est redirigé vers la caisse sécurisée <strong>Shopify</strong>. Les numéros de carte ou de mobile money ne transitent ni ne sont enregistrés par ce serveur. Le serveur conserve seulement l’identifiant de la commande Shopify et son montant.</p>
+    </div>
+
+    <div class="panneau mt-2">
+      <h2 style="font-size:22px">Sous-traitants techniques</h2>
+      <ul style="font-size:14.5px;line-height:1.7">
+        <li><strong>Hébergeur du site</strong> : stocke les pages et l’API.</li>
+        <li><strong>Shopify</strong> : catalogue, caisse et, si activé, e-mails de commande.</li>
+        <li><strong>WhatsApp / Meta</strong> : uniquement quand vous choisissez d’envoyer un message à l’atelier.</li>
+      </ul>
+      <p class="note-petite">Aucune revente de données. Pas de publicité ciblée, pas de traceur publicitaire sur ce site.</p>
+    </div>
+
+    <div class="panneau mt-2">
+      <h2 style="font-size:22px">Vos droits</h2>
+      <p>Vous pouvez demander l’accès, la correction ou la suppression de vos données. Écrivez à l’atelier en précisant la référence de votre demande (<code>SIG-…</code>), ou via le numéro WhatsApp affiché sur le site. Réponse sous 30 jours.</p>
+      <p>Les devis non confirmés sont automatiquement purgés après 90 jours par le serveur (<code>/api/admin/prune</code>).</p>
+    </div>
+
+    <p class="note-petite mt-4">Modèle de politique à faire relire par un conseil juridique avant publication. Les durées indiquées sont des règles prudentes, pas un avis juridique.</p>
+  </div>
+</main>
+<footer class="pied"><div class="conteneur pied__bas" style="margin-top:0;border-top:0">
+  <span>© <span id="annee"></span> Atelier SIGNAL — Abidjan, Côte d’Ivoire</span>
+  <span><a href="index.html">Site</a> · <a href="boutique.html">Boutique</a> · <a href="admin.html">Back-office</a></span>
+</div></footer>
+<script>document.getElementById('annee').textContent=new Date().getFullYear();</script>
+</body>
+</html>

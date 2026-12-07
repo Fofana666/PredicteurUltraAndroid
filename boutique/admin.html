@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back-office — Atelier SIGNAL</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .admin-local { background:#fff6d6; border:1px solid #e8cf7a; color:#5c4a00; font-size:12.5px; padding:10px 12px; border-radius:4px; margin-bottom:16px; }
+</style>
+</head>
+<body class="admin-corps">
+
+<header class="admin-entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✦</span> Atelier SIGNAL — Back-office</a>
+    <div class="admin-entete__droite">
+      <span id="etat-connexion">Non connecté</span>
+      <button class="btn btn--petit btn--fantome" style="color:var(--papier);border-color:#57544a" type="button" id="b-deconnexion">Déconnexion</button>
+    </div>
+  </div>
+</header>
+
+<main class="conteneur">
+  <div id="verrou" class="verrou">
+    <h1>Accès atelier</h1>
+    <p>Ce back-office n’est pas public. Le jeton affiché au démarrage du serveur (ou défini par <code>ADMIN_TOKEN</code>) est requis. Il reste uniquement dans ce navigateur.</p>
+    <div class="alerte" id="verrou-erreur" role="alert"></div>
+    <label for="jeton">Jeton administrateur</label>
+    <input id="jeton" type="password" autocomplete="current-password" placeholder="sig_…">
+    <button class="btn btn--jaune btn--large mt-2" type="button" id="b-connexion">Entrer</button>
+    <p class="aide mt-2">En production, placez ce back-office derrière HTTPS et un vrai fournisseur d’identité (OTP par e-mail, Google Workspace, etc.).</p>
+  </div>
+
+  <div id="application" class="masque">
+    <nav class="admin-onglets" role="tablist" aria-label="Sections du back-office">
+      <button type="button" role="tab" data-onglet="pilote" aria-selected="true">Pilotage</button>
+      <button type="button" role="tab" data-onglet="demandes" aria-selected="false">Demandes</button>
+      <button type="button" role="tab" data-onglet="devis" aria-selected="false">Devis</button>
+      <button type="button" role="tab" data-onglet="ventes" aria-selected="false">Ventes & commandes</button>
+      <button type="button" role="tab" data-onglet="fournisseurs" aria-selected="false">Fournisseurs</button>
+      <button type="button" role="tab" data-onglet="integration" aria-selected="false">Intégration</button>
+    </nav>
+    <div class="alerte" id="erreur-generale" role="alert"></div>
+    <div class="succes" id="succes-generale" role="status"></div>
+
+    <section id="vue-pilote">
+      <div class="kpi-grille" id="kpis"></div>
+      <div class="deux-colonnes">
+        <div class="carte-admin">
+          <h3>Activité récente</h3>
+          <p>Les 60 derniers événements enregistrés par le serveur.</p>
+          <ul class="journal" id="journal"></ul>
+        </div>
+        <div>
+          <div class="carte-admin">
+            <h3>Rentabilité des affaires livrées</h3>
+            <p>Calculée sur la marge réelle : vente − coût atelier − commission − transport.</p>
+            <div id="rentabilite"></div>
+          </div>
+          <div class="carte-admin">
+            <h3>Actions rapides</h3>
+            <p>Entretien des données.</p>
+            <button class="btn btn--petit btn--fantome mt-2" type="button" id="b-prune">Purger les devis brouillons de plus de 90 jours</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vue-demandes" class="masque">
+      <div class="carte-admin">
+        <h3>Demandes entrantes</h3>
+        <p>Chaque demande vient du site, d’un devis ou de la vitrine. Changer le statut alimente la relance.</p>
+        <div class="tableau-cadre"><table class="tableau" id="table-demandes"></table></div>
+      </div>
+    </section>
+
+    <section id="vue-devis" class="masque">
+      <div class="carte-admin">
+        <h3>Devis calculés</h3>
+        <p>Prix issus du moteur. Le devis reste valable 15 jours et donne un numéro de suivi au client.</p>
+        <div class="tableau-cadre"><table class="tableau" id="table-devis"></table></div>
+      </div>
+    </section>
+
+    <section id="vue-ventes" class="masque">
+      <div class="kpi-grille" id="kpis-ventes"></div>
+      <div class="carte-admin">
+        <h3>Ventes boutique & commandes Shopify</h3>
+        <p>Une vente arrive du tunnel de commande de la vitrine, ou du webhook <code>orders/create</code> de Shopify.</p>
+        <div class="tableau-cadre"><table class="tableau" id="table-ventes"></table></div>
+      </div>
+      <div class="carte-admin">
+        <h3>Transformer une demande en commande de production</h3>
+        <p>Le prix suit le devis s’il existe, sinon il est saisi. La marge est calculée à partir du coût réel.</p>
+        <form id="form-commande" class="form-grille">
+          <div>
+            <label for="c-demande">Demande</label>
+            <select id="c-demande"></select>
+          </div>
+          <div>
+            <label for="c-fournisseur">Fournisseur</label>
+            <select id="c-fournisseur"></select>
+          </div>
+          <div><label for="c-vente">Prix de vente HT</label><input id="c-vente" type="number" min="0" step="1000" placeholder="Calculé depuis le devis"></div>
+          <div><label for="c-cout">Coût fabrication HT</label><input id="c-cout" type="number" min="0" step="1000" value="0"></div>
+          <div><label for="c-commission">Commission fournisseur (%)</label><input id="c-commission" type="number" min="0" max="50" step="0.5" value="0"></div>
+          <div><label for="c-transport">Transport HT</label><input id="c-transport" type="number" min="0" step="500" value="0"></div>
+          <div class="pleine"><button class="btn btn--jaune" type="submit">Créer la commande</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="vue-fournisseurs" class="masque">
+      <div class="deux-colonnes">
+        <div class="carte-admin">
+          <h3>Ajouter un fournisseur / atelier</h3>
+          <p>Imprimeurs, sérigraphes, électriciens enseigne…</p>
+          <form id="form-fournisseur" class="form-grille">
+            <div class="pleine"><label for="f-nom">Nom *</label><input id="f-nom" required></div>
+            <div><label for="f-atelier">Quartier / atelier</label><input id="f-atelier" placeholder="Adjamé"></div>
+            <div><label for="f-contact">Contact</label><input id="f-contact" placeholder="07 00 00 00 00"></div>
+            <div><label for="f-delai">Délai moyen (jours)</label><input id="f-delai" type="number" min="0" value="3"></div>
+            <div><label for="f-note">Spécialité</label><input id="f-note" placeholder="Grand format, offset…"></div>
+            <div class="pleine"><button class="btn btn--jaune" type="submit">Ajouter</button></div>
+          </form>
+        </div>
+        <div class="carte-admin">
+          <h3>Ateliers partenaires</h3>
+          <p>Source externe de production ; chacun garde son prix et son délai.</p>
+          <div class="tableau-cadre"><table class="tableau" id="table-fournisseurs"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vue-integration" class="masque">
+      <div class="carte-admin">
+        <h3>Shopify au centre de la chaîne</h3>
+        <p>Rien à coder de votre côté : les variables d’environnement activent le pont.</p>
+        <div class="admin-local">État actuel : <strong id="etat-shopify">inconnu</strong></div>
+        <pre class="bloc-webhook">SHOPIFY_SHOP=votre-boutique.myshopify.com
+SHOPIFY_TOKEN=shpat_…            # scopes read_products, write_products, read_orders, write_draft_orders
+SHOPIFY_WEBHOOK_SECRET=…         # secret de signature du webhook orders/create
+URL_PUBLIQUE=https://votre-domaine.ci
+
+node boutique/serveur/outils/shopify.js --verifier   # produits déjà en ligne ?
+node boutique/serveur/outils/shopify.js --creer      # crée les produits manquants</pre>
+        <p class="note-petite">Le jeton n’est jamais envoyé au navigateur ni écrit dans un fichier public. Pour une production multi-utilisateurs, utilisez OAuth Shopify.</p>
+        <a class="btn btn--petit btn--fantome" href="/api/boutique" target="_blank" rel="noopener">Voir l’état de la vitrine</a>
+      </div>
+    </section>
+
+    <p class="note-petite mt-4">Données stockées dans <code>boutique/serveur/data/state.json</code> (ignoré par Git). Sauvegarde quotidienne recommandée ; en production, base de données et sauvegardes automatiques.</p>
+  </div>
+</main>
+
+<script src="moteur.js"></script>
+<script src="variantes.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

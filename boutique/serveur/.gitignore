@@ -1,0 +1,3 @@
+# Données d’exploitation : jamais dans Git.
+data/
+*.token

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier SIGNAL — Bâches, enseignes, print et stands à Abidjan</title>
+<meta name="description" content="Atelier de communication visuelle à Abidjan : bâches PVC, enseignes lumineuses, panneaux Dibond, roll-ups, stands, flyers et textiles. Prix calculés en ligne, devis en 24 h, impression et pose par nos équipes.">
+<meta name="theme-color" content="#121211">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atelier SIGNAL — Vos supports de communication, fabriqués pour vendre">
+<meta property="og:description" content="Devis instantané, impression grand format, pose et installation à Abidjan. Bâches, enseignes, print, stands.">
+<meta property="og:image" content="assets/img/hero-atelier.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121211'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23ffc400'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="#accueil"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#catalogue">Supports</a>
+      <a href="#devis">Devis instantané</a>
+      <a href="#packs">Offres</a>
+      <a href="#methode">Méthode</a>
+      <a href="#faq">FAQ</a>
+      <a href="shopify.html">Boutique</a>
+    </nav>
+    <div class="entete__actions">
+      <a class="btn btn--petit btn--fantome" href="#contact">Nous écrire</a>
+      <a class="btn btn--petit btn--jaune" href="#devis">Calculer mon devis</a>
+    </div>
+  </div>
+</header>
+
+<main id="accueil">
+
+  <!-- ================= HÉROS ================= -->
+  <section class="heros">
+    <div class="heros__fond" aria-hidden="true">
+      <img src="assets/img/hero-atelier.jpg" alt="" width="1376" height="768" fetchpriority="high">
+    </div>
+    <div class="conteneur heros__grille">
+      <div>
+        <p class="eyebrow">Atelier de communication visuelle · Abidjan</p>
+        <h1>Vos supports,<br>fabriqués pour <em>vendre</em>.</h1>
+        <p class="lead">Bâches, enseignes lumineuses, panneaux, stands, print et textiles. Un atelier unique à Abidjan, un prix calculé en ligne, une équipe qui imprime, livre et pose.</p>
+        <div class="heros__actions">
+          <a class="btn btn--jaune" href="#devis">Obtenir mon prix en 30 secondes</a>
+          <a class="btn btn--fantome" style="color:var(--papier);border-color:#57544a" href="#catalogue">Voir les supports</a>
+        </div>
+        <div class="heros__preuves">
+          <div class="heros__preuve"><strong>48 h</strong><span>délai moyen atelier</span></div>
+          <div class="heros__preuve"><strong>0 F</strong><span>création graphique offerte dès 150 000 F</span></div>
+          <div class="heros__preuve"><strong>Pose</strong><span>installation sur site incluse en option</span></div>
+        </div>
+      </div>
+
+      <div class="heros__carte">
+        <h3>Le devis qui ne se perd pas</h3>
+        <p>Votre prix est calculé par notre moteur, enregistré, et suit votre demande jusqu’à la livraison. Pas de « je te rappelle » : un numéro de suivi.</p>
+        <ol class="mini-etapes">
+          <li>Choisissez vos supports et vos quantités</li>
+          <li>Le prix s’affiche, remises de volume comprises</li>
+          <li>Vous recevez un numéro de devis et une confirmation</li>
+          <li>L’atelier vous rappelle sous 24 h ouvrées</li>
+        </ol>
+        <a class="btn btn--large" href="#devis">Calculer maintenant</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="bandeau" aria-hidden="true">
+    <div class="bandeau__piste">
+      <span>Impression grand format</span><span>Enseignes lumineuses</span><span>Bâches & vitrines</span><span>Stands d’exposition</span><span>Print & objets</span><span>Pose sur site</span><span>Identité visuelle</span>
+    </div>
+  </div>
+
+  <!-- ================= CATALOGUE ================= -->
+  <section class="section section--papier" id="catalogue">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Le catalogue</p>
+          <h2>Des supports qui font passer<br>les passants à l’action.</h2>
+        </div>
+        <p class="lead" style="max-width:38ch;margin-bottom:0">Tous les prix affichés sont des prix atelier, remises de volume automatiques. Cliquez sur un support pour le configurer.</p>
+      </div>
+
+      <div class="filtres">
+        <input type="search" id="recherche-produits" placeholder="Rechercher un support (bâche, enseigne, flyers…)" aria-label="Rechercher un support">
+        <div id="filtres-familles" class="rangee" role="group" aria-label="Filtrer par famille"></div>
+      </div>
+
+      <div id="grille-catalogue" class="grille-3" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= CHIFFRES ================= -->
+  <section class="section section--sombre">
+    <div class="conteneur">
+      <div class="chiffres">
+        <div class="chiffre"><strong>4</strong><span>familles de supports, un seul atelier</span></div>
+        <div class="chiffre"><strong>−28 %</strong><span>de remise sur les grands tirages</span></div>
+        <div class="chiffre"><strong>18 %</strong><span>TVA ivoirienne — tout est transparent</span></div>
+        <div class="chiffre"><strong>50 %</strong><span>d’acompte, le solde à la livraison</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONFIGURATEUR ================= -->
+  <section class="section" id="devis">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Devis instantané</p>
+          <h2>Votre prix, sans attendre<br>qu’on vous rappelle.</h2>
+        </div>
+        <p class="lead" style="max-width:38ch;margin-bottom:0">Le montant est calculé par le même moteur que celui du site et de la boutique. Il est enregistré côté serveur et vous recevez un numéro de suivi.</p>
+      </div>
+
+      <div class="devis">
+        <div>
+          <div id="lignes-devis"></div>
+          <button class="btn btn--fantome btn--petit" id="ajouter-ligne" type="button">+ Ajouter un support</button>
+
+          <div class="mt-3">
+            <label class="bascule">
+              <input type="checkbox" id="option-design">
+              <span><strong>Création graphique — 20 000 F</strong><span>Offerte dès 150 000 F d’impression. Vous pouvez aussi fournir vos fichiers.</span></span>
+            </label>
+            <label class="bascule">
+              <input type="checkbox" id="option-express">
+              <span><strong>Production express — +30 %</strong><span>Priorité atelier, délai ramené à 2 jours ouvrés maximum.</span></span>
+            </label>
+          </div>
+
+          <div class="panneau mt-2">
+            <label for="zone-livraison">Livraison</label>
+            <select id="zone-livraison"></select>
+            <p class="aide" id="aide-livraison"></p>
+          </div>
+
+          <div class="panneau mt-2">
+            <h3 style="font-size:17px">Vos coordonnées</h3>
+            <p class="aide" style="margin-bottom:14px">Pour recevoir votre devis et être rappelé sous 24 h ouvrées. Aucune inscription.</p>
+            <div class="form-grille">
+              <div><label for="c-nom">Nom et prénom *</label><input id="c-nom" type="text" autocomplete="name" required></div>
+              <div><label for="c-entreprise">Entreprise</label><input id="c-entreprise" type="text" autocomplete="organization"></div>
+              <div><label for="c-telephone">Téléphone / WhatsApp *</label><input id="c-telephone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07 00 00 00 00"></div>
+              <div><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
+              <div class="pleine"><label for="c-notes">Précisions (nature de l’événement, fichier à fournir, contrainte de date…)</label><textarea id="c-notes" rows="3"></textarea></div>
+              <div class="pleine">
+                <label class="consentement"><input type="checkbox" id="c-consentement"> J’accepte d’être recontacté(e) au sujet de ma demande. Mes données servent uniquement à traiter ce devis.</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panneau panneau--colle" aria-live="polite">
+          <h3 style="font-size:18px;margin-bottom:0">Récapitulatif</h3>
+          <div id="alerte-devis" class="alerte mt-2" role="alert"></div>
+          <div id="succes-devis" class="succes" role="status"></div>
+          <div id="recap-devis"></div>
+          <div id="actions-devis" class="rangee"></div>
+          <hr class="separateur">
+          <p class="note-petite mt-0">Prix en francs CFA. TVA 18 % appliquée au total HT. Acompte de 50 % à la commande, solde à la livraison. Le devis reste valable 15 jours.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PACKS ================= -->
+  <section class="section section--papier" id="packs">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Offres d’entrée</p>
+          <h2>Trois façons de démarrer<br>sans se tromper.</h2>
+        </div>
+        <p class="lead" style="max-width:38ch;margin-bottom:0">Les prix sont des bases HT, ajustables selon votre surface et vos quantités. Le configurateur calcule le montant exact.</p>
+      </div>
+      <div class="offres">
+        <article class="offre">
+          <p class="eyebrow" style="margin-bottom:0">Commerce de rue</p>
+          <h3>Pack Devanture</h3>
+          <div class="offre__prix">112 000 <small>FCFA HT</small></div>
+          <p class="note-petite">Pour être vu depuis la rue dès cette semaine.</p>
+          <ul>
+            <li>Bannière PVC 3 m × 1 m, œillets inclus</li>
+            <li>Habillage de vitrine 2 m²</li>
+            <li>500 flyers A5 quadri</li>
+            <li>Carte de visite : 500 ex.</li>
+            <li>Livraison Abidjan incluse</li>
+          </ul>
+          <a class="btn btn--fantome" href="#devis" data-pack="decouverte">Configurer ce pack</a>
+        </article>
+
+        <article class="offre offre--vedette">
+          <p class="eyebrow" style="margin-bottom:0">Entreprise</p>
+          <h3>Pack Visibilité 360</h3>
+          <div class="offre__prix">426 500 <small>FCFA HT</small></div>
+          <p class="note-petite">Le combo qui couvre façade, véhicule et réseaux.</p>
+          <ul>
+            <li>Enseigne lumineuse 1,5 m × 0,6 m</li>
+            <li>Panneau Dibond 1,2 m × 0,8 m</li>
+            <li>Covering véhicule 4 m²</li>
+            <li>Identité visuelle ou 12 visuels réseaux</li>
+            <li>Pose et raccordement inclus</li>
+            <li>Livraison Abidjan incluse</li>
+          </ul>
+          <a class="btn btn--jaune" href="#devis" data-pack="visibilite">Configurer ce pack</a>
+        </article>
+
+        <article class="offre">
+          <p class="eyebrow" style="margin-bottom:0">Événement</p>
+          <h3>Pack Salon</h3>
+          <div class="offre__prix">1 107 500 <small>FCFA HT</small></div>
+          <p class="note-petite">Deux jours de salon, zéro mauvaise surprise.</p>
+          <ul>
+            <li>Stand modulaire 9 m²</li>
+            <li>2 roll-ups 85 × 200 cm</li>
+            <li>500 flyers A4</li>
+            <li>50 t-shirts sérigraphiés</li>
+            <li>Montage et démontage inclus</li>
+          </ul>
+          <a class="btn btn--fantome" href="#devis" data-pack="salon">Configurer ce pack</a>
+        </article>
+      </div>
+      <p class="note-petite mt-3">Les packs sont des compositions de produits du catalogue : en les configurant, chaque ligne est recalculée avec vos mesures réelles.</p>
+    </div>
+  </section>
+
+  <!-- ================= MÉTHODE ================= -->
+  <section class="section section--sombre" id="methode">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">La méthode</p>
+          <h2 style="color:var(--papier)">De l’idée au support posé,<br>en quatre étapes.</h2>
+        </div>
+      </div>
+      <div class="etapes">
+        <div class="etape">
+          <h3>Cadrage</h3>
+          <p>Nous validons le support, les dimensions, le lieu de pose et la date. C’est ici qu’on évite 90 % des erreurs d’impression.</p>
+        </div>
+        <div class="etape">
+          <h3>Maquette</h3>
+          <p>Vous recevez un aperçu à l’échelle avec le fond de teinte. Deux allers-retours inclus, pas de validation à l’aveugle.</p>
+        </div>
+        <div class="etape">
+          <h3>Production</h3>
+          <p>Impression, découpe, finition et contrôle qualité à l’atelier. Vous êtes prévenu à chaque changement de statut.</p>
+        </div>
+        <div class="etape">
+          <h3>Livraison & pose</h3>
+          <p>Livraison à Abidjan, expédition à l’intérieur, ou pose par notre équipe sur site. Le solde est réglé à la livraison.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CAS D'USAGE ================= -->
+  <section class="section">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Pour qui</p>
+          <h2>Chaque métier a son support<br>le plus rentable.</h2>
+        </div>
+      </div>
+      <div class="grille-3">
+        <article class="temoin">
+          <p>« Le meilleur euro de communication d’un restaurant n’est pas sur son compte Instagram, il est sur sa devanture. »</p>
+          <footer><strong>Restaurateurs, maquis, bars</strong>Bâche pleine échelle + menu A2 + habitage de vitrine.</footer>
+        </article>
+        <article class="temoin">
+          <p>« Un cabinet qui rassure au premier regard gagne le rendez-vous avant même le premier mot. »</p>
+          <footer><strong>Cabinets, cliniques, écoles</strong>Panneau Dibond en façade + signalétique intérieure + cartes de visite.</footer>
+        </article>
+        <article class="temoin">
+          <p>« Un véhicule habillé qui traverse la ville fait plus d’impressions qu’un post sponsorisé. »</p>
+          <footer><strong>Livraison, artisans, BTP</strong>Covering utilitaire + 500 flyers de quartier.</footer>
+        </article>
+      </div>
+      <p class="note-petite mt-3">Les citations ci-dessus sont des principes de l’atelier, pas des témoignages clients. Dès vos premières livraisons, cette section accueillera vos retours réels, avec le nom du commerce.</p>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section section--papier" id="faq">
+    <div class="conteneur" style="max-width:900px">
+      <p class="eyebrow">Questions fréquentes</p>
+      <h2>Tout ce qu’on nous demande<br>avant de commander.</h2>
+      <div class="faq mt-4">
+        <details>
+          <summary>Comment le prix est-il calculé ?</summary>
+          <p>Le site applique une grille publique : prix au m² pour les surfaces, prix au lot pour l’impression, avec des remises de volume automatiques. Le minimum de fabrication est de 25 000 F HT hors livraison. Le montant affiché est celui que l’atelier applique.</p>
+        </details>
+        <details>
+          <summary>Quels fichiers dois-je fournir ?</summary>
+          <p>Idéalement un PDF prêt à imprimer avec fond perdu, ou un fichier vectoriel (AI, SVG, EPS) ouvert sur demande. Pour les images, comptez 150 points par pouce à taille réelle. Si vous n’avez rien, notre studio crée la maquette : 20 000 F, offerts dès 150 000 F d’impression.</p>
+        </details>
+        <details>
+          <summary>Quels sont les délais ?</summary>
+          <p>Deux jours ouvrés pour une bâche ou du print standard, trois à cinq jours pour les adhésifs et panneaux, sept à dix jours pour les enseignes et stands. L’option express ramène le délai à deux jours ouvrés maximum.</p>
+        </details>
+        <details>
+          <summary>Comment se passe le paiement ?</summary>
+          <p>50 % d’acompte à la validation, le solde à la livraison. Les commandes suivent un numéro dédié, et chaque étape vous est confirmée par WhatsApp.</p>
+        </details>
+        <details>
+          <summary>Livrez-vous en dehors d’Abidjan ?</summary>
+          <p>Oui : Bouaké, Yamoussoukro, San-Pédro, Korhogo et le reste du pays par transporteur, avec un supplément de délai de deux jours. Pour le retrait à l’atelier (Marcory), aucun frais.</p>
+        </details>
+        <details>
+          <summary>Et si la pose est impossible chez moi ?</summary>
+          <p>La pose est une option : nous pouvons livrer sans poser, ou faire un repérage préalable gratuit dans Abidjan pour valider la faisabilité (mur, hauteur, alimentation électrique).</p>
+        </details>
+        <details>
+          <summary>Où sont mes données ?</summary>
+          <p>Vos coordonnées servent uniquement à traiter votre demande. Elles ne sont ni revendues ni utilisées pour de la publicité, et les devis non confirmés sont supprimés après 90 jours.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="section" id="contact">
+    <div class="conteneur">
+      <div class="deux-colonnes">
+        <div>
+          <p class="eyebrow">Parler à l’atelier</p>
+          <h2>Un projet précis ?<br>Écrivez-nous, on rappelle.</h2>
+          <p class="lead">Décrivez ce que vous voulez obtenir — pas seulement ce que vous voulez imprimer. Nous répondons en proposant le support le plus rentable pour votre objectif.</p>
+          <div class="panneau">
+            <h3 style="font-size:17px;margin-bottom:12px">Réponse sous 24 h ouvrées</h3>
+            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:14px">
+              <li>📍 Atelier — Marcory, Abidjan</li>
+              <li>🕗 Lundi – samedi, 8 h – 18 h</li>
+              <li>💬 Devis, échantillons, conseil sur les matériaux</li>
+            </ul>
+            <p class="note-petite mt-2" style="margin-bottom:0">Coordonnées réelles à confirmer par l’atelier avant publication.</p>
+          </div>
+        </div>
+        <div class="panneau">
+          <form id="formulaire-contact" novalidate>
+            <div class="alerte" id="contact-alerte" role="alert"></div>
+            <div class="succes" id="contact-succes" role="status"></div>
+            <div class="form-grille">
+              <div><label for="d-nom">Nom et prénom *</label><input id="d-nom" type="text" required autocomplete="name"></div>
+              <div><label for="d-entreprise">Entreprise</label><input id="d-entreprise" type="text" autocomplete="organization"></div>
+              <div><label for="d-telephone">Téléphone / WhatsApp *</label><input id="d-telephone" type="tel" required autocomplete="tel" inputmode="tel"></div>
+              <div><label for="d-email">E-mail</label><input id="d-email" type="email" autocomplete="email"></div>
+              <div><label for="d-ville">Ville / quartier</label><input id="d-ville" type="text" placeholder="Cocody, Abidjan"></div>
+              <div>
+                <label for="d-support">Support envisagé</label>
+                <select id="d-support"></select>
+              </div>
+              <div class="pleine"><label for="d-besoin">Votre besoin *</label><textarea id="d-besoin" rows="4" required placeholder="Ex. : je rouvre mon restaurant le 15 et il me faut une bâche 4×1 m, un menu A2 et 1000 flyers."></textarea></div>
+              <div>
+                <label for="d-budget">Budget indicatif</label>
+                <select id="d-budget">
+                  <option value="">Je ne sais pas encore</option>
+                  <option>Moins de 100 000 F</option>
+                  <option>100 000 – 300 000 F</option>
+                  <option>300 000 – 800 000 F</option>
+                  <option>Plus de 800 000 F</option>
+                </select>
+              </div>
+              <div>
+                <label for="d-delai">Pour quand ?</label>
+                <select id="d-delai">
+                  <option value="">Dès que possible</option>
+                  <option>Cette semaine</option>
+                  <option>Ce mois-ci</option>
+                  <option>Je prépare un événement futur</option>
+                </select>
+              </div>
+              <div class="pleine">
+                <label class="consentement"><input type="checkbox" id="d-consentement"> J’accepte d’être recontacté(e) au sujet de ma demande. *</label>
+              </div>
+              <div class="pleine"><button class="btn btn--jaune btn--large" type="submit">Envoyer ma demande</button></div>
+            </div>
+            <p class="aide">* Champs obligatoires. Vous pouvez demander la suppression de vos données à tout moment.</p>
+          </form>
+          <div id="suivi-demande" class="masque">
+            <hr class="separateur">
+            <h3 style="font-size:17px">Votre demande est enregistrée</h3>
+            <p class="note-petite">Gardez ce lien : il permet de suivre l’avancement tant que vous ne l’avez pas partagé.</p>
+            <p><a id="lien-suivi" href="#">Ouvrir le suivi de ma demande</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied__grille">
+      <div>
+        <a class="marque" href="#accueil" style="color:var(--papier);margin-bottom:12px"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+        <p>Impression grand format, enseignes, print et stands à Abidjan. Un atelier, une grille de prix publique, des délais annoncés.</p>
+      </div>
+      <div>
+        <h4>Supports</h4>
+        <ul>
+          <li><a href="#catalogue">Bâches & vitrines</a></li>
+          <li><a href="#catalogue">Panneaux & enseignes</a></li>
+          <li><a href="#catalogue">Événementiel & stands</a></li>
+          <li><a href="#catalogue">Print & objets</a></li>
+          <li><a href="#catalogue">Studio & contenu</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Atelier</h4>
+        <ul>
+          <li><a href="#methode">Notre méthode</a></li>
+          <li><a href="#packs">Offres d’entrée</a></li>
+          <li><a href="#faq">Questions fréquentes</a></li>
+          <li><a href="#contact">Nous contacter</a></li>
+          <li><a href="shopify.html">Vitrine & boutique</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Pratique</h4>
+        <ul>
+          <li>Marcory, Abidjan</li>
+          <li>Lundi – samedi, 8 h – 18 h</li>
+          <li>Devis valable 15 jours</li>
+          <li><a href="#" id="lien-api">API publique de devis</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pied__bas">
+      <span>© <span id="annee"></span> Atelier SIGNAL — Démonstration technique. Les tarifs, délais et coordonnées doivent être validés par l’atelier avant publication.</span>
+      <span>Franc CFA · TVA 18 % · Abidjan, Côte d’Ivoire</span>
+    </div>
+  </div>
+</footer>
+
+<div class="barre-mobile">
+  <a class="btn btn--fantome btn--petit" href="#contact">Nous écrire</a>
+  <a class="btn btn--jaune btn--petit" href="#devis">Calculer mon devis</a>
+</div>
+
+<div class="voile" id="voile" hidden></div>
+<aside class="tiroir" id="tiroir" aria-hidden="true" aria-labelledby="tiroir-titre" role="dialog" aria-modal="true">
+  <div class="tiroir__media"><img id="tiroir-image" src="" alt=""></div>
+  <button class="tiroir__fermer" id="tiroir-fermer" type="button" aria-label="Fermer">✕</button>
+  <div class="tiroir__corps" id="tiroir-corps"></div>
+</aside>
+
+<script src="moteur.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

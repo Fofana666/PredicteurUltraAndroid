@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique — Atelier SIGNAL | Bâches, enseignes, print, stands</title>
+<meta name="description" content="Vitrine connectée Atelier SIGNAL : produits, variantes, panier et commande. Connectée à l’API de l’atelier et synchronisée avec Shopify, WhatsApp et la production.">
+<meta name="theme-color" content="#121211">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121211'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23ffc400'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .boutique-entete { background: var(--encre); color: var(--creme); padding: 40px 0 32px; }
+  .boutique-entete h1 { color: var(--papier); font-size: clamp(30px, 4vw, 52px); margin-bottom: 10px; }
+  .boutique-entete p { color: #cfc9ba; max-width: 62ch; margin: 0; }
+  .boutique-barre { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 22px 0 26px; }
+  .boutique-barre input[type="search"] { flex: 1; min-width: 220px; }
+  .panier-bouton { position: relative; }
+  .panier-compte { background: var(--jaune); color: var(--encre); border-radius: 999px; font-size: 11px; font-weight: 900; padding: 2px 7px; margin-left: 4px; }
+  .entete-commerce { position: sticky; top: 0; z-index: 60; background: rgba(18,18,17,.96); backdrop-filter: blur(10px); color: var(--creme); border-bottom: 1px solid #2c2c28; }
+  .entete-commerce .conteneur { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+  .entete-commerce a { color: var(--creme); text-decoration: none; }
+  .entete-commerce .marque { color: var(--papier); }
+  .entete-commerce .btn { border-color: #57544a; color: var(--creme); background: transparent; }
+  .entete-commerce .btn--jaune { background: var(--jaune); color: var(--encre); border-color: var(--jaune); }
+  .grille-boutique { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 980px) { .grille-boutique { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .grille-boutique { grid-template-columns: 1fr; } }
+  .fiche-produit { scroll-margin-top: 90px; }
+  .variantes-liste { display: grid; gap: 8px; }
+  .variante-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--bord); border-radius: 6px; background: #fbf8f0; font-size: 13.5px; }
+  .variante-ligne strong { font-size: 14.5px; white-space: nowrap; }
+  .variante-ligne em { color: var(--gris); font-style: normal; font-size: 11.5px; display: block; }
+  .variante-ligne .btn { padding: 7px 12px; font-size: 12px; }
+  .bandeau-sync { background: #eef3ec; border: 1px solid #cfdccb; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #31502e; margin-bottom: 24px; }
+  .panier { background: var(--papier); border: 1px solid var(--bord); border-radius: 10px; padding: 22px; position: sticky; top: 84px; }
+  .panier__lignes { display: grid; gap: 12px; margin: 16px 0; }
+  .panier__ligne { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13.5px; padding-bottom: 10px; border-bottom: 1px dashed var(--bord); }
+  .panier__ligne small { color: var(--gris); grid-column: 1 / -1; }
+  .panier__outils { display: flex; gap: 6px; align-items: center; grid-column: 2; }
+  .panier__outils button { border: 1px solid var(--bord); background: var(--creme); width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-weight: 800; }
+  .panier__outils span { min-width: 20px; text-align: center; font-weight: 700; }
+  .panier-vide { font-size: 13.5px; color: var(--gris); text-align: center; padding: 18px 0; }
+  .deux-colonnes-boutique { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; align-items: start; }
+  @media (max-width: 1000px) { .deux-colonnes-boutique { grid-template-columns: 1fr; } .panier { position: static; } }
+  .paiement-choix { display: grid; gap: 8px; margin: 10px 0 16px; }
+  .paiement-choix label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--bord); border-radius: 6px; padding: 12px; font-weight: 600; cursor: pointer; background: #fbf8f0; }
+  .paiement-choix input { margin-top: 3px; accent-color: var(--encre); }
+  .paiement-choix span { font-size: 12px; font-weight: 400; color: var(--gris); display: block; }
+  .verrou-shopify { font-size: 12.5px; color: var(--gris); background: #f4f0e4; border-left: 3px solid var(--jaune); padding: 10px 12px; border-radius: 0 4px 4px 0; }
+  .recherche-vide { padding: 40px 0; text-align: center; color: var(--gris); }
+  .onglets-famille { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .onglets-famille .puce { white-space: nowrap; }
+  .bloc-webhook { font-family: var(--mono); font-size: 11.5px; background: #1e1e1c; color: #d9d3c4; padding: 12px; border-radius: 6px; overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<header class="entete-commerce">
+  <div class="conteneur">
+    <a class="marque" href="index.html"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <a class="btn btn--petit" href="index.html#devis">Devis sur mesure</a>
+      <a class="btn btn--petit" href="shopify.html">Shopify</a>
+      <a class="btn btn--petit btn--jaune panier-bouton" href="#panier">Panier <span class="panier-compte" id="panier-compte">0</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="boutique-entete">
+  <div class="conteneur">
+    <p class="eyebrow" style="color:#b9b3a4">Boutique connectée</p>
+    <h1>Commander un format standard,<br>en trois clics.</h1>
+    <p>Les prix affichés sont TTC, calculés par le moteur de l’atelier et synchronisés avec la fiche Shopify. Pour des dimensions sur mesure, passez par le <a href="index.html#devis" style="color:var(--jaune)">configurateur de devis</a>.</p>
+  </div>
+</section>
+
+<main class="section">
+  <div class="conteneur">
+    <div id="bandeau-sync" class="bandeau-sync"></div>
+
+    <div class="deux-colonnes-boutique">
+      <div>
+        <div class="boutique-barre">
+          <input type="search" id="recherche-boutique" placeholder="Rechercher (bâche, enseigne, flyers…)" aria-label="Rechercher un produit">
+          <div class="onglets-famille" id="onglets-famille" role="group" aria-label="Filtrer par famille"></div>
+        </div>
+        <div class="grille-boutique" id="grille-boutique" aria-live="polite"></div>
+      </div>
+
+      <aside>
+        <div class="panier fiche-produit" id="panier">
+          <h2 style="font-size:19px;margin-bottom:2px">Votre panier</h2>
+          <p class="note-petite" style="margin-bottom:0">Prix TTC. TVA 18 % incluse. Le transport est calculé à l’étape suivante.</p>
+          <div class="panier__lignes" id="panier-lignes"></div>
+          <div class="recap" id="panier-totaux"></div>
+
+          <div id="etape-livraison">
+            <label for="b-zone">Lieu de livraison</label>
+            <select id="b-zone"></select>
+            <p class="aide" id="b-zone-aide"></p>
+            <div class="form-grille mt-2">
+              <div><label for="b-nom">Nom *</label><input id="b-nom" type="text" autocomplete="name"></div>
+              <div><label for="b-entreprise">Entreprise</label><input id="b-entreprise" type="text" autocomplete="organization"></div>
+              <div><label for="b-telephone">Téléphone *</label><input id="b-telephone" type="tel" autocomplete="tel" inputmode="tel"></div>
+              <div><label for="b-email">E-mail</label><input id="b-email" type="email" autocomplete="email"></div>
+              <div class="pleine"><label for="b-ville">Quartier / ville *</label><input id="b-ville" type="text" placeholder="Cocody, Abidjan"></div>
+              <div class="pleine"><label for="b-notes">Instructions de pose, date, fichier…</label><textarea id="b-notes" rows="2"></textarea></div>
+            </div>
+
+            <div class="paiement-choix" role="radiogroup" aria-label="Moyen de paiement">
+              <label><input type="radio" name="paiement" value="shopify" checked><div><strong>Paiement en ligne (Shopify)</strong><span>WhatsApp, mobile money sur la boutique Shopify, carte bancaire.</span></div></label>
+              <label><input type="radio" name="paiement" value="virement"><div><strong>Virement / dépôt après confirmation</strong><span>Un conseiller vous envoie les coordonnées et valide la maquette.</span></div></label>
+              <label><input type="radio" name="paiement" value="comptant"><div><strong>Comptant à l’atelier</strong><span>Retrait ou livraison à Abidjan, paiement à la remise du bon de commande.</span></div></label>
+            </div>
+
+            <label class="consentement"><input type="checkbox" id="b-consentement"> J’accepte que mes coordonnées soient utilisées pour traiter ma commande. *</label>
+            <div class="alerte mt-2" id="b-erreur" role="alert"></div>
+            <div class="succes" id="b-succes" role="status"></div>
+            <button class="btn btn--jaune btn--large mt-2" type="button" id="b-commander">Enregistrer ma commande</button>
+            <p class="verrou-shopify mt-2">Le paiement en ligne s’ouvre sur la caisse sécurisée de <strong>votre boutique Shopify</strong>, pas sur ce site. Aucune donnée bancaire ne transite ici.</p>
+          </div>
+
+          <div id="confirmation-commande" class="masque">
+            <hr class="separateur">
+            <h3 style="font-size:17px">Commande enregistrée</h3>
+            <p class="note-petite" id="conf-numero"></p>
+            <p class="note-petite" id="conf-lien"></p>
+            <a class="btn btn--large btn--fantome" href="#" id="conf-whatsapp" target="_blank" rel="noopener">Envoyer le récap sur WhatsApp</a>
+            <button class="btn btn--large btn--fantome mt-2" type="button" id="nouvelle-commande">Passer une autre commande</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section section--papier" style="margin-top:50px;border-radius:10px;padding:40px">
+      <p class="eyebrow">Sous le capot</p>
+      <h2 style="font-size:clamp(24px,3vw,34px)">Trois systèmes, une seule source de prix.</h2>
+      <div class="grille-3 mt-3">
+        <div class="panneau">
+          <h3 style="font-size:17px">1. Moteur de l’atelier</h3>
+          <p class="note-petite">Le fichier <code>moteur.js</code> calcule m², lots, remises, TVA et minimum. Il est utilisé à l’identique par le site, le serveur et les tests.</p>
+          <p class="note-petite mb-0"><a href="index.html#devis">Tester le configurateur →</a></p>
+        </div>
+        <div class="panneau">
+          <h3 style="font-size:17px">2. Catalogue Shopify</h3>
+          <p class="note-petite"><code>products.csv</code> (18 produits, 51 variantes, format d’import officiel) est généré depuis ce moteur, puis importable en un clic dans votre admin Shopify.</p>
+          <p class="note-petite mb-0"><a href="serveur/exports/products.csv" download> Télécharger le CSV</a> · <a href="#synchronisation">API & webhooks →</a></p>
+        </div>
+        <div class="panneau">
+          <h3 style="font-size:17px">3. Commandes unifiées</h3>
+          <p class="note-petite">Chaque commande passée ici crée une demande suivie dans l’API. Un webhook <code>orders/create</code> ajoute les commandes Shopify dans le même back-office.</p>
+          <p class="note-petite mb-0"><a href="admin.html">Ouvrir le back-office →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="synchronisation">
+      <div class="deux-colonnes">
+        <div>
+          <p class="eyebrow">Synchronisation Shopify</p>
+          <h2>Ce qui est réellement branché,<br>ce qui demande votre boutique.</h2>
+          <p class="lead">Le CSV et l’API de produits sont prêts. Pour recevoir les commandes Shopify dans cet atelier, il faut créer une application privée dans votre admin et enregistrer le webhook.</p>
+          <ol style="font-size:14px;color:#4a483f;line-height:1.7">
+            <li>Shopify admin → <strong>Paramètres › Applications › Développer des applications</strong> → créer une app privée.</li>
+            <li>Autoriser les scopes <code>read_products, write_products, read_orders</code> et copier le jeton.</li>
+            <li>Sur votre serveur : <code>SHOPIFY_SHOP=votre-boutique.myshopify.com SHOPIFY_TOKEN=shpat_…</code> puis <code>node boutique/serveur/outils/shopify.js --verifier</code>, puis <code>--creer</code> pour créer les produits manquants.</li>
+            <li>Dans Shopify → <strong>Paramètres › Notifications › Webhooks</strong> : événement <code>orders/create</code>, URL <code>https://votre-domaine/api/webhooks/shopify</code>.</li>
+          </ol>
+          <p class="note-petite">Le jeton ne doit jamais être placé dans ce site ni dans Git : il reste sur le serveur, en variable d’environnement.</p>
+        </div>
+        <div class="panneau">
+          <h3 style="font-size:17px">Exemple d’appel API public</h3>
+          <pre class="bloc-webhook">curl -s https://votre-domaine/api/catalogue | head -40
+
+curl -s -X POST https://votre-domaine/api/devis \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "lignes": [{"produit":"banniere-pvc","largeur":4,"hauteur":1.5,"quantite":1,"options":["oeillets"]}],
+    "design": true,
+    "express": false,
+    "livraison": "abidjan"
+  }'</pre>
+          <p class="aide">La réponse contient le détail HT/TTC, l’acompte et un numéro de devis suivi.</p>
+          <a class="btn btn--petit btn--fantome" href="/api/catalogue" target="_blank" rel="noopener">Ouvrir /api/catalogue</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied__bas" style="margin-top:0;border-top:0">
+      <span>© <span id="annee"></span> Atelier SIGNAL — Vitrine de démonstration. Tarifs et coordonnées à valider par l’atelier.</span>
+      <span><a href="index.html">Site principal</a> · <a href="admin.html">Back-office</a> · <a href="shopify.html">Guide Shopify</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="moteur.js"></script>
+<script src="variantes.js"></script>
+<script src="assets/boutique.js"></script>
+</body>
+</html>

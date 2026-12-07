@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brancher Shopify — Atelier SIGNAL</title>
+<meta name="description" content="Guide de mise en ligne : créer la boutique Shopify, importer le catalogue à 18 produits, brancher le paiement et le webhook des commandes.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .guide-grille { display:grid; grid-template-columns: 250px minmax(0,1fr); gap:34px; align-items:start; }
+  @media (max-width: 900px){ .guide-grille{grid-template-columns:1fr;} .sommaire{position:static;order:-1} }
+  .sommaire { position:sticky; top:86px; background:var(--papier); border:1px solid var(--bord); border-radius:8px; padding:18px; }
+  .sommaire ol { margin:0; padding-left:18px; font-size:13.5px; display:grid; gap:8px; }
+  .sommaire a { text-decoration:none; }
+  .sommaire a:hover { text-decoration:underline; }
+  .etape-guide { background:var(--papier); border:1px solid var(--bord); border-radius:8px; padding:24px; margin-bottom:20px; scroll-margin-top:90px; }
+  .etape-guide__num { font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--orange); font-weight:700; }
+  .etape-guide h2 { font-size:clamp(20px,2.4vw,26px); margin:6px 0 12px; }
+  .etape-guide p, .etape-guide li { font-size:14.5px; color:#4a483f; }
+  .code { font-family:var(--mono); font-size:12.5px; background:#1e1e1c; color:#e6e0d2; padding:14px 16px; border-radius:6px; overflow-x:auto; line-height:1.6; }
+  .code b { color:var(--jaune); font-weight:600; }
+  .code i { color:#8fcaa8; font-style:normal; }
+  .attention { background:#fff6d6; border-left:4px solid var(--jaune); padding:12px 14px; border-radius:0 6px 6px 0; font-size:13.5px; margin:14px 0; }
+  .fait { background:#e9f6ef; border-left:4px solid var(--vert); padding:12px 14px; border-radius:0 6px 6px 0; font-size:13.5px; margin:14px 0; }
+  .tableau-etapes { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px; }
+  .tableau-etapes th, .tableau-etapes td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  .tableau-etapes th { font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+  .copie { border:1px dashed var(--bord); background:#fbf8f0; font-family:var(--mono); font-size:12px; padding:10px 12px; border-radius:4px; display:flex; justify-content:space-between; gap:12px; align-items:center; margin:8px 0; }
+  .copie button { border:1px solid var(--encre); background:var(--papier); border-radius:4px; padding:4px 9px; font-size:11px; cursor:pointer; white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+    <nav class="nav">
+      <a href="index.html">Site</a>
+      <a href="boutique.html">Boutique</a>
+      <a href="admin.html">Back-office</a>
+    </nav>
+    <a class="btn btn--petit btn--jaune" href="boutique.html">Voir la vitrine</a>
+  </div>
+</header>
+
+<main class="section">
+  <div class="conteneur">
+    <p class="eyebrow">Mise en ligne</p>
+    <h1 style="font-size:clamp(30px,4.6vw,52px);max-width:24ch">De ce dépôt à une boutique Shopify qui encaisse.</h1>
+    <p class="lead">Tout le catalogue (18 produits, 51 variantes), le configurateur de prix, la vitrine, le panier et le back-office sont déjà construits. Il reste à créer la boutique, importer le fichier et brancher le paiement. Comptez 45 minutes, sans écrire de code.</p>
+    <div class="fait"><strong>Ce qui est prêt dans le dépôt :</strong> <code>serveur/exports/products.csv</code> au format d’import officiel · générateur <code>outils/shopify.js</code> · vitrine <code>boutique.html</code> · tunnel <code>commander.html</code> · back-office <code>admin.html</code> · API <code>api/devis</code>, <code>api/commandes</code>, <code>api/webhooks/shopify</code>.</div>
+
+    <div class="guide-grille mt-4">
+      <aside class="sommaire">
+        <p class="eyebrow" style="margin-bottom:10px">Sommaire</p>
+        <ol>
+          <li><a href="#etape-1">Créer la boutique</a></li>
+          <li><a href="#etape-2">Importer le catalogue</a></li>
+          <li><a href="#etape-3">Activer le paiement</a></li>
+          <li><a href="#etape-4">Brancher l’API</a></li>
+          <li><a href="#etape-5">Recevoir les commandes</a></li>
+          <li><a href="#etape-6">Ce qu’il reste à faire</a></li>
+        </ol>
+      </aside>
+
+      <div>
+        <article class="etape-guide" id="etape-1">
+          <span class="etape-guide__num">ÉTAPE 01</span>
+          <h2>Créer la boutique Shopify</h2>
+          <p>Sur <a href="https://www.shopify.com/fr" target="_blank" rel="noopener">shopify.com/fr</a>, créez un compte (essai gratuit d’un mois, sans carte). Le plan Basic suffit au démarrage. Choisissez le thème <strong>Dawn</strong> : il est gratuit, rapide, et accepte le fichier tel quel.</p>
+          <p>Réglez la devise sur <strong>XOF — Franc CFA</strong> et la langue sur <strong>Français</strong> : les prix du CSV sont déjà TTC, calculés avec TVA de 18 %.</p>
+          <div class="attention">Le paiement en Côte d’Ivoire n’est pas natif chez Shopify : ajoutez l’application d’un prestataire compatible (mobile money ou carte) depuis la boutique d’applications, ou utilisez le mode « virement après confirmation » prévu dans ce dépôt. Vérifiez la disponibilité et les frais du prestataire <em>avant</em> d’annoncer le paiement en ligne à vos clients.</div>
+        </article>
+
+        <article class="etape-guide" id="etape-2">
+          <span class="etape-guide__num">ÉTAPE 02</span>
+          <h2>Importer le catalogue en un fichier</h2>
+          <p>Admin Shopify → <strong>Produits → Importer</strong> → sélectionnez <code>products.csv</code>. Rien à retoucher : les 18 produits, leurs variantes, prix TTC, références SKU, descriptions et images sont dans le fichier.</p>
+          <div class="copie"><span>serveur/exports/products.csv</span><a href="serveur/exports/products.csv" download><button type="button">Télécharger</button></a></div>
+          <p>Les images seront automatiquement récupérées par Shopify à condition que le fichier contienne des adresses absolues. Régénérez-le avec votre domaine une fois le site en ligne :</p>
+          <pre class="code">URL_PUBLIQUE=https://votre-domaine.ci <b>node</b> boutique/serveur/outils/shopify.js</pre>
+          <div class="fait">À l’import, Shopify peut vouloir huit secondes par produit : laissez l’onglet ouvert, le résultat arrive par e-mail.</div>
+        </article>
+
+        <article class="etape-guide" id="etape-3">
+          <span class="etape-guide__num">ÉTAPE 03</span>
+          <h2>Activer le paiement</h2>
+          <p>Admin → <strong>Paramètres → Paiements</strong>. Deux voies :</p>
+          <ul>
+            <li><strong>Paiement en ligne</strong> via un prestataire compatible avec la Côte d’Ivoire (mobile money / carte). Une fois activé, la caisse Shopify gère tout.</li>
+            <li><strong>Paiement manuel</strong> (virement, espèces à la livraison) : suffisant pour démarrer et tester la demande réelle, sans frais intermédiaire.</li>
+          </ul>
+          <p>Le tunnel de ce dépôt laisse explicitement ces trois choix au client : payé en ligne sur Shopify, virement après confirmation, ou comptant à la livraison.</p>
+        </article>
+
+        <article class="etape-guide" id="etape-4">
+          <span class="etape-guide__num">ÉTAPE 04</span>
+          <h2>Brancher la boutique à l’API (sans code)</h2>
+          <p>Admin → <strong>Paramètres → Applications → Développer des applications</strong> → créez une app privée, autorisez les scopes <code>read_products, write_products, read_orders, write_draft_orders</code>, et copiez le jeton.</p>
+          <p>Sur la machine qui héberge ce serveur :</p>
+          <pre class="code">export SHOPIFY_SHOP=votre-boutique.myshopify.com
+export SHOPIFY_TOKEN=shpat_xxxxxxxxxxxxxxxx
+export URL_PUBLIQUE=https://votre-domaine.ci
+
+<b>node</b> boutique/serveur/outils/shopify.js <i>--verifier</i>   # produits déjà en ligne ?
+<b>node</b> boutique/serveur/outils/shopify.js <i>--creer</i>      # crée les produits manquants par l’API</pre>
+          <p>Ensuite, activez le paiement dans la vitrine : dès que <code>SHOPIFY_SHOP</code> et <code>SHOPIFY_TOKEN</code> existent, le serveur appelle l’API Shopify GraphQL pour créer un <em>brouillon de commande</em> et renvoie au client l’URL de facture sécurisée. Aucune donnée bancaire ne passe par ce serveur.</p>
+          <div class="attention">Le jeton reste en variable d’environnement sur le serveur. Il n’est jamais écrit dans un fichier public ni envoyé au navigateur. Pour plusieurs utilisateurs, passez à OAuth.</div>
+        </article>
+
+        <article class="etape-guide" id="etape-5">
+          <span class="etape-guide__num">ÉTAPE 05</span>
+          <h2>Recevoir chaque commande dans le back-office</h2>
+          <p>Admin → <strong>Paramètres → Notifications → Webhooks</strong>. Ajoutez une souscription :</p>
+          <table class="tableau-etapes">
+            <thead><tr><th>Événement</th><th>URL de destination</th><th>Format</th></tr></thead>
+            <tbody><tr><td><code>orders/create</code></td><td><code>https://votre-domaine.ci/api/webhooks/shopify</code></td><td>JSON</td></tr></tbody>
+          </table>
+          <p>Renseignez le même secret que la variable <code>SHOPIFY_WEBHOOK_SECRET</code>. Le serveur vérifie la signature HMAC SHA-256 de chaque appel avant d’enregistrer la commande : un appel non signé est rejeté en 401. À chaque commande, elle apparaît dans <a href="admin.html">Ventes & commandes</a>, avec son n° Shopify et son total.</p>
+          <pre class="code">export SHOPIFY_WEBHOOK_SECRET=le_secret_du_webhook</pre>
+        </article>
+
+        <article class="etape-guide" id="etape-6">
+          <span class="etape-guide__num">ÉTAPE 06</span>
+          <h2>Ce qu’il reste à faire, honnêtement</h2>
+          <p>Ce dépôt livre un site complet et une intégration Shopify fonctionnelle. Il ne peut pas, à ta place :</p>
+          <ul>
+            <li><strong>Créer ton compte Shopify</strong> — c’est gratuit, mais c’est à ton nom et cela demande ton e-mail.</li>
+            <li><strong>Valider le paiement mobile money</strong> — cela dépend de ton prestataire et de ton numéro marchand.</li>
+            <li><strong>Trouver tes clients</strong> — le site et l’API reçoivent les demandes ; le trafic vient de WhatsApp Business, de Google Maps et du démarchage, pas d’une page qui existe.</li>
+            <li><strong>Garantir des prix exacts</strong> — les tarifs de ce moteur sont une grille de départ réaliste pour Abidjan. À ajuster avec tes coûts réels dans <code>boutique/moteur.js</code>.</li>
+          </ul>
+          <p>Un dernier point de méthode : commence par vendre <em>avant</em> de financer l’outil. Une bâche, trois clients, une facture WhatsApp — puis branche la boutique quand tu sais que le produit se vend.</p>
+          <div class="fait"><strong>Le test à faire cette semaine :</strong> envoie la vitrine à 10 commerçants de ton quartier avec une offre de lancement (−20 % sur la première bâche). Le vrai indicateur n’est pas le trafic : c’est le nombre de demandes de devis reçues en 7 jours.</div>
+        </article>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied__grille">
+      <div>
+        <a class="marque" href="index.html" style="color:var(--papier);margin-bottom:12px"><span class="marque__pastille">✦</span> Atelier SIGNAL</a>
+        <p>Site, configurateur, vitrine et back-office — prêts à être branchés sur la boutique Shopify de l’atelier.</p>
+      </div>
+      <div><h4>Site</h4><ul><li><a href="index.html">Accueil</a></li><li><a href="index.html#devis">Configurateur</a></li><li><a href="index.html#packs">Offres</a></li></ul></div>
+      <div><h4>Commerce</h4><ul><li><a href="boutique.html">Vitrine</a></li><li><a href="commander.html">Commander</a></li><li><a href="serveur/exports/products.csv" download>CSV Shopify</a></li></ul></div>
+      <div><h4>Atelier</h4><ul><li><a href="admin.html">Back-office</a></li><li><a href="/api/catalogue">API publique</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
+    </div>
+    <div class="pied__bas">
+      <span>© <span id="annee"></span> Atelier SIGNAL — Démonstration. Ce guide est une aide : vérifiez chaque réglage dans l’admin Shopify.</span>
+      <span>Abidjan, Côte d’Ivoire</span>
+    </div>
+  </div>
+</footer>
+<script>
+  document.getElementById('annee').textContent = new Date().getFullYear();
+  document.addEventListener('click', function (e) {
+    var zone = e.target.closest('.copie');
+    if (!zone || e.target.tagName === 'BUTTON') return;
+  });
+</script>
+</body>
+</html>
