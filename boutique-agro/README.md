@@ -1,0 +1,186 @@
+# Savane Nectar — boutique agro en ligne (karité, miel, mil, soumbara)
+
+Site vitrine + boutique + back-office, **sans dépendance** : un seul serveur Node.js
+(bibliothèques standard uniquement), un moteur de prix partagé entre le navigateur,
+le serveur et les tests, et un catalogue Shopify exportable en CSV.
+
+- **Détail** : panier par conditionnement, prix TTC, livraison Abidjan.
+- **Gros** : minimum 85 000 F HT, paliers de remise, options (analyse, palettisation, étiquetage).
+- **Devis B2B instantané** : HT/TVA 18 %/TTC, acompte 50 %, texte WhatsApp prêt à envoyer.
+- **API réelles** : catalogue, devis, demandes, commandes, suivi, back-office, webhook Shopify signé.
+- **Shopify** : `serveur/exports/products.csv` (5 produits, 20 variantes, poids d’expédition)
+  et passerelle GraphQL (`--verifier`, `--creer`) + webhook `orders/create`.
+
+> ⚠️ Démonstration commerciale : les tarifs, le numéro WhatsApp, l’adresse de l’entrepôt
+> et les mentions légales sont des exemples. Remplacez-les avant toute mise en ligne
+> (voir « À personnaliser »).
+
+---
+
+## 1. Démarrer en une commande
+
+```bash
+node boutique-agro/serveur/serveur.js
+```
+
+Le serveur affiche son adresse et le jeton administrateur. Ouvrez ensuite :
+
+| Page | URL | Rôle |
+|---|---|---|
+| Site | `http://localhost:4180/` | présentation, calculateur de devis, contact |
+| Boutique | `/boutique.html` | 5 produits, 20 variantes, panier, paiement |
+| Commande | `/commander.html` | coordonnées, livraison, paiement → commande enregistrée |
+| Suivi | `/suivi.html?ref=…&k=…` | suivi d’une demande ou d’une commande (clé privée) |
+| Back-office | `/admin.html` | pilotage, demandes, devis, ventes, stock, fournisseurs |
+
+Variables utiles :
+
+```bash
+PORT=4180 HOST=0.0.0.0 \
+ADMIN_TOKEN=mon-jeton-secret \
+SEED_DEMO=1 \
+node boutique-agro/serveur/serveur.js
+```
+
+`SEED_DEMO=1` remplit le back-office (3 demandes, 2 ventes, 1 devis) pour la démonstration.
+Copiez `boutique-agro/serveur/.env.example` pour la liste complète.
+
+## 2. Ce qui est livré
+
+```
+boutique-agro/
+├── index.html            site principal (héros, produits, devis, gros, méthode, FAQ, contact)
+├── boutique.html         vitrine Shopify-style : 5 produits, 20 conditionnements, panier
+├── commander.html        tunnel : client, zone de livraison, paiement, consentement
+├── suivi.html            suivi par référence + clé (aucune donnée devinable)
+├── admin.html            back-office (jeton, KPI, demandes, ventes, stock, fournisseurs)
+├── shopify.html          guide de branchement pas à pas
+├── confidentialite.html  politique de données (modèle)
+├── config.js             réglages publics (WhatsApp, téléphone, e-mail)
+├── moteur.js             moteur de prix : mesure kg/L, paliers, TVA, minima, options
+├── variantes.js          déclinaisons Shopify (SKU, libellés, poids d’expédition)
+├── assets/               styles, scripts, images
+└── serveur/
+    ├── serveur.js        API + fichiers statiques (zéro dépendance)
+    ├── config.js         marque, Shopify, URL publique
+    ├── outils/shopify.js export CSV et passerelle GraphQL
+    ├── exports/products.csv
+    └── .env.example
+```
+
+### Règles commerciales (dans `moteur.js`)
+
+| Règle | Valeur |
+|---|---|
+| TVA | 18 % ajoutée aux prix HT |
+| Minimum au détail | 5 000 F HT de marchandises |
+| Minimum en gros | 85 000 F HT de marchandises |
+| Franco de port (détail) | dès 42 500 F HT |
+| Livraison | retrait gratuit, Abidjan 1 500 F, périphérie 2 500 F, intérieur 5 000 F (HT) |
+| Paliers de remise | 0 → 15 % selon le volume, par conditionnement |
+| Options | analyse 25 000, carton 1 200/unité, étiquetage 35 000, échantillons 8 000, palette 15 000, traçabilité 10 000 |
+| Acompte | 50 % à la confirmation, solde à la livraison |
+
+Les prix sont **facturés à la mesure** : un pot de 500 g = 0,5 kg au prix du pot de 500 g,
+un bidon de 25 L se vend au litre. C’est ce qui évite l’erreur classique du « prix au pot
+multiplié par le nombre de pots ».
+
+## 3. API
+
+Toutes les réponses sont en JSON. Les prix envoyés par le navigateur ne sont **jamais**
+utilisés : chaque commande est recalculée côté serveur.
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/health` | état, marque, TVA, minimums |
+| GET | `/api/catalogue` | 20 conditionnements + zones + options |
+| POST | `/api/devis` | calcule un devis, renvoie numéro, totaux, texte WhatsApp |
+| GET | `/api/devis/:id?k=…` | relit un devis avec sa clé |
+| POST | `/api/demandes` | enregistre une demande B2B (devis, rappel, échantillon) |
+| GET | `/api/demandes/:ref?k=…` | suivi d’une demande |
+| GET | `/api/boutique` | catalogue Shopify (5 produits / 20 variantes) + état de connexion |
+| POST | `/api/commandes` | commande vitrine recalculée, renvoie numéro + clé de suivi |
+| GET | `/api/commandes/:num?k=…` | suivi d’une commande |
+| POST | `/api/webhooks/shopify` | réception `orders/create` (HMAC SHA-256 obligatoire) |
+| GET | `/api/admin/apercu` | KPIs, demandes, ventes, stock, journal (jeton requis) |
+| POST | `/api/admin/demandes` | change le statut d’une demande |
+| PATCH | `/api/admin/ventes` | statut, coût d’achat, transport → marge |
+| POST | `/api/admin/stock` | met à jour une quantité |
+| POST | `/api/admin/fournisseurs` | ajoute un fournisseur |
+| POST | `/api/admin/prune` | supprime les devis brouillons > 90 jours |
+
+Exemple :
+
+```bash
+curl -s -X POST http://localhost:4180/api/devis \
+  -H 'Content-Type: application/json' \
+  -d '{"lignes":[{"produit":"karite-sac-25kg","quantite":2}],"livraison":"abidjan"}'
+```
+
+Sécurité : jeton admin en en-tête `X-Admin-Token`, clés de suivi aléatoires de
+12 caractères hexadécimaux, limitation de débit par IP sur les écritures publiques,
+comparaison de signature en temps constant, dossier `serveur/` non servi par le site.
+
+## 4. Brancher Shopify
+
+Le guide complet est dans **`shopify.html`**. En résumé :
+
+1. Créer la boutique (plan Basic, XOF, thème Dawn).
+2. Importer `serveur/exports/products.csv` — 28 colonnes officielles, 20 lignes.
+   Pour des images absolues, régénérez avec l’URL publique :
+   ```bash
+   URL_PUBLIQUE=https://votre-domaine.ci node boutique-agro/serveur/outils/shopify.js
+   ```
+3. Créer une app privée avec les scopes `read_products, write_products, read_orders, write_draft_orders`,
+   puis :
+   ```bash
+   SHOPIFY_SHOP=votre-boutique.myshopify.com SHOPIFY_TOKEN=shpat_… \
+     node boutique-agro/serveur/outils/shopify.js --verifier
+   ```
+4. Webhook `orders/create` → `https://votre-domaine.ci/api/webhooks/shopify`
+   avec `SHOPIFY_WEBHOOK_SECRET`.
+
+Sans ces variables, la boutique fonctionne quand même : le paiement par carte est
+désactivé et les commandes arrivent dans le back-office avec Orange Money, Wave,
+virement ou comptant.
+
+## 5. Tests
+
+```bash
+npm ci
+npm test
+```
+
+Les tests Savane Nectar couvrent le moteur (mesure, paliers, TVA, minima, options),
+les déclinaisons, le CSV (28 colonnes, 20 lignes, poids en grammes), l’API
+(devis, commande, demande, back-office, webhook signé, fichiers interdits) et le
+chargement des pages avec jsdom (filtres, panier, tunnel, back-office).
+
+## 6. À personnaliser avant publication
+
+| À remplacer | Où |
+|---|---|
+| Numéro WhatsApp et téléphone | `boutique-agro/config.js`, `serveur/config.js` (.env) |
+| Nom de marque, adresse de l’entrepôt, e-mail | `serveur/config.js` (.env) |
+| Tarifs et stock réels | `boutique-agro/moteur.js` puis régénérer le CSV |
+| Images | `boutique-agro/assets/img/` (mêmes noms de fichiers) |
+| Mentions légales et politique de données | `confidentialite.html` (à faire relire) |
+| Jeton administrateur | variable `ADMIN_TOKEN` en production |
+
+## 7. Déploiement
+
+- Node.js ≥ 20. Le serveur n’utilise **aucune dépendance** : `node serveur.js` suffit.
+- Derrière un reverse proxy HTTPS (Caddy, Nginx, Fly/Render), `HOST=0.0.0.0` et `PORT` fournis par la plateforme.
+- Sauvegarder `serveur/data/state.json` (ou le dossier `SIGNAL_DATA_DIR`).
+- Le serveur refuse de servir `serveur/` et `data/` : seuls `serveur/exports/` sont publics.
+- `URL_PUBLIQUE` doit pointer vers le domaine réel pour les liens de suivi et le CSV.
+
+## 8. Limites assumées
+
+- Le stock saisi dans le back-office est informatif : il ne bloque pas encore les ventes.
+  Branchez-le quand les quantités réelles seront connues.
+- Les paiements Orange Money / Wave passent par une demande manuelle ou un lien opérateur ;
+  aucune intégration bancaire n’est embarquée.
+- Shopify Payments n’est pas disponible en Côte d’Ivoire : le paiement carte dépend
+  d’un prestataire compatible (Paystack, Flutterwave…) ou du mode manuel.
+- Ce dépôt ne crée pas le compte Shopify ni les comptes marchands à votre place.

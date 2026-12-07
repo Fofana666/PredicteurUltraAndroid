@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brancher Shopify — Savane Nectar</title>
+<meta name="description" content="Guide : importer les 5 produits (20 variantes avec poids), créer la boutique, brancher le paiement et recevoir les commandes dans le back-office.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .guide-grille { display:grid; grid-template-columns:250px minmax(0,1fr); gap:34px; align-items:start; }
+  @media (max-width:900px){ .guide-grille{grid-template-columns:1fr;} .sommaire{position:static;order:-1} }
+  .sommaire { position:sticky; top:86px; background:var(--papier); border:1px solid var(--bord); border-radius:10px; padding:18px; }
+  .sommaire ol { margin:0; padding-left:18px; font-size:13.5px; display:grid; gap:8px; }
+  .etape-guide { background:var(--papier); border:1px solid var(--bord); border-radius:10px; padding:24px; margin-bottom:20px; scroll-margin-top:90px; }
+  .etape-guide__num { font-family:var(--mono); font-size:11px; letter-spacing:.13em; color:var(--terracotta); font-weight:700; }
+  .etape-guide h2 { font-size:clamp(20px,2.4vw,26px); margin:6px 0 12px; }
+  .etape-guide p, .etape-guide li { font-size:14.5px; color:#4c4a3f; }
+  .attention { background:#fff6d6; border-left:4px solid var(--miel); padding:12px 14px; border-radius:0 8px 8px 0; font-size:13.5px; margin:14px 0; }
+  .fait { background:#eaf5ec; border-left:4px solid var(--vert); padding:12px 14px; border-radius:0 8px 8px 0; font-size:13.5px; margin:14px 0; }
+  .tableau-etapes { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px; }
+  .tableau-etapes th, .tableau-etapes td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  .tableau-etapes th { font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--gris); }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✽</span> Savane Nectar</a>
+    <nav class="nav">
+      <a href="index.html">Site</a>
+      <a href="boutique.html">Boutique</a>
+      <a href="admin.html">Back-office</a>
+    </nav>
+    <a class="btn btn--petit btn--miel" href="boutique.html">Voir la boutique</a>
+  </div>
+</header>
+
+<main class="section">
+  <div class="conteneur">
+    <p class="eyebrow">Mise en ligne</p>
+    <h1 style="font-size:clamp(30px,4.4vw,50px);max-width:26ch">De ce dépôt à une épicerie Shopify qui encaisse.</h1>
+    <p class="lead">Le catalogue est déjà exporté : 5 produits (karité, miel, mil, soumbara, coffrets), 20 variantes, chacune avec son prix TTC, son SKU et son <strong>poids d’expédition en grammes</strong> — indispensable pour facturer le port correctement.</p>
+    <div class="fait"><strong>Déjà prêt :</strong> <code>serveur/exports/products.csv</code> · générateur <code>outils/shopify.js</code> · vitrine <code>boutique.html</code> · tunnel <code>commander.html</code> · back-office <code>admin.html</code> · API <code>api/devis</code>, <code>api/commandes</code>, <code>api/webhooks/shopify</code>.</div>
+
+    <div class="guide-grille mt-4">
+      <aside class="sommaire">
+        <p class="eyebrow" style="margin-bottom:10px">Sommaire</p>
+        <ol>
+          <li><a href="#e1">Créer la boutique</a></li>
+          <li><a href="#e2">Importer le catalogue</a></li>
+          <li><a href="#e3">Poids et livraison</a></li>
+          <li><a href="#e4">Paiement (Mobile Money)</a></li>
+          <li><a href="#e5">Brancher l’API</a></li>
+          <li><a href="#e6">Recevoir les commandes</a></li>
+          <li><a href="#e7">Ce qu’il reste à faire</a></li>
+        </ol>
+      </aside>
+
+      <div>
+        <article class="etape-guide" id="e1">
+          <span class="etape-guide__num">ÉTAPE 01</span>
+          <h2>Créer la boutique</h2>
+          <p>Sur <a href="https://www.shopify.com/fr" target="_blank" rel="noopener">shopify.com/fr</a>, essai gratuit d’un mois, sans carte. Plan Basic suffisant au démarrage. Thème gratuit <strong>Dawn</strong>.</p>
+          <p>Devise <strong>XOF (Franc CFA)</strong>, langue <strong>Français</strong>. Nos prix sont déjà TTC (TVA 18 % incluse dans le fichier).</p>
+          <div class="attention">En Côte d’Ivoire, Shopify Payments n’est pas disponible : le paiement mobile money passe par une application compatissante (type Paystack, Flutterwave selon disponibilité) ou par le mode « virement / mobile money manuel » proposé dans ce dépôt. Vérifiez les frais avant d’annoncer le paiement en ligne.</div>
+        </article>
+
+        <article class="etape-guide" id="e2">
+          <span class="etape-guide__num">ÉTAPE 02</span>
+          <h2>Importer les 20 variantes</h2>
+          <p>Admin Shopify → <strong>Produits → Importer</strong> → sélectionnez le fichier. Le CSV contient 28 colonnes officielles, dont les poids.</p>
+          <p><a class="btn btn--petit btn--fantome" href="serveur/exports/products.csv" download>Télécharger products.csv</a></p>
+          <p>Pour que Shopify récupère les images, le fichier doit contenir des URL absolues. Régénérez-le une fois le domaine en ligne :</p>
+          <pre class="bloc-code">URL_PUBLIQUE=https://votre-domaine.ci <b>node</b> boutique-agro/serveur/outils/shopify.js</pre>
+          <div class="fait">Contrôles automatiques avant import : 28 colonnes sur chaque ligne, prix numériques, SKU uniques, poids en grammes, un seul titre par produit.</div>
+        </article>
+
+        <article class="etape-guide" id="e3">
+          <span class="etape-guide__num">ÉTAPE 03</span>
+          <h2>Poids, livraison et franco de port</h2>
+          <p>Les poids d’expédition sont renseignés (pot de 500 g = 620 g avec l’emballage, bidon de 25 L = 27 500 g…). Paramétrez :</p>
+          <ul>
+            <li><strong>Profils d’expédition</strong> : Abidjan (forfait), intérieur du pays (transporteur), retrait à l’entrepôt (gratuit).</li>
+            <li><strong>Franco de port</strong> au détail dès 42 500 F HT : créez un tarif de livraison gratuit conditionné au montant du panier.</li>
+            <li><strong>Frais de port calculés sur le poids</strong> si vous utilisez un transporteur avec compte Shopify.</li>
+          </ul>
+          <div class="attention">Les produits fragiles (miel en verre) doivent avoir un emballage renforcé : l’option « conditionnement renforcé » existe au devis, prévoyez le même surcoût en boutique.</div>
+        </article>
+
+        <article class="etape-guide" id="e4">
+          <span class="etape-guide__num">ÉTAPE 04</span>
+          <h2>Activer le paiement qui marche ici</h2>
+          <table class="tableau-etapes">
+            <thead><tr><th>Moyen</th><th>Comment</th><th>Frais</th></tr></thead>
+            <tbody>
+              <tr><td>Orange Money / Wave</td><td>Attendre la demande de paiement envoyée au client, ou lien opérateur</td><td>Variable selon opérateur</td></tr>
+              <tr><td>Virement / comptant</td><td>« Moyen de paiement manuel » dans Shopify</td><td>0</td></tr>
+              <tr><td>Carte bancaire</td><td>Application avec compte marchand compatible CI</td><td>≈ 2,9 % + fixe</td></tr>
+            </tbody>
+          </table>
+          <p>Le tunnel de commande du dépôt laisse ces choix visibles, sans jamais stocker de donnée bancaire.</p>
+        </article>
+
+        <article class="etape-guide" id="e5">
+          <span class="etape-guide__num">ÉTAPE 05</span>
+          <h2>Brancher l’API (sans coder)</h2>
+          <p>Admin → <strong>Applications → Développer des applications</strong> → app privée avec les scopes <code>read_products, write_products, read_orders, write_draft_orders</code>.</p>
+          <pre class="bloc-code">export SHOPIFY_SHOP=votre-boutique.myshopify.com
+export SHOPIFY_TOKEN=shpat_xxxxxxxxxxxxxxxx
+<b>node</b> boutique-agro/serveur/outils/shopify.js <i>--verifier</i>
+<b>node</b> boutique-agro/serveur/outils/shopify.js <i>--creer</i></pre>
+          <p>Dès que ces variables existent, la commande en ligne peut créer un <strong>brouillon de commande Shopify</strong> et renvoyer l’URL de facture sécurisée.</p>
+        </article>
+
+        <article class="etape-guide" id="e6">
+          <span class="etape-guide__num">ÉTAPE 06</span>
+          <h2>Recevoir chaque commande</h2>
+          <p>Admin → <strong>Paramètres → Notifications → Webhooks</strong> :</p>
+          <table class="tableau-etapes">
+            <thead><tr><th>Événement</th><th>URL</th><th>Format</th></tr></thead>
+            <tbody><tr><td><code>orders/create</code></td><td><code>https://votre-domaine.ci/api/webhooks/shopify</code></td><td>JSON</td></tr></tbody>
+          </table>
+          <p>Renseignez <code>SHOPIFY_WEBHOOK_SECRET</code> : le serveur vérifie la signature HMAC SHA-256 et rejette tout appel non signé (401).</p>
+        </article>
+
+        <article class="etape-guide" id="e7">
+          <span class="etape-guide__num">ÉTAPE 07</span>
+          <h2>Ce qu’il reste à faire, honnêtement</h2>
+          <p>Ce dépôt livre le site, l’API, la vitrine et l’intégration Shopify. Il ne peut pas, à votre place :</p>
+          <ul>
+            <li><strong>créer votre compte Shopify</strong> (gratuit, mais à votre nom) ;</li>
+            <li><strong>activer votre numéro marchand</strong> Orange Money / Wave ;</li>
+            <li><strong>valider la qualité du stock réel</strong> : une analyse de laboratoire vaut mieux qu’une promesse ;</li>
+            <li><strong>trouver les acheteurs</strong> — la demande vient des boutiques de quartier, des hôtels et restaurants, des salons de coiffure et de la diaspora.</li>
+          </ul>
+          <div class="fait"><strong>Action à faire cette semaine :</strong> porter 6 échantillons à 6 boutiques de quartier et 2 hôtels. Le vrai indicateur n’est pas le trafic : c’est le nombre de commandes récurrentes signées en 30 jours.</div>
+          <p>Un conseil de terrain : le miel et le soumbara se vendent mieux en petits formats dans les boutiques, le karité se vend en seaux aux salons. Le gros se joue sur trois comptes récurrents, pas sur mille visites.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="conteneur pied__bas" style="margin-top:0;border-top:0">
+    <span>© <span id="annee"></span> Savane Nectar — Démonstration. Vérifiez chaque réglage dans l’admin Shopify.</span>
+    <span><a href="index.html">Site</a> · <a href="boutique.html">Boutique</a> · <a href="admin.html">Back-office</a></span>
+  </div>
+</footer>
+<script>document.getElementById('annee').textContent=new Date().getFullYear();</script>
+</body>
+</html>

@@ -8,3 +8,8 @@ coverage/
 
 # Documents de livraison privés (envoyés au Drive, pas au site public).
 /livraisons/
+
+# Savane Nectar — état d’exploitation local (commandes, jeton admin, sauvegardes).
+/boutique-agro/serveur/data/
+/boutique-agro/serveur/data-*/
+*.tmp

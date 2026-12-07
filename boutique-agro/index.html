@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savane Nectar — Karité, miel, mil et soumbara à Abidjan, gros et détail</title>
+<meta name="description" content="Beurre de karité pur, miel de savane 100 % naturel, mil et soumbara. Directement des coopératives et groupements de Côte d’Ivoire. Prix affichés, détail et gros, livraison Abidjan.">
+<meta name="theme-color" content="#1e4630">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Savane Nectar — le terroir ivoirien, du producteur à votre table">
+<meta property="og:description" content="Karité, miel, mil, soumbara en gros et au détail. Devis instantané, livraison Abidjan, paiement mobile money.">
+<meta property="og:image" content="assets/img/hero-cooperative.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4630'/%3E%3Cpath d='M32 14c8 8 12 14 12 20a12 12 0 0 1-24 0c0-6 4-12 12-20z' fill='%23e0a11b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="#accueil"><span class="marque__pastille">✽</span> Savane Nectar</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#produits">Produits</a>
+      <a href="#devis">Devis instantané</a>
+      <a href="#gros">Achat en gros</a>
+      <a href="#methode">Notre circuit</a>
+      <a href="#faq">FAQ</a>
+      <a href="boutique.html">Boutique</a>
+    </nav>
+    <div class="entete__actions">
+      <a class="btn btn--petit btn--fantome" href="https://wa.me/2250700000000" target="_blank" rel="noopener" data-whatsapp>WhatsApp</a>
+      <a class="btn btn--petit btn--miel" href="#devis">Calculer mon prix</a>
+    </div>
+  </div>
+</header>
+
+<main id="accueil">
+
+  <!-- HÉROS -->
+  <section class="heros">
+    <div class="heros__fond" aria-hidden="true">
+      <img src="assets/img/hero-cooperative.jpg" alt="" width="1376" height="768" fetchpriority="high">
+    </div>
+    <div class="conteneur heros__grille">
+      <div>
+        <p class="eyebrow" style="color:#e0cfae">Produits du terroir ivoirien · Abidjan</p>
+        <h1>Le goût du<br>terroir, sans <em>intermédiaire</em>.</h1>
+        <p class="lead">Beurre de karité pur, miel de savane non chauffé, mil bien trié et soumbara séché. Nous achetons directement aux coopératives du Nord et du Centre, puis nous livrons.</p>
+        <div class="heros__actions">
+          <a class="btn btn--miel" href="#devis">Calculer mon prix en 30 secondes</a>
+          <a class="btn btn--fantome" style="color:var(--papier);border-color:#58805f" href="boutique.html">Commander en ligne</a>
+        </div>
+        <div class="heros__preuves">
+          <div class="heros__preuve"><strong>4</strong><span>produits, un seul entrepôt</span></div>
+          <div class="heros__preuve"><strong>−20 %</strong><span>max. de remise sur les gros volumes</span></div>
+          <div class="heros__preuve"><strong>48 h</strong><span>livraison Abidjan</span></div>
+        </div>
+      </div>
+      <div class="heros__carte">
+        <h3>Gros ou détail : le prix s’affiche</h3>
+        <p>Pas de « appelez pour le prix ». Le calculateur applique notre grille publique, remises de volume comprises, avec un numéro de devis suivi.</p>
+        <ol class="mini-etapes">
+          <li>Choisissez vos conditionnements et quantités</li>
+          <li>Le prix s’affiche, remises de gros automatiques</li>
+          <li>Vous recevez un numéro de devis</li>
+          <li>Nous vous rappelons sous 24 h ouvrées</li>
+        </ol>
+        <a class="btn btn--large" href="#devis">Voir mon prix maintenant</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="bandeau" aria-hidden="true">
+    <div class="bandeau__piste">
+      <span>Beurre de karité non raffiné</span><span>Miel de savane 100 % pur</span><span>Mil bien trié</span><span>Soumbara authentique</span><span>Coffrets cadeaux</span><span>Vente en gros</span><span>Traçabilité par lot</span>
+    </div>
+  </div>
+
+  <!-- PRODUITS -->
+  <section class="section section--papier" id="produits">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Le catalogue</p>
+          <h2>Quatre produits,<br>vingt conditionnements.</h2>
+        </div>
+        <p class="lead" style="max-width:40ch;margin-bottom:0">Les prix affichés sont TTC. Plus vous achetez, plus le kilo descend — les remises sont calculées automatiquement.</p>
+      </div>
+      <div class="filtres">
+        <input type="search" id="recherche-produits" placeholder="Rechercher un produit (karité, miel, mil, soumbara…)" aria-label="Rechercher un produit">
+        <div id="filtres-familles" class="rangee" role="group" aria-label="Filtrer par famille"></div>
+      </div>
+      <div id="grille-produits" class="grille-3" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- CHIFFRES -->
+  <section class="section section--vert">
+    <div class="conteneur">
+      <div class="chiffres">
+        <div class="chiffre"><strong>250–350 F</strong><span>le kilo d’amandes de karité bord champ (campagne 2026-2027)</span></div>
+        <div class="chiffre"><strong>500 F</strong><span>le kilo de mil constaté sur le marché ivoirien</span></div>
+        <div class="chiffre"><strong>100 %</strong><span>miel non chauffé, non dilué, cristallisation naturelle</span></div>
+        <div class="chiffre"><strong>0 %</strong><span>d’arôme, de colorant ou de conservateur ajouté</span></div>
+      </div>
+      <p class="note-petite mt-4" style="color:#c4bca7">Sources des ordres de grandeur : CCAK (campagne karité 2026-2027), relevés de marché OCPV-CI, offres ivoiriennes de gros pour le miel et le soumbala. Les prix de vente ci-dessous restent à valider avec vos coûts réels.</p>
+    </div>
+  </section>
+
+  <!-- DEVIS -->
+  <section class="section" id="devis">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Devis instantané</p>
+          <h2>Votre prix, sans attendre<br>qu’on vous rappelle.</h2>
+        </div>
+        <p class="lead" style="max-width:40ch;margin-bottom:0">Le calcul est enregistré côté serveur et vous recevez un numéro de devis. Minimum : 5 000 F HT au détail, 85 000 F HT en gros.</p>
+      </div>
+
+      <div class="devis">
+        <div>
+          <div id="lignes-devis"></div>
+          <button class="btn btn--fantome btn--petit" id="ajouter-ligne" type="button">+ Ajouter un produit</button>
+
+          <div class="panneau mt-2">
+            <label for="zone-livraison">Livraison</label>
+            <select id="zone-livraison"></select>
+            <p class="aide" id="aide-livraison"></p>
+          </div>
+
+          <div class="panneau mt-2">
+            <h3 style="font-size:17px">Vos coordonnées</h3>
+            <p class="aide" style="margin-bottom:14px">Pour recevoir le devis et être rappelé sous 24 h ouvrées. Aucune inscription.</p>
+            <div class="form-grille">
+              <div><label for="c-nom">Nom / nom du commerce *</label><input id="c-nom" type="text" autocomplete="name" required></div>
+              <div><label for="c-entreprise">Entreprise</label><input id="c-entreprise" type="text" autocomplete="organization"></div>
+              <div><label for="c-telephone">Téléphone / WhatsApp *</label><input id="c-telephone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07 00 00 00 00"></div>
+              <div><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
+              <div><label for="c-ville">Ville / quartier</label><input id="c-ville" type="text" placeholder="Adjamé, Abidjan"></div>
+              <div>
+                <label for="c-frequence">Rythme d’achat</label>
+                <select id="c-frequence">
+                  <option value="">Achat ponctuel</option>
+                  <option>Chaque semaine</option>
+                  <option>Chaque mois</option>
+                  <option>Livraison récurrente à convenir</option>
+                </select>
+              </div>
+              <div class="pleine"><label for="c-notes">Précisions (ordre de livraison, conditionnement, marque…)</label><textarea id="c-notes" rows="3"></textarea></div>
+              <div class="pleine">
+                <label class="consentement"><input type="checkbox" id="c-consentement"> J’accepte d’être recontacté(e) au sujet de ma demande. Mes données servent uniquement à traiter ce devis.</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panneau panneau--colle" aria-live="polite">
+          <h3 style="font-size:18px;margin-bottom:0">Récapitulatif</h3>
+          <div id="alerte-devis" class="alerte mt-2" role="alert"></div>
+          <div id="succes-devis" class="succes" role="status"></div>
+          <div id="recap-devis"></div>
+          <div id="actions-devis" class="rangee"></div>
+          <hr class="separateur">
+          <p class="note-petite mt-0">Prix en francs CFA, HT. TVA 18 % ajoutée au total. Acompte de 50 % à la commande, solde à la livraison. Franco de port au détail dès 42 500 F HT. Devis valable 15 jours.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- GROS -->
+  <section class="section section--sable" id="gros">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Achat en gros</p>
+          <h2>Boutiques, restaurants,<br>salons, export diaspora.</h2>
+        </div>
+        <p class="lead" style="max-width:42ch;margin-bottom:0">Nous livrons en cartons, sacs, bidons et palettes. Remise automatique selon le volume, analyse de laboratoire et étiquetage à votre marque en option.</p>
+      </div>
+      <div class="offres">
+        <article class="offre">
+          <p class="eyebrow" style="margin-bottom:0">Revendeur</p>
+          <h3>Starter revente</h3>
+          <div class="offre__prix">~ 120 000 <small>FCFA HT</small></div>
+          <p class="note-petite">Pour tester la demande dans une boutique de quartier.</p>
+          <ul>
+            <li>2 cartons de soumbara 20 kg</li>
+            <li>1 bidon de miel 5 L</li>
+            <li>2 pots de karité 2 kg</li>
+            <li>Fiches produit et affichette offertes</li>
+            <li>Livraison Abidjan incluse</li>
+          </ul>
+          <a class="btn btn--fantome" href="#devis" data-pack="revente">Configurer</a>
+        </article>
+
+        <article class="offre offre--vedette">
+          <p class="eyebrow" style="margin-bottom:0">Professionnel</p>
+          <h3>Restauration & hôtellerie</h3>
+          <div class="offre__prix">~ 260 000 <small>FCFA HT</small></div>
+          <p class="note-petite">Pour les petits-déjeuners et les sauces, avec réassort.</p>
+          <ul>
+            <li>Miel 25 L (bidon)</li>
+            <li>Mil 50 kg (1 sac)</li>
+            <li>Soumbara 20 kg (1 carton)</li>
+            <li>Bon de livraison + traçabilité des lots</li>
+            <li>Réassort mensuel possible</li>
+          </ul>
+          <a class="btn btn--miel" href="#devis" data-pack="resto">Configurer</a>
+        </article>
+
+        <article class="offre">
+          <p class="eyebrow" style="margin-bottom:0">Cosmétique</p>
+          <h3>Atelier karité</h3>
+          <div class="offre__prix">~ 300 000 <small>FCFA HT</small></div>
+          <p class="note-petite">Pour savonniers et marques de soins naturels.</p>
+          <ul>
+            <li>Beurre brut 25 kg × 2</li>
+            <li>Beurre raffiné 1 kg × 10</li>
+            <li>Analyse de laboratoire incluse</li>
+            <li>Étiquetage à votre marque</li>
+            <li>Bon de commande et facture</li>
+          </ul>
+          <a class="btn btn--fantome" href="#devis" data-pack="cosmetique">Configurer</a>
+        </article>
+      </div>
+      <p class="note-petite mt-3">Les montants affichés sont des paniers types calculés avec notre grille publique : en cliquant, chaque ligne est ajoutée au calculateur avec les vraies quantités.</p>
+    </div>
+  </section>
+
+  <!-- MÉTHODE -->
+  <section class="section section--vert" id="methode">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Notre circuit</p>
+          <h2 style="color:var(--papier)">Du producteur à vous,<br>en quatre étapes.</h2>
+        </div>
+      </div>
+      <div class="etapes">
+        <div class="etape">
+          <h3>Achat direct</h3>
+          <p>Nous achetons aux coopératives du Nord (karité), aux apiculteurs de la savane et aux groupements céréaliers du Centre.</p>
+        </div>
+        <div class="etape">
+          <h3>Contrôle</h3>
+          <p>Tri, séchage, pesée et contrôle visuel. Sur demande : bulletin d’analyse d’humidité, de pureté ou de coulée du miel.</p>
+        </div>
+        <div class="etape">
+          <h3>Conditionnement</h3>
+          <p>Pots verre, seaux alimentaires, bidons, sachets doublés et sacs de jute. Étiquetage à votre marque possible.</p>
+        </div>
+        <div class="etape">
+          <h3>Livraison</h3>
+          <p>Abidjan sous 48 h, intérieur du pays par transporteur. Gros volumes sur palette, avec bon de livraison.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POUR QUI -->
+  <section class="section">
+    <div class="conteneur">
+      <div class="entete-section">
+        <div>
+          <p class="eyebrow">Ils nous achètent</p>
+          <h2>Chaque métier a son format<br>le plus rentable.</h2>
+        </div>
+      </div>
+      <div class="temoins">
+        <article class="temoin">
+          <p>« Le karité se vend deux fois plus cher s’il est présenté en joli pot avec une étiquette propre. »</p>
+          <footer><strong>Salons de coiffure, savonniers</strong>Beurre brut 1 kg et 2 kg, raffiné pour les formules parfumées.</footer>
+        </article>
+        <article class="temoin">
+          <p>« Le miel 25 litres coûte moins cher au litre que les petits pots — et il règle le petit-déjeuner de tout l’hôtel. »</p>
+          <footer><strong>Hôtels, restaurants, pâtisseries</strong>Bidons 5 L et 25 L, traçabilité des lots et bon de livraison.</footer>
+        </article>
+        <article class="temoin">
+          <p>« Un carton de soumbara bien sec se conserve six mois sans perte : c’est du capital, pas du stock mort. »</p>
+          <footer><strong>Boutiques de quartier, grossistes</strong>Cartons 20 kg, prix dégressif, réassort mensuel.</footer>
+        </article>
+      </div>
+      <p class="note-petite mt-3">Ces phrases sont des principes de circuit, pas des témoignages clients. Dès vos premières livraisons, cette section accueillera vos vrais retours, avec le nom du commerce.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--papier" id="faq">
+    <div class="conteneur" style="max-width:900px">
+      <p class="eyebrow">Questions fréquentes</p>
+      <h2>Ce qu’on nous demande<br>avant de commander.</h2>
+      <div class="faq mt-4">
+        <details>
+          <summary>Comment savoir que le miel est vraiment pur ?</summary>
+          <p>Trois signes simples : il cristallise avec le temps (c’est normal, cela prouve l’absence de sirop), il a une odeur florale ou boisée franche, et il ne mousse pas quand on le remue. Sur demande, nous fournissons un bulletin d’analyse (humidité, sucres, absence de dilution).</p>
+        </details>
+        <details>
+          <summary>Quelle est la différence entre le karité brut et le raffiné ?</summary>
+          <p>Le brut est non raffiné : couleur ivoire à jaune, odeur de noisette fumée, riche en insaponifiables — idéal pour les soins directs. Le raffiné est filtré et désodorisé : blanc, sans odeur, préférable pour les crèmes et savons parfumés.</p>
+        </details>
+        <details>
+          <summary>Quel est le minimum de commande ?</summary>
+          <p>5 000 F HT au détail et 85 000 F HT pour les lignes de gros (sacs, bidons, cartons). En dessous, la logistique coûte plus cher que la marchandise.</p>
+        </details>
+        <details>
+          <summary>Comment se passe la livraison ?</summary>
+          <p>Abidjan sous 48 h. Franco de port au détail dès 42 500 F HT. Pour le gros, livraison forfaitaire selon la zone (12 000 F HT Abidjan, 45 000 F HT intérieur). Retrait gratuit à l’entrepôt d’Adjamé.</p>
+        </details>
+        <details>
+          <summary>Puis-je conditionner à ma marque ?</summary>
+          <p>Oui : étiquetage à votre marque (design + impression) pour 35 000 F, à partir d’un volume raisonnable. Nous pouvons aussi fournir un numéro de lot et un certificat d’origine pour chaque commande.</p>
+        </details>
+        <details>
+          <summary>Comment je paie ?</summary>
+          <p>Orange Money, Wave, virement, espèces à l’entrepôt ou en ligne par carte via la boutique Shopify. Acompte de 50 % à la confirmation, solde à la livraison.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section" id="contact">
+    <div class="conteneur">
+      <div class="deux-colonnes">
+        <div>
+          <p class="eyebrow">Parler à l’équipe</p>
+          <h2>Un besoin régulier ?<br>Écrivez-nous.</h2>
+          <p class="lead">Décrivez le produit, le volume et le rythme. Si vous prenez plusieurs cartons par mois, nous établissons un tarif contractuel.</p>
+          <div class="panneau">
+            <h3 style="font-size:17px;margin-bottom:12px">Réponse sous 24 h ouvrées</h3>
+            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:14px">
+              <li>📍 Entrepôt — Adjamé, Abidjan</li>
+              <li>🕗 Lundi – samedi, 7 h 30 – 18 h 30</li>
+              <li>💬 Devis, échantillons, analyse, étiquetage</li>
+            </ul>
+            <p class="note-petite mt-2" style="margin-bottom:0">Coordonnées réelles à confirmer avant publication.</p>
+          </div>
+        </div>
+        <div class="panneau">
+          <form id="formulaire-contact" novalidate>
+            <div class="alerte" id="contact-alerte" role="alert"></div>
+            <div class="succes" id="contact-succes" role="status"></div>
+            <div class="form-grille">
+              <div><label for="d-nom">Nom / commerce *</label><input id="d-nom" type="text" required autocomplete="name"></div>
+              <div><label for="d-entreprise">Entreprise</label><input id="d-entreprise" type="text" autocomplete="organization"></div>
+              <div><label for="d-telephone">Téléphone / WhatsApp *</label><input id="d-telephone" type="tel" required autocomplete="tel" inputmode="tel"></div>
+              <div><label for="d-email">E-mail</label><input id="d-email" type="email" autocomplete="email"></div>
+              <div><label for="d-ville">Ville / quartier</label><input id="d-ville" type="text" placeholder="Yopougon, Abidjan"></div>
+              <div>
+                <label for="d-produit">Produit principal</label>
+                <select id="d-produit">
+                  <option value="">Je ne sais pas encore</option>
+                  <option>Beurre de karité</option>
+                  <option>Miel de savane</option>
+                  <option>Mil</option>
+                  <option>Soumbara</option>
+                  <option>Coffret cadeau</option>
+                  <option>Plusieurs produits</option>
+                </select>
+              </div>
+              <div class="pleine"><label for="d-besoin">Votre besoin *</label><textarea id="d-besoin" rows="4" required placeholder="Ex. : 2 cartons de soumbara 20 kg par mois et 10 pots de karité 1 kg pour ma boutique."></textarea></div>
+              <div>
+                <label for="d-volume">Volume mensuel estimé</label>
+                <select id="d-volume">
+                  <option value="">Pas encore défini</option>
+                  <option>Moins de 50 000 F</option>
+                  <option>50 000 – 150 000 F</option>
+                  <option>150 000 – 500 000 F</option>
+                  <option>Plus de 500 000 F</option>
+                </select>
+              </div>
+              <div>
+                <label for="d-delai">Pour quand ?</label>
+                <select id="d-delai">
+                  <option value="">Dès que possible</option>
+                  <option>Cette semaine</option>
+                  <option>Ce mois-ci</option>
+                  <option>Je prépare un événement / une gamme</option>
+                </select>
+              </div>
+              <div class="pleine">
+                <label class="consentement"><input type="checkbox" id="d-consentement"> J’accepte d’être recontacté(e) au sujet de ma demande. *</label>
+              </div>
+              <div class="pleine"><button class="btn btn--miel btn--large" type="submit">Envoyer ma demande</button></div>
+            </div>
+            <p class="aide">* Champs obligatoires. Vous pouvez demander la suppression de vos données à tout moment.</p>
+          </form>
+          <div id="suivi-demande" class="masque">
+            <hr class="separateur">
+            <h3 style="font-size:17px">Votre demande est enregistrée</h3>
+            <p class="note-petite">Gardez ce lien : il permet de suivre l’avancement.</p>
+            <p><a id="lien-suivi" href="#">Ouvrir le suivi de ma demande</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied__grille">
+      <div>
+        <a class="marque" href="#accueil" style="color:var(--papier);margin-bottom:12px"><span class="marque__pastille">✽</span> Savane Nectar</a>
+        <p>Karité, miel, mil et soumbara de Côte d’Ivoire. Achat direct aux coopératives, conditionnement et livraison à Abidjan.</p>
+      </div>
+      <div>
+        <h4>Produits</h4>
+        <ul>
+          <li><a href="#produits">Beurre de karité</a></li>
+          <li><a href="#produits">Miel de savane</a></li>
+          <li><a href="#produits">Mil & farine de mil</a></li>
+          <li><a href="#produits">Soumbara</a></li>
+          <li><a href="boutique.html">Coffrets cadeaux</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Commander</h4>
+        <ul>
+          <li><a href="#devis">Devis instantané</a></li>
+          <li><a href="#gros">Achat en gros</a></li>
+          <li><a href="boutique.html">Boutique en ligne</a></li>
+          <li><a href="commander.html">Finaliser une commande</a></li>
+          <li><a href="#faq">Questions fréquentes</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Pratique</h4>
+        <ul>
+          <li>Entrepôt — Adjamé, Abidjan</li>
+          <li>Lundi – samedi, 7 h 30 – 18 h 30</li>
+          <li>Devis valable 15 jours</li>
+          <li><a href="/api/catalogue">API publique</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pied__bas">
+      <span>© <span id="annee"></span> Savane Nectar — Démonstration technique. Les tarifs, délais et coordonnées doivent être validés par l’entreprise avant publication.</span>
+      <span>Franc CFA · TVA 18 % · Abidjan, Côte d’Ivoire</span>
+    </div>
+  </div>
+</footer>
+
+<div class="barre-mobile">
+  <a class="btn btn--fantome btn--petit" href="#contact">Écrire</a>
+  <a class="btn btn--miel btn--petit" href="#devis">Mon prix</a>
+</div>
+
+<div class="voile" id="voile" hidden></div>
+<aside class="tiroir" id="tiroir" aria-hidden="true" aria-labelledby="tiroir-titre" role="dialog" aria-modal="true">
+  <div class="tiroir__media"><img id="tiroir-image" src="" alt=""></div>
+  <button class="tiroir__fermer" id="tiroir-fermer" type="button" aria-label="Fermer">✕</button>
+  <div class="tiroir__corps" id="tiroir-corps"></div>
+</aside>
+
+<script src="config.js"></script>
+<script src="moteur.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

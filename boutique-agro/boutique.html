@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique — Savane Nectar | Karité, miel, mil, soumbara</title>
+<meta name="description" content="Achetez du beurre de karité pur, du miel de savane, du mil et du soumbara en ligne. Prix au détail et en gros, livraison Abidjan, paiement mobile money.">
+<meta name="theme-color" content="#1e4630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4630'/%3E%3Cpath d='M32 14c8 8 12 14 12 20a12 12 0 0 1-24 0c0-6 4-12 12-20z' fill='%23e0a11b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .boutique-entete { background: var(--vert); color: var(--creme); padding: 38px 0 30px; }
+  .boutique-entete h1 { color: var(--papier); font-size: clamp(28px, 3.8vw, 46px); margin-bottom: 10px; }
+  .boutique-entete p { color: #d8cfbb; max-width: 64ch; margin: 0; }
+  .boutique-barre { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 22px 0 26px; }
+  .boutique-barre input[type="search"] { flex: 1; min-width: 220px; }
+  .panier-bouton { position: relative; }
+  .panier-compte { background: var(--miel); color: var(--encre); border-radius: 999px; font-size: 11px; font-weight: 900; padding: 2px 7px; margin-left: 4px; }
+  .deux-colonnes-boutique > aside { position: sticky; top: 84px; }
+  @media (max-width: 1000px) { .deux-colonnes-boutique > aside { position: static; } }
+</style>
+</head>
+<body>
+
+<header class="entete-commerce">
+  <div class="conteneur">
+    <a class="marque" href="index.html"><span class="marque__pastille">✽</span> Savane Nectar</a>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <a class="btn btn--petit" href="index.html#devis">Devis sur mesure</a>
+      <a class="btn btn--petit" href="index.html#gros">Gros</a>
+      <a class="btn btn--petit btn--miel panier-bouton" href="#panier">Panier <span class="panier-compte" id="panier-compte">0</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="boutique-entete">
+  <div class="conteneur">
+    <p class="eyebrow" style="color:#cbbc9a">Boutique en ligne</p>
+    <h1>Le terroir ivoirien,<br>commandé en trois clics.</h1>
+    <p>Prix TTC, par conditionnement. Les formats « gros » (sacs, bidons, cartons) demandent un minimum de 85 000 F HT : utilisez le devis instantané pour les mixer avec le détail.</p>
+  </div>
+</section>
+
+<main class="section">
+  <div class="conteneur">
+    <div id="bandeau-sync" class="bandeau-sync"></div>
+
+    <div class="deux-colonnes-boutique">
+      <div>
+        <div class="boutique-barre">
+          <input type="search" id="recherche-boutique" placeholder="Rechercher (karité, miel, mil…)" aria-label="Rechercher un produit">
+        </div>
+        <div class="onglets-famille" id="onglets-famille" role="group" aria-label="Filtrer par famille"></div>
+        <div id="grille-boutique" class="grille-boutique mt-3" aria-live="polite" style="grid-template-columns:1fr"></div>
+      </div>
+
+      <aside>
+        <div class="panier" id="panier">
+          <h2 style="font-size:19px;margin-bottom:2px">Votre panier</h2>
+          <p class="note-petite" style="margin-bottom:0">Prix TTC. TVA 18 % incluse. Livraison calculée à l’étape suivante.</p>
+          <div class="panier__lignes" id="panier-lignes"></div>
+          <div class="recap" id="panier-totaux"></div>
+          <a class="btn btn--miel btn--large" href="commander.html" id="b-passer">Passer commande</a>
+          <p class="note-petite mt-2">Minimum : 5 000 F HT au détail. Franco de port dès 42 500 F HT.</p>
+        </div>
+
+        <div class="panier mt-3" style="position:static">
+          <h3 style="font-size:16px;margin-bottom:8px">Besoin d’un devis professionnel ?</h3>
+          <p class="note-petite">Pour mixer gros et détail, obtenir une analyse de laboratoire ou un étiquetage à votre marque.</p>
+          <a class="btn btn--petit btn--fantome" href="index.html#devis">Devis instantané</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section section--papier" style="margin-top:50px;border-radius:12px;padding:40px">
+      <p class="eyebrow">Sous le capot</p>
+      <h2 style="font-size:clamp(24px,3vw,34px)">Un seul prix, trois systèmes.</h2>
+      <div class="grille-3 mt-3">
+        <div class="panneau">
+          <h3 style="font-size:17px">1. Moteur de l’entreprise</h3>
+          <p class="note-petite"><code>moteur.js</code> calcule au kilo et au litre, applique les remises, la TVA, les minima détail/gros et le franco de port. Le site, le serveur et les tests utilisent le même fichier.</p>
+          <p class="note-petite mb-0"><a href="index.html#devis">Tester le calculateur →</a></p>
+        </div>
+        <div class="panneau">
+          <h3 style="font-size:17px">2. Catalogue Shopify</h3>
+          <p class="note-petite"><code>products.csv</code> (5 produits, 20 variantes, poids d’expédition en grammes) est généré depuis ce moteur, prêt à importer dans votre admin.</p>
+          <p class="note-petite mb-0"><a href="serveur/exports/products.csv" download>Télécharger le CSV</a> · <a href="shopify.html">Guide Shopify →</a></p>
+        </div>
+        <div class="panneau">
+          <h3 style="font-size:17px">3. Commandes unifiées</h3>
+          <p class="note-petite">Chaque commande de la vitrine est recalculée côté serveur, puis suit son statut dans le back-office. Le webhook <code>orders/create</code> y ajoute les ventes Shopify.</p>
+          <p class="note-petite mb-0"><a href="admin.html">Ouvrir le back-office →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-bottom:0">
+      <div class="deux-colonnes">
+        <div>
+          <p class="eyebrow">Paiements acceptés</p>
+          <h2>Mobile money, virement,<br>carte en ligne.</h2>
+          <p class="lead">Orange Money, Wave, virement, espèces à l’entrepôt, ou carte via la caisse Shopify une fois la boutique connectée.</p>
+          <p class="note-petite">Aucune donnée bancaire ne transite par ce site. Acompte de 50 % à la confirmation, solde à la livraison.</p>
+        </div>
+        <div class="panneau">
+          <h3 style="font-size:17px">Appel API public</h3>
+          <pre class="bloc-code">curl -s https://votre-domaine/api/catalogue
+
+curl -s -X POST https://votre-domaine/api/devis \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "lignes": [{"produit":"miel-5l","quantite":2}],
+    "livraison": "abidjan"
+  }'</pre>
+          <p class="aide">La réponse contient le détail HT/TTC, l’acompte et un numéro de devis suivi.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="conteneur pied__bas" style="margin-top:0;border-top:0">
+    <span>© <span id="annee"></span> Savane Nectar — Démonstration. Tarifs et coordonnées à valider par l’entreprise.</span>
+    <span><a href="index.html">Site</a> · <a href="admin.html">Back-office</a> · <a href="shopify.html">Shopify</a></span>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="moteur.js"></script>
+<script src="variantes.js"></script>
+<script src="assets/boutique.js"></script>
+</body>
+</html>

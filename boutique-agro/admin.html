@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back-office — Savane Nectar</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="admin-corps">
+
+<header class="admin-entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✽</span> Savane Nectar — Back-office</a>
+    <div class="admin-entete__droite">
+      <span id="etat-connexion">Non connecté</span>
+      <button class="btn btn--petit btn--fantome" style="color:var(--papier);border-color:#4b7a5d" type="button" id="b-deconnexion">Déconnexion</button>
+    </div>
+  </div>
+</header>
+
+<main class="conteneur">
+  <div id="verrou" class="verrou">
+    <h1>Accès équipe</h1>
+    <p>Jeton administrateur affiché au démarrage du serveur (ou défini par <code>ADMIN_TOKEN</code>). Il reste uniquement dans cette session de navigateur.</p>
+    <div class="alerte" id="verrou-erreur" role="alert"></div>
+    <label for="jeton">Jeton administrateur</label>
+    <input id="jeton" type="password" autocomplete="current-password" placeholder="sn_…">
+    <button class="btn btn--miel btn--large mt-2" type="button" id="b-connexion">Entrer</button>
+    <p class="aide mt-2">En production : HTTPS et authentification par fournisseur d’identité.</p>
+  </div>
+
+  <div id="application" class="masque">
+    <nav class="admin-onglets" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" data-onglet="pilote" aria-selected="true">Pilotage</button>
+      <button type="button" role="tab" data-onglet="demandes" aria-selected="false">Demandes</button>
+      <button type="button" role="tab" data-onglet="devis" aria-selected="false">Devis</button>
+      <button type="button" role="tab" data-onglet="ventes" aria-selected="false">Ventes</button>
+      <button type="button" role="tab" data-onglet="stock" aria-selected="false">Stock</button>
+      <button type="button" role="tab" data-onglet="fournisseurs" aria-selected="false">Fournisseurs</button>
+      <button type="button" role="tab" data-onglet="integration" aria-selected="false">Intégration</button>
+    </nav>
+    <div class="alerte" id="erreur-generale" role="alert"></div>
+    <div class="succes" id="succes-generale" role="status"></div>
+
+    <section id="vue-pilote">
+      <div class="kpi-grille" id="kpis"></div>
+      <div class="deux-colonnes">
+        <div class="carte-admin">
+          <h3>Journal d’activité</h3>
+          <p>Les 80 derniers événements du serveur.</p>
+          <ul class="journal" id="journal"></ul>
+        </div>
+        <div>
+          <div class="carte-admin">
+            <h3>Rentabilité des ventes livrées</h3>
+            <p>Marge réelle = prix de vente HT − coût d’achat − transport.</p>
+            <div id="rentabilite"></div>
+          </div>
+          <div class="carte-admin">
+            <h3>Entretien</h3>
+            <p>Supprimer les devis brouillons de plus de 90 jours.</p>
+            <button class="btn btn--petit btn--fantome mt-2" type="button" id="b-prune">Purger les devis anciens</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vue-demandes" class="masque">
+      <div class="carte-admin">
+        <h3>Demandes entrantes</h3>
+        <p>Site, calculateur, WhatsApp. Le statut alimente la relance.</p>
+        <div class="tableau-cadre"><table class="tableau" id="table-demandes"></table></div>
+      </div>
+    </section>
+
+    <section id="vue-devis" class="masque">
+      <div class="carte-admin">
+        <h3>Devis calculés</h3>
+        <p>Prix issus du moteur, avec gastronomie détail / gros.</p>
+        <div class="tableau-cadre"><table class="tableau" id="table-devis"></table></div>
+      </div>
+    </section>
+
+    <section id="vue-ventes" class="masque">
+      <div class="kpi-grille" id="kpis-ventes"></div>
+      <div class="carte-admin">
+        <h3>Ventes en ligne</h3>
+        <p>Commandes de la vitrine et commandes Shopify reçues par webhook.</p>
+        <div class="tableau-cadre"><table class="tableau" id="table-ventes"></table></div>
+      </div>
+      <div class="carte-admin">
+        <h3>Enregistrer un coût d’achat / un transport</h3>
+        <p>Pour calculer la marge réelle d’une vente, ajustez le coût ou le transport après livraison.</p>
+        <div class="form-grille">
+          <div><label for="m-vente">Vente</label><select id="m-vente"></select></div>
+          <div><label for="m-cout">Coût d’achat HT</label><input id="m-cout" type="number" min="0" step="500" value="0"></div>
+          <div><label for="m-transport">Transport HT</label><input id="m-transport" type="number" min="0" step="500" value="0"></div>
+          <div><label for="m-statut">Statut</label>
+            <select id="m-statut">
+              <option value="en_attente_paiement">Acompte attendu</option>
+              <option value="payee">Payé</option>
+              <option value="en_preparation">En préparation</option>
+              <option value="expediee">Expédiée</option>
+              <option value="livree">Livrée</option>
+              <option value="annulee">Annulée</option>
+            </select>
+          </div>
+          <div class="pleine"><button class="btn btn--miel" type="button" id="b-maj-vente">Mettre à jour</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vue-stock" class="masque">
+      <div class="deux-colonnes">
+        <div class="carte-admin">
+          <h3>Mettre à jour le stock</h3>
+          <p>Quantité disponible par conditionnement (unités).</p>
+          <div class="form-grille">
+            <div class="pleine"><label for="s-produit">Conditionnement</label><select id="s-produit"></select></div>
+            <div><label for="s-quantite">Quantité en stock</label><input id="s-quantite" type="number" min="0" value="10"></div>
+            <div class="pleine"><button class="btn btn--miel" type="button" id="b-maj-stock">Enregistrer</button></div>
+          </div>
+        </div>
+        <div class="carte-admin">
+          <h3>Stock actuel</h3>
+          <p>Le stock saisi ici est informatif dans cette démonstration ; en production il doit piloter les ventes.</p>
+          <div class="tableau-cadre"><table class="tableau" id="table-stock"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vue-fournisseurs" class="masque">
+      <div class="deux-colonnes">
+        <div class="carte-admin">
+          <h3>Ajouter un fournisseur</h3>
+          <p>Coopérative, apiculteur, groupement céréalier.</p>
+          <form id="form-fournisseur" class="form-grille">
+            <div class="pleine"><label for="f-nom">Nom *</label><input id="f-nom" required></div>
+            <div><label for="f-atelier">Localité</label><input id="f-atelier" placeholder="Korhogo"></div>
+            <div><label for="f-contact">Contact</label><input id="f-contact" placeholder="07 00 00 00 00"></div>
+            <div><label for="f-delai">Délai moyen (jours)</label><input id="f-delai" type="number" min="0" value="5"></div>
+            <div><label for="f-note">Produit / spécialité</label><input id="f-note" placeholder="Karité brut"></div>
+            <div class="pleine"><button class="btn btn--miel" type="submit">Ajouter</button></div>
+          </form>
+        </div>
+        <div class="carte-admin">
+          <h3>Fournisseurs</h3>
+          <p>Chacun garde son prix et son délai.</p>
+          <div class="tableau-cadre"><table class="tableau" id="table-fournisseurs"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vue-integration" class="masque">
+      <div class="carte-admin">
+        <h3>Shopify</h3>
+        <p>État de la connexion et variables d’environnement.</p>
+        <p>État actuel : <strong id="etat-shopify">inconnu</strong></p>
+        <pre class="bloc-code">SHOPIFY_SHOP=votre-boutique.myshopify.com
+SHOPIFY_TOKEN=shpat_…            # read_products, write_products, read_orders, write_draft_orders
+SHOPIFY_WEBHOOK_SECRET=…         # signature orders/create
+URL_PUBLIQUE=https://votre-domaine.ci
+
+node boutique-agro/serveur/outils/shopify.js --verifier
+node boutique-agro/serveur/outils/shopify.js --creer</pre>
+        <p class="note-petite">Le jeton n’est jamais envoyé au navigateur ni écrit dans un fichier public.</p>
+        <a class="btn btn--petit btn--fantome" href="/api/boutique" target="_blank" rel="noopener">Voir l’état de la vitrine</a>
+      </div>
+    </section>
+
+    <p class="note-petite mt-4">Données locales dans <code>boutique-agro/serveur/data/state.json</code> (ignoré par Git). Sauvegarde quotidienne recommandée.</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="moteur.js"></script>
+<script src="variantes.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

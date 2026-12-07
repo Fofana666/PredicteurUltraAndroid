@@ -33,7 +33,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   e.respondWith(caches.open(CC).then(async c=>{try{const x=await fetch(new Request(r,{cache:'reload'}));if(!x.ok)throw new Error('branding');await c.put(r,x.clone());return x}catch(err){const h=await c.match(r);if(h)return h;throw err}}));return}
 
  /* application unifiée (dossier unifiee/) et tableau de bord du site test (tableau-de-bord/), publiés à part : toujours le réseau, jamais le portail ni le cache du portail */
- if(/\/(unifiee|tableau-de-bord|boutique)\//.test(u.pathname))return;
+ if(/\/(unifiee|tableau-de-bord|boutique|boutique-agro)\//.test(u.pathname))return;
  if(/\/verification[.]html$/.test(u.pathname))return;
  if(r.mode==='navigate'){e.respondWith(caches.open(CC).then(c=>c.match('./').then(h=>h||c.match('index.html')).then(h=>h||fetch(r).then(x=>{if(x.ok)c.put('./',x.clone());return x}))).then(propre).catch(()=>fetch(r)));return}
  const cn=u.search.indexOf('v=')>=0&&!/\/resource-map\.js$/.test(u.pathname)?FC:CC;

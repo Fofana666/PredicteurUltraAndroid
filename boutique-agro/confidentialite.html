@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr-CI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentialité — Savane Nectar</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="index.html"><span class="marque__pastille">✽</span> Savane Nectar</a>
+    <a class="btn btn--petit btn--fantome" href="index.html">Retour au site</a>
+  </div>
+</header>
+<main class="section">
+  <div class="conteneur" style="max-width:820px">
+    <p class="eyebrow">Données personnelles</p>
+    <h1 style="font-size:clamp(28px,4vw,44px)">Ce que nous savons de vous,<br>et ce que nous n’en faisons pas.</h1>
+    <p class="lead">La collecte se limite à ce qui est nécessaire pour livrer une commande ou répondre à un devis. Aucun compte client n’est créé.</p>
+
+    <div class="panneau mt-4">
+      <h2 style="font-size:22px">Données collectées</h2>
+      <table class="tableau">
+        <thead><tr><th>Donnée</th><th>Pourquoi</th><th>Conservation</th></tr></thead>
+        <tbody>
+          <tr><td>Nom, commerce, téléphone, e-mail</td><td>Vous rappeler et livrer</td><td>3 ans après le dernier contact</td></tr>
+          <tr><td>Adresse / quartier de livraison</td><td>Livrer, chiffrer le transport</td><td>3 ans (durée légale si facture)</td></tr>
+          <tr><td>Commandes et devis</td><td>Préparer, livrer, justifier</td><td>Devis non confirmés : 90 jours. Commandes : durée légale</td></tr>
+          <tr><td>Panier</td><td>Garder votre sélection</td><td>Dans votre navigateur uniquement</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panneau mt-2">
+      <h2 style="font-size:22px">Paiements</h2>
+      <p>Les paiements Orange Money, Wave et virements sont traités par leurs opérateurs, hors de ce site. La carte bancaire est traitée par <strong>Shopify</strong> : aucune donnée bancaire n’est stockée sur notre serveur.</p>
+    </div>
+
+    <div class="panneau mt-2">
+      <h2 style="font-size:22px">Vos droits</h2>
+      <p>Accès, correction, suppression : écrivez-nous avec votre référence (<code>SN-…</code>). Réponse sous 30 jours. Les devis non confirmés sont supprimés automatiquement après 90 jours.</p>
+    </div>
+    <p class="note-petite mt-4">Modèle à faire relire par un conseil juridique avant publication.</p>
+  </div>
+</main>
+<footer class="pied"><div class="conteneur pied__bas" style="margin-top:0;border-top:0">
+  <span>© <span id="annee"></span> Savane Nectar — Abidjan</span>
+  <span><a href="index.html">Site</a> · <a href="boutique.html">Boutique</a></span>
+</div></footer>
+<script>document.getElementById('annee').textContent=new Date().getFullYear();</script>
+</body>
+</html>
