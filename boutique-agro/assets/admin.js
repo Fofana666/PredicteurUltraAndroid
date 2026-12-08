@@ -157,34 +157,51 @@
 
   function rendreStock() {
     var stock = etat.apercu.stock || {};
-    var unites = { karite: 'kg', miel: 'L', mil: 'kg', soumbara: 'kg' };
-    var noms = { karite: 'Beurre de karité', miel: 'Miel de savane', mil: 'Mil & farine', soumbara: 'Soumbara' };
-    var base = Object.keys(noms);
+    var alertes = etat.apercu.stockAlertes || etat.apercu.finances.stockAlerte || [];
 
-    // Vue synthétique : le stock maître, en kg / litres
-    var synthese = base.map(function (cle) {
-      var quantite = stock[cle];
-      var dispo = quantite == null ? '—' : quantite.toLocaleString('fr-FR') + ' ' + unites[cle];
-      return '<tr><td><strong>' + noms[cle] + '</strong></td><td>' + dispo + '</td></tr>';
+    // Bandeau d'alerte : seuil de 150 kg, réassort en 2 jours
+    var bandeau = '';
+    var critiques = alertes.filter(function (a) { return a.niveau === 'epuise' || a.niveau === 'bas'; });
+    if (critiques.length) {
+      bandeau = '<div class="alerte-stock">' +
+        critiques.map(function (a) {
+          return '<strong>' + echapper(a.nom) + '</strong> : ' + a.quantite + ' ' + a.unite +
+            ' restants' + (a.niveau === 'epuise' ? ' — épuisé' : ' (seuil ' + a.seuil + ' ' + a.unite + ')') +
+            ' · réassort en ' + a.reapproJours + ' j';
+        }).join('<br>') + '</div>';
+    }
+
+    var synthese = alertes.map(function (a) {
+      var couleur = a.niveau === 'epuise' ? '#a02525' : (a.niveau === 'bas' ? '#8a4a1a' : (a.niveau === 'vigilance' ? '#8a7a1a' : '#2b6b45'));
+      var badge = a.niveau === 'epuise' ? 'épuisé' : (a.niveau === 'bas' ? 'à réassortir' : (a.niveau === 'vigilance' ? 'vigilance' : 'ok'));
+      return '<tr><td><strong>' + echapper(a.nom) + '</strong></td><td style="color:' + couleur + ';font-weight:700">' +
+        a.quantite.toLocaleString('fr-FR') + ' ' + a.unite + '</td><td><small>' + badge + '</small></td></tr>';
     }).join('');
 
-    // Vue par conditionnement : ce que cela représente en unités vendables
     var detail = M.CATALOGUE.map(function (p) {
       var n = M.unitesDisponibles(p.id, stock);
       var affichage = n === Infinity ? '—' : (n > 100000 ? '99 999+' : n.toLocaleString('fr-FR'));
       var alerte = n !== Infinity && n <= 5 ? ' style="color:#8a4a1a;font-weight:700"' : '';
-      return '<tr><td>' + echapper(p.nom) + '</td><td' + alerte + '>' + affichage + '</td><td>' + (n !== Infinity && n === 0 ? 'épuisé' : '') + '</td></tr>';
+      return '<tr><td>' + echapper(p.nom) + '</td><td' + alerte + '>' + affichage + ' unités</td><td>' + (n !== Infinity && n === 0 ? 'épuisé' : '') + '</td></tr>';
     }).join('');
 
     $('#table-stock').innerHTML =
-      '<thead><tr><th>Produit (stock maître)</th><th>Quantité</th></tr></thead><tbody>' + synthese + '</tbody>' +
-      '<tbody><tr><th colspan="2" style="padding-top:14px">Détail par conditionnement</th></tr></tbody>' +
-      '<tbody>' + detail.replace(/<tr><td>(.*?)<\/td><td[^>]*>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g,
-        '<tr><td>$1</td><td>$2 unités</td><td>$3</td></tr>') + '</tbody>';
+      '<thead><tr><th>Produit (stock maître)</th><th>Quantité</th><th>État</th></tr></thead><tbody>' + synthese + '</tbody>' +
+      '<tbody><tr><th colspan="3" style="padding-top:14px">Détail par conditionnement</th></tr></tbody>' +
+      '<tbody>' + detail + '</tbody>';
 
-    $('#s-produit').innerHTML = base.map(function (cle) {
-      return '<option value="' + (cle === 'miel' ? 'miel-1l' : cle === 'karite' ? 'karite-brut-1kg' : cle === 'mil' ? 'mil-1kg' : 'soumbara-1kg') + '">' +
-        echapper(noms[cle]) + ' — en ' + unites[cle] + '</option>';
+    var zoneBandeau = $('#alerte-stock-zone');
+    if (zoneBandeau) zoneBandeau.innerHTML = bandeau;
+
+    $('#s-produit').innerHTML = [
+      ['karite-brut-1kg', 'Beurre de karité', 'kg'],
+      ['miel-1l', 'Miel de savane', 'L'],
+      ['mil-1kg', 'Mil & farine', 'kg'],
+      ['soumbara-1kg', 'Soumbara', 'kg'],
+      ['huile-rouge-1l', 'Huile rouge', 'L'],
+      ['savon-noir-1kg', 'Savon noir', 'kg']
+    ].map(function (x) {
+      return '<option value="' + x[0] + '">' + echapper(x[1]) + ' — en ' + x[2] + '</option>';
     }).join('');
   }
 

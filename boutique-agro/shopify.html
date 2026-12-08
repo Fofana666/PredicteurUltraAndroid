@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brancher Shopify — MIENRASSOU SERVICES</title>
-<meta name="description" content="Guide : importer les 5 produits (20 variantes avec poids), créer la boutique, brancher le paiement et recevoir les commandes dans le back-office.">
+<meta name="description" content="Guide : importer les 7 produits (26 variantes avec poids), créer la boutique, brancher le paiement et recevoir les commandes dans le back-office.">
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .guide-grille { display:grid; grid-template-columns:250px minmax(0,1fr); gap:34px; align-items:start; }
@@ -40,7 +40,7 @@
   <div class="conteneur">
     <p class="eyebrow">Mise en ligne</p>
     <h1 style="font-size:clamp(30px,4.4vw,50px);max-width:26ch">De ce dépôt à une épicerie Shopify qui encaisse.</h1>
-    <p class="lead">Le catalogue est déjà exporté : 5 produits (karité, miel, mil, soumbara, coffrets), 20 variantes, chacune avec son prix TTC, son SKU et son <strong>poids d’expédition en grammes</strong> — indispensable pour facturer le port correctement.</p>
+    <p class="lead">Le catalogue est déjà exporté : 7 produits (karité, miel, mil, soumbara, huile rouge, savon noir, coffrets), 26 variantes, chacune avec son prix TTC, son SKU et son <strong>poids d’expédition en grammes</strong> — indispensable pour facturer le port correctement.</p>
     <div class="fait"><strong>Déjà prêt :</strong> <code>serveur/exports/products.csv</code> · générateur <code>outils/shopify.js</code> · vitrine <code>boutique.html</code> · tunnel <code>commander.html</code> · back-office <code>admin.html</code> · API <code>api/devis</code>, <code>api/commandes</code>, <code>api/webhooks/shopify</code>.</div>
 
     <div class="guide-grille mt-4">
@@ -68,7 +68,7 @@
 
         <article class="etape-guide" id="e2">
           <span class="etape-guide__num">ÉTAPE 02</span>
-          <h2>Importer les 20 variantes</h2>
+          <h2>Importer les 26 variantes</h2>
           <p>Admin Shopify → <strong>Produits → Importer</strong> → sélectionnez le fichier. Le CSV contient 28 colonnes officielles, dont les poids.</p>
           <p><a class="btn btn--petit btn--fantome" href="serveur/exports/products.csv" download>Télécharger products.csv</a></p>
           <p>Pour que Shopify récupère les images, le fichier doit contenir des URL absolues. Régénérez-le une fois le domaine en ligne :</p>
@@ -82,7 +82,7 @@
           <p>Les poids d’expédition sont renseignés (pot de 500 g = 620 g avec l’emballage, bidon de 25 L = 27 500 g…). Paramétrez :</p>
           <ul>
             <li><strong>Profils d’expédition</strong> : Boundiali (livrée par nous), Nord ivoirien (UTB/STC), Abidjan et sud (La Poste CI), retrait à l’entrepôt (gratuit).</li>
-            <li><strong>Frais de transport à la charge du client.</strong> Boundiali et le Nord se calculent au poids ; Abidjan et les autres régions se calculent <em>selon la valeur de la marchandise</em> (3 000 à 15 000 F). Dans Shopify, créez donc par zone soit un tarif « au poids », soit plusieurs tarifs conditionnés au montant du panier. Jamais de livraison gratuite : seule exception, le retrait à l’entrepôt.</li>
+            <li><strong>Frais de transport à la charge du client.</strong> Boundiali et le Nord se calculent au poids ; Abidjan et les autres régions se calculent <em>selon la valeur de la marchandise</em> (3 000 à 15 000 F de paliers, puis 15 % du surplus au-delà de 400 000 F, plafonné à 60 000 F). Dans Shopify, créez donc par zone soit un tarif « au poids », soit plusieurs tarifs conditionnés au montant du panier, et prévoyez le cas des très gros paniers. Jamais de livraison gratuite : seule exception, le retrait à l’entrepôt.</li>
             <li><strong>Transporteurs partenaires</strong> : UTB, STC, Nour Transport, Diarra Transport pour le Nord ; La Poste CI pour les autres régions. Indiquez-les dans les profils d’expédition pour que le client sache qui livre.</li>
             <li><strong>Stock</strong> : plus de 1 000 kg par produit à Boundiali. L’inventaire Shopify doit être tenu par variante ; notre back-office le tient en kilos et le convertit automatiquement.</li>
             <li><strong>Frais de port calculés sur le poids</strong> si vous utilisez un transporteur avec compte Shopify.</li>

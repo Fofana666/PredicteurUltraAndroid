@@ -350,3 +350,5 @@ label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
 }
 .etape-livraison{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;background:#e6dfcb;color:#55503f}
 .etape-livraison.actif{background:var(--vert);color:var(--papier)}
+.alerte-stock{background:#fdf0e3;border-left:4px solid #c2611c;border-radius:0 8px 8px 0;padding:14px 16px;font-size:13.5px;line-height:1.6;margin-bottom:18px;color:#6b3410}
+.alerte-stock strong{color:#a02525}

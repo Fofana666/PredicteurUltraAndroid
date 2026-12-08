@@ -436,15 +436,15 @@
       var texte = (z.delaiSup ? 'Délai de route : +' + z.delaiSup + ' jour(s). ' : '');
       if (z.mode === 'aucun') texte += 'Retrait gratuit à l’entrepôt de Boundiali.';
       else if (z.mode === 'valeur') {
-        var precedent = 0;
         texte += 'Transport selon la valeur de la marchandise : ' +
           z.tranches.map(function (t) {
-            var libelle = t[0] === Infinity
-              ? '+' + fmtN(precedent) + ' → ' + fmt(t[1])
-              : '≤ ' + fmtN(t[0]) + ' → ' + fmt(t[1]);
-            if (t[0] !== Infinity) precedent = t[0];
-            return libelle;
-          }).join(' · ') + '. Frais à votre charge. Partenaire : ' + z.transporteur + '.';
+            return '≤ ' + fmtN(t[0]) + ' → ' + fmt(t[1]);
+          }).join(' · ');
+        if (z.pourcentage) {
+          texte += ' · au-delà, ' + fmt(z.tranches[z.tranches.length - 1][1]) + ' + ' +
+            Math.round(z.pourcentage * 100) + ' % du surplus (plafond ' + fmt(z.plafondAbsolu) + ')';
+        }
+        texte += '. Frais à votre charge. Partenaire : ' + z.transporteur + '.';
       } else {
         texte += 'Transport au poids réel : ' + fmt(z.base) + ' de prise en charge + ' + fmt(z.parKg) + '/kg. ' +
           'Frais à votre charge. Partenaire : ' + z.transporteur + '.';

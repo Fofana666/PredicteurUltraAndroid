@@ -50,6 +50,22 @@
       conditions: ['soumbara-100g', 'soumbara-250g', 'soumbara-1kg', 'soumbara-sac-20kg']
     },
     {
+      id: 'huile-rouge',
+      titre: 'Huile rouge de palme',
+      famille: 'Huile rouge',
+      handle: 'huile-rouge-de-palme',
+      image: 'assets/img/huile-rouge.jpg',
+      conditions: ['huile-rouge-1l', 'huile-rouge-5l', 'huile-rouge-25l']
+    },
+    {
+      id: 'savon-noir',
+      titre: 'Savon noir traditionnel',
+      famille: 'Savon noir',
+      handle: 'savon-noir-traditionnel',
+      image: 'assets/img/savon-noir.jpg',
+      conditions: ['savon-noir-500g', 'savon-noir-1kg', 'savon-noir-carton-20kg']
+    },
+    {
       id: 'coffrets',
       titre: 'Coffrets cadeaux du terroir',
       famille: 'Coffrets',
@@ -66,7 +82,9 @@
     'miel-250g': 480, 'miel-500g': 830, 'miel-1l': 1600, 'miel-5l': 5800, 'miel-25l': 27500,
     'mil-1kg': 1050, 'mil-5kg': 5200, 'mil-sac-50kg': 51000, 'farine-mil-1kg': 1050,
     'soumbara-100g': 160, 'soumbara-250g': 330, 'soumbara-1kg': 1120, 'soumbara-sac-20kg': 20800,
-    'coffret-decouverte': 1800, 'coffret-entreprise': 3600
+    'coffret-decouverte': 1800, 'coffret-entreprise': 3600,
+    'huile-rouge-1l': 1150, 'huile-rouge-5l': 5350, 'huile-rouge-25l': 26100,
+    'savon-noir-500g': 540, 'savon-noir-1kg': 1060, 'savon-noir-carton-20kg': 20800
   };
 
   function sku(conditionnementId) {

@@ -112,10 +112,11 @@
     </section>
 
     <section id="vue-stock" class="masque">
+      <div id="alerte-stock-zone"></div>
       <div class="deux-colonnes">
         <div class="carte-admin">
           <h3>Mettre à jour le stock</h3>
-          <p>Le stock est tenu en kilos et litres à l’entrepôt de Boundiali, puis converti automatiquement en conditionnements. Une vente au-delà du disponible est refusée.</p>
+          <p>Stock tenu en kilos et litres à l’entrepôt de Boundiali, converti en conditionnements. Une vente au-delà du disponible est refusée. <strong>Seuil d’alerte : 150 kg</strong>, réassort en 2 jours.</p>
           <div class="form-grille">
             <div class="pleine"><label for="s-produit">Produit</label><select id="s-produit"></select></div>
             <div><label for="s-quantite">Stock en kg / litres</label><input id="s-quantite" type="number" min="0" step="1" value="1000"></div>
@@ -124,7 +125,7 @@
         </div>
         <div class="carte-admin">
           <h3>Stock actuel</h3>
-          <p>Plus de 1 000 kg par produit au démarrage. Chaque commande déduit automatiquement le stock, coffrets compris.</p>
+          <p>Plus de 1 000 kg par produit au démarrage. Chaque commande déduit automatiquement le stock, coffrets compris. Sous 150 kg, le produit passe en alerte réassort.</p>
           <div class="tableau-cadre"><table class="tableau" id="table-stock"></table></div>
         </div>
       </div>

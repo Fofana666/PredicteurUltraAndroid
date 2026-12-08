@@ -47,7 +47,8 @@
    * `paquet` = poids maximum par colis (g) ; au-delà, plusieurs colis.
    * `delaiSup` = jours de route en plus du délai de préparation.
    * Barème Abidjan calé sur le constat terrain : 3 000 F pour un petit envoi,
-   * jusqu’à 15 000 F au-delà de 300 000 F de marchandise.
+   * 11 000 F jusqu’à 300 000 F de marchandise. Au-delà, +15 % du surplus
+   * (le maximum réel constaté chez les compagnies), plafonné à 60 000 F.
    */
   var ZONES = [
     {
@@ -79,12 +80,16 @@
       nom: 'Abidjan et sud forestier — Yamoussoukro, Bouaké, Abidjan…',
       mode: 'valeur',
       base: 0, parKg: 0, minimum: 3000,
+      // Certaines compagnies prennent un pourcentage de la valeur (jusqu’à 15 %).
+      // On l’applique au-delà du plafond forfaitaire, avec un maximum dur.
+      pourcentage: 0.15,
+      plafondAbsolu: 60000,
       tranches: [
         [50000, 3000],
         [100000, 5000],
         [200000, 8000],
         [300000, 11000],
-        [Infinity, 15000]
+        [400000, 15000]
       ],
       paquet: 25000, delaiSup: 2,
       transporteur: 'UTB · STC · La Poste CI'
@@ -94,12 +99,14 @@
       nom: 'Autres régions — San-Pédro, Man, Bondoukou…',
       mode: 'valeur',
       base: 0, parKg: 0, minimum: 4000,
+      pourcentage: 0.15,
+      plafondAbsolu: 70000,
       tranches: [
         [50000, 4000],
         [100000, 6500],
         [200000, 10000],
         [300000, 14000],
-        [Infinity, 18000]
+        [400000, 18000]
       ],
       paquet: 25000, delaiSup: 3,
       transporteur: 'UTB · La Poste CI · Diarra Transport'
@@ -113,7 +120,9 @@
     'miel-250g': 720, 'miel-500g': 1250, 'miel-1l': 1900, 'miel-5l': 6300, 'miel-25l': 27500,
     'mil-1kg': 1080, 'mil-5kg': 5200, 'mil-sac-50kg': 50500, 'farine-mil-1kg': 1080,
     'soumbara-100g': 220, 'soumbara-250g': 400, 'soumbara-1kg': 1150, 'soumbara-sac-20kg': 20600,
-    'coffret-decouverte': 1400, 'coffret-entreprise': 2600
+    'coffret-decouverte': 1400, 'coffret-entreprise': 2600,
+    'huile-rouge-1l': 1150, 'huile-rouge-5l': 5350, 'huile-rouge-25l': 26100,
+    'savon-noir-500g': 540, 'savon-noir-1kg': 1060, 'savon-noir-carton-20kg': 20800
   };
 
   /**
@@ -146,6 +155,23 @@
       var transportValeur = Math.max(zone.minimum, tranche[1]);
       var borne = tranche[0] === Infinity ? 'plus de ' + formaterFCFA(zone.tranches[zone.tranches.length - 2][0])
         : 'jusqu’à ' + formaterFCFA(tranche[0]) + ' de marchandise';
+
+      // Au-delà du forfait, certaines compagnies prennent un pourcentage de la
+      // valeur (jusqu’à 15 %). On le facture, mais jamais au-delà du plafond absolu.
+      // Au-delà du dernier échelon, le transporteur prend un pourcentage du
+      // SURPLUS de valeur (et non de la valeur totale) : la facture reste
+      // continue, sans saut brutal dès qu’on dépasse le seuil.
+      var dernier = zone.tranches[zone.tranches.length - 1];
+      var seuilPourcentage = dernier[0];
+      var forfaitAuSeuil = dernier[1];
+      var partVariable = 0;
+      if (zone.pourcentage && valeur > seuilPourcentage) {
+        partVariable = Math.round((valeur - seuilPourcentage) * zone.pourcentage);
+        transportValeur = Math.min(zone.plafondAbsolu, forfaitAuSeuil + partVariable);
+        borne = 'plus de ' + formaterFCFA(seuilPourcentage) + ' → ' + formaterFCFA(forfaitAuSeuil) +
+          ' + ' + Math.round(zone.pourcentage * 100) + ' % au-delà (plafond ' + formaterFCFA(zone.plafondAbsolu) + ')';
+      }
+
       return {
         transportHT: transportValeur,
         zone: zone,
@@ -154,7 +180,8 @@
         detail: 'Marchandise ' + borne + ' → ' + formaterFCFA(transportValeur) + ' de transport',
         transporteur: zone.transporteur,
         mode: 'valeur',
-        tranche: tranche[0] === Infinity ? null : tranche[0]
+        tranche: tranche[0] === Infinity ? null : tranche[0],
+        partVariable: partVariable
       };
     }
 
@@ -194,13 +221,20 @@
     'karite': STOCK_INITIAL_KG,
     'miel': STOCK_INITIAL_KG,
     'mil': STOCK_INITIAL_KG,
-    'soumbara': STOCK_INITIAL_KG
+    'soumbara': STOCK_INITIAL_KG,
+    'huile rouge': STOCK_INITIAL_KG,
+    'savon noir': STOCK_INITIAL_KG
   };
+
+  /** Seuil d’alerte : en dessous, le back-office signale un réassort (2 jours). */
+  var SEUIL_ALERTE_KG = 150;
 
   /** Contenu d’un coffret, en kg / litres de produits de base. */
   var CONTENU_COFFRET = {
+    // Le coffret entreprise annonce « deux karités, deux miels, mil et soumbara » :
+    // 2 × 500 g de karité, 2 × 500 g de miel, 1 kg de mil, 250 g de soumbara.
     'coffret-decouverte': { karite: 0.25, miel: 0.25, mil: 0.5, soumbara: 0.1 },
-    'coffret-entreprise': { karite: 0.5, miel: 0.5, mil: 0.5, soumbara: 0.2 }
+    'coffret-entreprise': { karite: 1, miel: 1, mil: 1, soumbara: 0.25 }
   };
 
   /** Quantité de base (kg ou L) consommée par une unité vendue. */
@@ -230,6 +264,8 @@
     if (famille === 'miel') return 'miel';
     if (famille === 'mil') return 'mil';
     if (famille === 'soumbara') return 'soumbara';
+    if (famille === 'huile rouge') return 'huile rouge';
+    if (famille === 'savon noir') return 'savon noir';
     if (famille === 'coffrets') return 'coffret';
     return null;
   }
@@ -599,6 +635,111 @@
     },
 
     // ---------------------------------------------------------- COFFRET
+    // ---------------------------------------------------------- HUILE ROUGE
+    {
+      id: 'huile-rouge-1l',
+      nom: 'Huile rouge de palme — bouteille 1 L',
+      produit: 'Huile rouge',
+      famille: 'Huile rouge',
+      gamme: 'detail',
+      resume: 'Huile de palme rouge, non raffinée, pressée en Côte d’Ivoire. Goût franc et couleur profonde : la base du sauce graine et des plats de fête.',
+      image: 'assets/img/huile-rouge.jpg',
+      mode: 'volume',
+      cond: 1000,
+      prix: 2600,    // par litre
+      delaiJours: 2,
+      options: ['code_lot'],
+      exemple: '1 bouteille de 1 L',
+      stock: true
+    },
+    {
+      id: 'huile-rouge-5l',
+      nom: 'Huile rouge de palme — bidon 5 L',
+      produit: 'Huile rouge',
+      famille: 'Huile rouge',
+      gamme: 'detail',
+      resume: 'Le format familial et revendeur : cinq litres d’huile rouge non raffinée, bidon alimentaire scellé.',
+      image: 'assets/img/huile-rouge.jpg',
+      mode: 'volume',
+      cond: 5000,
+      prix: 2400,    // par litre → bidon 5 L = 12 000 F
+      paliers: [[10, 5], [25, 10], [50, 15]],
+      delaiJours: 2,
+      options: ['boite_carton', 'code_lot'],
+      exemple: '1 bidon de 5 L',
+      stock: true
+    },
+    {
+      id: 'huile-rouge-25l',
+      nom: 'Huile rouge de palme — bidon 25 L (gros)',
+      produit: 'Huile rouge',
+      famille: 'Huile rouge',
+      gamme: 'gros',
+      resume: 'Bidon de 25 litres pour restaurants, revendeurs et fabricants de savon. Pressée à la commande, livrée scellée.',
+      image: 'assets/img/huile-rouge.jpg',
+      mode: 'volume',
+      cond: 25000,
+      prix: 2000,    // par litre → bidon 25 L = 50 000 F
+      paliers: [[10, 5], [25, 10], [50, 15]],
+      delaiJours: 3,
+      options: ['analyse', 'code_lot', 'poids_palette'],
+      exemple: '1 bidon de 25 L',
+      stock: true
+    },
+
+    // ---------------------------------------------------------- SAVON NOIR
+    {
+      id: 'savon-noir-500g',
+      nom: 'Savon noir traditionnel — pain 500 g',
+      produit: 'Savon noir',
+      famille: 'Savon noir',
+      gamme: 'detail',
+      resume: 'Savon noir artisanal à base de cendres végétales et d’huile de palme. Nettoie, purifie et adoucit la peau. Le format d’essai.',
+      image: 'assets/img/savon-noir.jpg',
+      mode: 'poids',
+      cond: 500,
+      prix: 3800,    // par kg → pain 500 g = 1 900 F
+      paliers: [[10, 5], [25, 10]],
+      delaiJours: 3,
+      options: ['boite_carton', 'code_lot'],
+      exemple: '1 pain de 500 g',
+      stock: true
+    },
+    {
+      id: 'savon-noir-1kg',
+      nom: 'Savon noir traditionnel — pain 1 kg',
+      produit: 'Savon noir',
+      famille: 'Savon noir',
+      gamme: 'detail',
+      resume: 'Le pain d’un kilo, format des familles et des salons de soin. Mousse généreuse, parfum de cendre et d’huile de palme.',
+      image: 'assets/img/savon-noir.jpg',
+      mode: 'poids',
+      cond: 1000,
+      prix: 3500,    // par kg
+      paliers: [[10, 5], [25, 10], [50, 15]],
+      delaiJours: 3,
+      options: ['boite_carton', 'etiquette_marque', 'code_lot'],
+      exemple: '1 pain de 1 kg',
+      stock: true
+    },
+    {
+      id: 'savon-noir-carton-20kg',
+      nom: 'Savon noir — carton 20 kg (gros)',
+      produit: 'Savon noir',
+      famille: 'Savon noir',
+      gamme: 'gros',
+      resume: 'Vingt kilos en pains de 1 kg, pour revendeurs sur les marchés et boutiques de quartier. Étiquetage à votre marque possible.',
+      image: 'assets/img/savon-noir.jpg',
+      mode: 'poids',
+      cond: 20000,
+      prix: 3000,    // par kg → carton 20 kg = 60 000 F
+      paliers: [[10, 5], [25, 10]],
+      delaiJours: 4,
+      options: ['analyse', 'code_lot', 'etiquette_marque'],
+      exemple: '1 carton de 20 kg',
+      stock: true
+    },
+
     {
       id: 'coffret-decouverte',
       nom: 'Coffret découverte — 4 produits',
@@ -901,8 +1042,13 @@
         acompteTTC: arrondi(totalTTC * 0.5),
         caracteres: 'Prix en francs CFA. TVA ' + Math.round(TVA_TAUX * 100) + ' %. ' +
           'Acompte de 50 % à la commande, solde à la livraison. ' +
-          'Transport à la charge du client, facturé au poids réel (' + transport.poidsKg + ' kg, ' +
-            transport.colis + ' colis) via ' + transport.transporteur + '. Aucun franco de port.'
+          'Transport à la charge du client via ' + transport.transporteur + ' : ' +
+          (zone && zone.mode === 'valeur'
+            ? 'selon la valeur de la marchandise (' + fmtNombre(livraisonHT) + ' F HT pour ' +
+              fmtNombre(sousTotalHT) + ' F de marchandise), ' + transport.poidsKg + ' kg en ' +
+              transport.colis + ' colis.'
+            : 'au poids réel (' + transport.poidsKg + ' kg, ' + transport.colis + ' colis).') +
+          ' Aucun franco de port.'
       }
     };
   }
@@ -939,6 +1085,7 @@
     poidsDe: poidsDe,
     calculerTransport: calculerTransport,
     STOCK_INITIAL: STOCK_INITIAL,
+    SEUIL_ALERTE_KG: SEUIL_ALERTE_KG,
     CONTENU_COFFRET: CONTENU_COFFRET,
     quantiteBaseDe: quantiteBaseDe,
     produitBaseDe: produitBaseDe,

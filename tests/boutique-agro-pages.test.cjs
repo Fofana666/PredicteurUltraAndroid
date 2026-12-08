@@ -117,10 +117,17 @@ test('pages agro : l’accueil affiche le catalogue et filtre par famille', { sk
   assert.deepEqual(erreurs, []);
   const doc = window.document;
   const cartes = doc.querySelectorAll('#grille-produits .carte-produit');
-  assert.equal(cartes.length, 20, 'vingt conditionnements affichés');
+  assert.equal(cartes.length, 26, 'vingt-six conditionnements affichés');
+
+  // Les deux nouvelles familles sont bien dans la vitrine
+  const textes = Array.from(cartes).map((c) => c.textContent).join(' ');
+  assert.ok(/Huile rouge/i.test(textes), 'huile rouge affichée');
+  assert.ok(/Savon noir/i.test(textes), 'savon noir affiché');
 
   const puces = doc.querySelectorAll('#filtres-familles [data-famille]');
-  assert.ok(puces.length >= 5, 'filtres familles présents');
+  assert.ok(puces.length >= 7, 'sept filtres familles');
+  assert.ok(Array.from(puces).some((b) => b.getAttribute('data-famille') === 'Huile rouge'), 'filtre huile rouge');
+  assert.ok(Array.from(puces).some((b) => b.getAttribute('data-famille') === 'Savon noir'), 'filtre savon noir');
 
   // Filtre « Miel »
   const miel = Array.from(puces).find((b) => b.getAttribute('data-famille') === 'Miel');
@@ -159,9 +166,12 @@ test('pages agro : la vitrine ajoute au panier avec le bon prix TTC', { skip: de
   const doc = window.document;
 
   const fiches = doc.querySelectorAll('.fiche-produit');
-  assert.equal(fiches.length, 5, 'cinq produits Shopify');
+  assert.equal(fiches.length, 7, 'sept produits Shopify');
   const variantes = doc.querySelectorAll('.variante-ligne');
-  assert.equal(variantes.length, 20, 'vingt variantes');
+  assert.equal(variantes.length, 26, 'vingt-six variantes');
+  const textesBoutique = doc.body.textContent;
+  assert.ok(/Huile rouge/i.test(textesBoutique), 'huile rouge dans la boutique');
+  assert.ok(/Savon noir/i.test(textesBoutique), 'savon noir dans la boutique');
 
   const bouton = doc.querySelector('[data-ajouter]');
   assert.ok(bouton, 'bouton Ajouter présent');

@@ -11,7 +11,7 @@ le serveur et les tests, et un catalogue Shopify exportable en CSV.
   poids réel — aucun franco de port.
 - **Devis B2B instantané** : HT/TVA 18 %/TTC, acompte 50 %, texte WhatsApp prêt à envoyer.
 - **API réelles** : catalogue, devis, demandes, commandes, suivi, back-office, webhook Shopify signé.
-- **Shopify** : `serveur/exports/products.csv` (5 produits, 20 variantes, poids d’expédition)
+- **Shopify** : `serveur/exports/products.csv` (7 produits, 26 variantes, poids d’expédition)
   et passerelle GraphQL (`--verifier`, `--creer`) + webhook `orders/create`.
 
 > ⚠️ Démonstration commerciale : les tarifs et les mentions légales sont des exemples.
@@ -31,7 +31,7 @@ Le serveur affiche son adresse et le jeton administrateur. Ouvrez ensuite :
 | Page | URL | Rôle |
 |---|---|---|
 | Site | `http://localhost:4180/` | présentation, calculateur de devis, contact |
-| Boutique | `/boutique.html` | 5 produits, 20 variantes, panier, paiement |
+| Boutique | `/boutique.html` | 7 produits, 26 variantes, panier, paiement, stock réel |
 | Commande | `/commander.html` | coordonnées, livraison, paiement → commande enregistrée |
 | Suivi | `/suivi.html?ref=…&k=…` | suivi d’une demande ou d’une commande (clé privée) |
 | Back-office | `/admin.html` | pilotage, demandes, devis, ventes, stock, fournisseurs |
@@ -53,7 +53,7 @@ Copiez `boutique-agro/serveur/.env.example` pour la liste complète.
 ```
 boutique-agro/
 ├── index.html            site principal (héros, produits, devis, gros, méthode, FAQ, contact)
-├── boutique.html         vitrine Shopify-style : 5 produits, 20 conditionnements, panier
+├── boutique.html         vitrine Shopify-style : 7 produits, 26 conditionnements, panier
 ├── commander.html        tunnel : client, zone de livraison, paiement, consentement
 ├── suivi.html            suivi par référence + clé (aucune donnée devinable)
 ├── admin.html            back-office (jeton, KPI, demandes, ventes, stock, fournisseurs)
@@ -80,13 +80,14 @@ boutique-agro/
 | Minimum en gros | 85 000 F HT de marchandises |
 | Transport local (Boundiali) | **au poids** : 500 F + 100 F/kg · plancher 1 000 F |
 | Transport Nord (UTB, STC, Nour) | **au poids** : 1 500 F + 100 F/kg · plancher 2 500 F |
-| Transport Abidjan et sud | **selon la valeur marchande** : 3 000 / 5 000 / 8 000 / 11 000 / 15 000 F |
-| Transport autres régions | **selon la valeur marchande** : 4 000 / 6 500 / 10 000 / 14 000 / 18 000 F |
-| Tranches Abidjan (HT marchandise) | ≤ 50 000 → 3 000 · ≤ 100 000 → 5 000 · ≤ 200 000 → 8 000 · ≤ 300 000 → 11 000 · + → 15 000 |
+| Transport Abidjan et sud | **selon la valeur marchande** : 3 000 / 5 000 / 8 000 / 11 000 / 15 000 F, puis **15 % du surplus** au-delà de 300 000 F (plafond 60 000 F) |
+| Transport autres régions | **selon la valeur marchande** : 4 000 / 6 500 / 10 000 / 14 000 / 18 000 F, puis **15 % du surplus** au-delà de 300 000 F (plafond 70 000 F) |
+| Tranches Abidjan (HT marchandise) | ≤ 50 000 → 3 000 · ≤ 100 000 → 5 000 · ≤ 200 000 → 8 000 · ≤ 300 000 → 11 000 · > 300 000 → 11 000 + 15 % du surplus, max 60 000 |
 | Franco de port | **aucun** — seul le retrait à l’entrepôt est gratuit |
 | Poids maximum par colis | 30 kg Boundiali/Nord · 25 kg Abidjan/autres (au-delà : colis multiples) |
-| Stock initial | **1 000 kg / litres par produit** (karité, miel, mil, soumbara) |
-| Tenue du stock | en unité de base (kg/L), convertie par conditionnement ; coffrets décomptés sur leurs composants |
+| Stock initial | **1 000 kg / litres par produit** (karité, miel, mil, soumbara, huile rouge, savon noir) — matière première à conditionner |
+| Seuil d’alerte | **150 kg** par produit → réassort en **2 jours** |
+| Tenue du stock | Stock tenu en unités de base (kg/L), converti par conditionnement ; coffrets décomptés sur leurs composants. Chaque vente déduit le stock ; au-delà du disponible, la commande est **refusée (422)** |
 | Paliers de remise | 0 → 15 % selon le volume, par conditionnement |
 | Options | analyse 25 000, carton 1 200/unité, étiquetage 35 000, échantillons 8 000, palette 15 000, traçabilité 10 000 |
 | Acompte | 50 % à la confirmation, solde à la livraison |
@@ -94,6 +95,22 @@ boutique-agro/
 Les prix sont **facturés à la mesure** : un pot de 500 g = 0,5 kg au prix du pot de 500 g,
 un bidon de 25 L se vend au litre. C’est ce qui évite l’erreur classique du « prix au pot
 multiplié par le nombre de pots ».
+
+### Le catalogue en un coup d’œil
+
+Prix **HT au kilo ou au litre** (la TVA de 18 % s’ajoute), affichés par conditionnement. Stock maître : 1 000 kg ou 1 000 L par famille, en matière première à conditionner.
+
+| Famille | Conditionnements (prix HT / kg ou L) | Stock de départ |
+|---|---|---|
+| Beurre de karité | 500 g (4 000) · 1 kg (3 800) · 2 kg (3 600) · raffiné 1 kg (4 500) · **bidon 25 kg (3 100)** | 1 000 kg |
+| Miel de savane | pot 250 g (7 000) · pot 500 g (6 800) · 1 L (6 500) · **bidon 5 L (5 200)** · **bidon 25 L (4 800)** | 1 000 L |
+| Mil & farine | sachet 1 kg (550) · sachet 5 kg (520) · farine 1 kg (650) · **sac 50 kg (450)** | 1 000 kg |
+| Soumbara | sachet 100 g (5 500) · sachet 250 g (5 200) · 1 kg (4 800) · **carton 20 kg (4 200)** | 1 000 kg |
+| **Huile rouge** | bouteille 1 L (2 600) · bidon 5 L (2 400) · **bidon 25 L (2 000)** | 1 000 L |
+| **Savon noir** | pain 500 g (3 800) · pain 1 kg (3 500) · **carton 20 kg (3 000)** | 1 000 kg |
+| Coffrets | Découverte **12 000 F** · Entreprise **25 000 F** (décomptés sur les composants) | — |
+
+Trois repères de marché qui ont fixé ces prix : l’huile rouge se vend 1 000 à 1 900 F le litre selon la ville (Abidjan au plus haut), le savon noir importé 3 000 à 3 600 F le kilo, et le bidon de 25 L d’huile alimentaire part à 18 000 F chez les grossistes ivoiriens.
 
 ## 3. API
 
@@ -103,12 +120,12 @@ utilisés : chaque commande est recalculée côté serveur.
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/api/health` | état, marque, TVA, minimums |
-| GET | `/api/catalogue` | 20 conditionnements + zones + options |
+| GET | `/api/catalogue` | 26 conditionnements + zones + options + stock |
 | POST | `/api/devis` | calcule un devis, renvoie numéro, totaux, texte WhatsApp |
 | GET | `/api/devis/:id?k=…` | relit un devis avec sa clé |
 | POST | `/api/demandes` | enregistre une demande B2B (devis, rappel, échantillon) |
 | GET | `/api/demandes/:ref?k=…` | suivi d’une demande |
-| GET | `/api/boutique` | catalogue Shopify (5 produits / 20 variantes) + état de connexion |
+| GET | `/api/boutique` | catalogue Shopify (7 produits / 26 variantes) + état de connexion |
 | POST | `/api/commandes` | commande vitrine recalculée, renvoie numéro + clé de suivi |
 | GET | `/api/commandes/:num?k=…` | suivi d’une commande |
 | POST | `/api/webhooks/shopify` | réception `orders/create` (HMAC SHA-256 obligatoire) |

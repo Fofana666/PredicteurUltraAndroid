@@ -282,6 +282,33 @@ function margesVente(vente) {
   return { marge, taux: ca ? Math.round((marge / ca) * 1000) / 10 : 0 };
 }
 
+/** État du stock par produit, avec seuil d’alerte et délai de réassort. */
+function alertesStock() {
+  const noms = {
+    karite: 'Beurre de karité',
+    miel: 'Miel de savane',
+    mil: 'Mil & farine',
+    soumbara: 'Soumbara',
+    'huile rouge': 'Huile rouge',
+    'savon noir': 'Savon noir'
+  };
+  const unites = { miel: 'L' };
+  return Object.keys(noms).map((cle) => {
+    const quantite = Number(Etat.stock[cle]) || 0;
+    const seuil = Moteur.SEUIL_ALERTE_KG;
+    let niveau = 'ok';
+    if (quantite <= 0) niveau = 'epuise';
+    else if (quantite < seuil) niveau = 'bas';
+    else if (quantite < seuil * 1.5) niveau = 'vigilance';
+    return {
+      cle, nom: noms[cle], quantite,
+      unite: unites[cle] || 'kg',
+      seuil, niveau,
+      reapproJours: niveau === 'ok' ? 0 : 2
+    };
+  });
+}
+
 function finances() {
   const ventes = Etat.ventes.filter((v) => v.statut !== 'annulee');
   const livrees = ventes.filter((v) => v.statut === 'livree');
@@ -300,7 +327,9 @@ function finances() {
     grosEnCours: ventes.filter((v) => v.gamme === 'gros' && v.statut !== 'livree').length,
     devisEnAttente: Etat.devis.filter((d) => d.statut === 'brouillon').length,
     demandesNouvelles: Etat.demandes.filter((d) => d.statut === 'nouveau').length,
-    demandesGros: Etat.demandes.filter((d) => /gros|carton|sac|bidon|kg/i.test(d.besoin || '')).length
+    demandesGros: Etat.demandes.filter((d) => /gros|carton|sac|bidon|kg/i.test(d.besoin || '')).length,
+    stockAlerte: alertesStock().filter((a) => a.niveau !== 'ok'),
+    stockBas: alertesStock().filter((a) => a.niveau === 'bas').length
   };
 }
 
@@ -655,6 +684,7 @@ async function api(req, res, url) {
       options: Moteur.OPTIONS,
       produits: Moteur.CATALOGUE.map(produitPublic),
       stockBase: Etat.stock,
+      stockAlertes: alertesStock(),
       familles: ['Karité', 'Miel', 'Mil', 'Soumbara', 'Coffrets']
     });
   }
@@ -845,6 +875,7 @@ async function api(req, res, url) {
       return envoyerJSON(res, 200, {
         ok: true,
         finances: finances(),
+        stockAlertes: alertesStock(),
         demandes: Etat.demandes.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 150),
         devis: Etat.devis.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 150),
         ventes: Etat.ventes.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 150),

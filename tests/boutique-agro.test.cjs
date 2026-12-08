@@ -69,15 +69,16 @@ test('moteur agro : une option « par unité » suit la quantité', () => {
   assert.equal(ligne.optionsHT, 8 * Moteur.OPTIONS.boite_carton.prix);
 });
 
-test('moteur agro : les cinq familles sont présentes, en gros et au détail', () => {
+test('moteur agro : les sept familles sont présentes, en gros et au détail', () => {
   const familles = new Set(Moteur.CATALOGUE.map((p) => p.famille));
-  ['Karité', 'Miel', 'Mil', 'Soumbara', 'Coffrets'].forEach((f) => assert.ok(familles.has(f), f));
+  ['Karité', 'Miel', 'Mil', 'Soumbara', 'Huile rouge', 'Savon noir', 'Coffrets']
+    .forEach((f) => assert.ok(familles.has(f), f));
   Moteur.CATALOGUE.forEach((p) => {
     assert.ok(p.prix > 0, p.id);
     if (p.mode === 'poids' || p.mode === 'volume') assert.ok(p.cond > 0, p.id);
     else assert.ok(typeof p.unit === 'string' && p.unit.length > 0, p.id);
   });
-  assert.equal(Moteur.CATALOGUE.length, 20);
+  assert.equal(Moteur.CATALOGUE.length, 26);
   assert.ok(Moteur.CATALOGUE.some((p) => p.gamme === 'gros'));
   assert.ok(Moteur.CATALOGUE.some((p) => p.gamme === 'detail'));
 });
@@ -86,25 +87,30 @@ test('moteur agro : les cinq familles sont présentes, en gros et au détail', (
 // Déclinaisons Shopify
 // ---------------------------------------------------------------------------
 
-test('variantes agro : 5 produits Shopify et 20 déclinaisons uniques', () => {
-  assert.equal(Variantes.PRODUITS.length, 5);
+test('variantes agro : 7 produits Shopify et 26 déclinaisons uniques', () => {
+  assert.equal(Variantes.PRODUITS.length, 7);
   let total = 0;
-  const libelles = new Set();
+  const skus = new Set();
   Variantes.PRODUITS.forEach((parent) => {
     const d = Variantes.decliner(Moteur, parent);
     assert.equal(d.option, 'Conditionnement');
     assert.ok(d.valeurs.length >= 2);
+    // L'unicité du libellé ne vaut que DANS un produit : « 1 L » peut désigner
+    // le miel et l'huile rouge, ce sont deux fiches Shopify distinctes.
+    const libelles = new Set();
     d.valeurs.forEach((v) => {
       total += 1;
-      assert.equal(libelles.has(v.libelle), false, 'doublon : ' + v.libelle);
+      assert.equal(libelles.has(v.libelle), false, 'doublon dans ' + parent.id + ' : ' + v.libelle);
       libelles.add(v.libelle);
+      assert.equal(skus.has(v.sku), false, 'SKU en double : ' + v.sku);
+      skus.add(v.sku);
       assert.match(v.sku, /^MS-/);
       assert.ok(v.poidsG > 0 && Number.isInteger(v.poidsG));
       assert.ok(v.prixHT > 0);
       assert.ok(v.prixTTC > v.prixHT);
     });
   });
-  assert.equal(total, 20);
+  assert.equal(total, 26);
 });
 
 test('variantes agro : le poids d’expédition dépasse le poids net', () => {
@@ -138,14 +144,14 @@ function lireCsv(chemin) {
   return lignes;
 }
 
-test('CSV agro : 28 colonnes, 20 lignes de variantes, poids en grammes', () => {
+test('CSV agro : 28 colonnes, 26 lignes de variantes, poids en grammes et stock réel', () => {
   const chemin = path.join(RACINE, 'boutique-agro', 'serveur', 'exports', 'products.csv');
   const lignes = lireCsv(chemin);
   const entete = lignes.shift().map((c) => c.trim());
   assert.equal(entete.length, 28);
   assert.ok(entete.includes('Title') && entete.includes('SKU') && entete.includes('Weight value (grams)'));
   assert.ok(entete.includes('Option1 value') && entete.includes('Weight unit for display'));
-  assert.equal(lignes.length, 20);
+  assert.equal(lignes.length, 26);
   const index = (nom) => entete.indexOf(nom);
   const pistes = new Set();
   lignes.forEach((l) => {
@@ -158,7 +164,18 @@ test('CSV agro : 28 colonnes, 20 lignes de variantes, poids en grammes', () => {
     assert.ok(l[index('Option1 value')].length > 0);
     pistes.add(l[index('SKU')]);
   });
-  assert.equal(pistes.size, 20, 'SKU uniques');
+  assert.equal(pistes.size, 26, 'SKU uniques');
+
+  // L'inventaire exporté doit refléter le stock réel, pas une valeur en dur
+  const parSku = {};
+  lignes.forEach((l) => { parSku[l[index('SKU')]] = Number(l[index('Inventory quantity')]); });
+  assert.equal(parSku['MS-HUILE_ROUGE_1L'], 1000);
+  assert.equal(parSku['MS-HUILE_ROUGE_25L'], 40);
+  assert.equal(parSku['MS-SAVON_NOIR_CARTON_20KG'], 50);
+  assert.equal(parSku['MS-MIL_SAC_50KG'], 20);
+  Object.keys(parSku).forEach((sku) => {
+    assert.ok(Number.isInteger(parSku[sku]) && parSku[sku] > 0, 'inventaire invalide pour ' + sku);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -226,7 +243,7 @@ test('api agro : santé, catalogue et minimums', async (t) => {
   assert.equal(sante.whatsapp, '+2250789212771');
 
   const catalogue = await json(await fetch(serveur.base + '/api/catalogue'));
-  assert.equal(catalogue.produits.length, 20);
+  assert.equal(catalogue.produits.length, 26);
   assert.equal(catalogue.minimums.detailHT, 5000);
   assert.equal(catalogue.minimums.grosHT, 85000);
   const karite = catalogue.produits.find((p) => p.id === 'karite-brut-500g');
@@ -284,12 +301,19 @@ test('moteur agro : le transport Abidjan suit la valeur de la marchandise', () =
   assert.equal(Moteur.calculerTransport('abidjan', 5000, 50001).transportHT, 5000);
   assert.equal(Moteur.calculerTransport('abidjan', 5000, 120000).transportHT, 8000);
   assert.equal(Moteur.calculerTransport('abidjan', 5000, 250000).transportHT, 11000);
-  assert.equal(Moteur.calculerTransport('abidjan', 5000, 400000).transportHT, 15000);
-  // Le plafond ne dépasse jamais 15 000 F, même sur une palette entière
-  assert.equal(Moteur.calculerTransport('abidjan', 900000, 3000000).transportHT, 15000);
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 300000).transportHT, 11000);
+  // Au-delà de 300 000 F, certaines compagnies prennent jusqu'à 15 % du surplus
+  assert.ok(Moteur.calculerTransport('abidjan', 5000, 400000).transportHT > 11000);
+  assert.ok(Moteur.calculerTransport('abidjan', 5000, 400000).transportHT <= 30000);
+  // Plafond absolu : jamais plus de 60 000 F, même sur une palette entière
+  assert.equal(Moteur.calculerTransport('abidjan', 900000, 3000000).transportHT, 60000);
+  // La progression est continue, sans saut brutal au franchissement du seuil
+  const juste = Moteur.calculerTransport('abidjan', 5000, 300000).transportHT;
+  const apres = Moteur.calculerTransport('abidjan', 5000, 320000).transportHT;
+  assert.ok(apres - juste <= 10000, 'saut de ' + (apres - juste) + ' F au franchissement du seuil');
   Moteur.ZONES.filter((z) => z.mode === 'valeur').forEach((z) => {
     assert.ok(Moteur.calculerTransport(z.id, 1000, 1000).transportHT >= z.minimum, z.id);
-    assert.ok(Moteur.calculerTransport(z.id, 1000, 10 ** 9).transportHT <= 20000, z.id);
+    assert.ok(Moteur.calculerTransport(z.id, 1000, 10 ** 9).transportHT <= 70000, z.id);
   });
 });
 
@@ -325,8 +349,8 @@ test('stock agro : 1 000 kg par produit, convertis en conditionnements', () => {
 test('stock agro : une vente de karité réduit aussi les coffrets', () => {
   const stock = Object.assign({}, Moteur.STOCK_INITIAL, { karite: 800 });
   assert.equal(Moteur.unitesDisponibles('karite-sac-25kg', stock), 32);
-  // Un coffret entreprise contient 0,5 kg de karité : 800 / 0,5 = 1 600
-  assert.equal(Moteur.unitesDisponibles('coffret-entreprise', stock), 1600);
+  // Un coffret entreprise contient 1 kg de karité : 800 / 1 = 800
+  assert.equal(Moteur.unitesDisponibles('coffret-entreprise', stock), 800);
   // Il manque du mil : 0,6 L disponible pour 0,5 L par coffret → 1 seul
   assert.equal(Moteur.unitesDisponibles('coffret-decouverte', { karite: 0.3, miel: 0.3, mil: 0.6, soumbara: 0.2 }), 1);
   // Plus de karité du tout : aucun coffret vendable
@@ -501,9 +525,9 @@ test('api agro : une vente déduit le stock et les coffrets suivent', async (t) 
   assert.equal(apres.stockBase.karite, 900, '100 kg de karité déduits');
   const sac = apres.produits.find((p) => p.id === 'karite-sac-25kg');
   assert.equal(sac.unitesDisponibles, 36);
-  // Un coffret entreprise consomme 0,5 kg de karité : 900 / 0,5 = 1 800
+  // Un coffret entreprise consomme 1 kg de karité : 900 / 1 = 900
   const coffret = apres.produits.find((p) => p.id === 'coffret-entreprise');
-  assert.equal(coffret.unitesDisponibles, 1800);
+  assert.equal(coffret.unitesDisponibles, 900);
 });
 
 test('api agro : le back-office exige le jeton', async (t) => {

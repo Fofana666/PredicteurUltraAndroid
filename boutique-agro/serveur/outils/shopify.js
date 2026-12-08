@@ -110,7 +110,7 @@ function construireLignes() {
         String(cout),
         index === 0 ? 'false' : '',       // TVA déjà incluse dans le prix affiché
         index === 0 ? 'shopify' : '',
-        index === 0 ? '20' : '',
+        String(Moteur.unitesDisponibles(valeur.conditionnement, Moteur.STOCK_INITIAL)),
         index === 0 ? 'deny' : '',
         String(valeur.poidsG),
         'g',
