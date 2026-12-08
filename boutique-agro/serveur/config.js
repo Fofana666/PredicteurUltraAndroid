@@ -24,12 +24,12 @@ module.exports = {
   MARQUE: {
     nom: env.MARQUE_NOM || 'Savane Nectar',
     slogan: 'Karité, miel, mil et soumbara — du producteur à votre table.',
-    ville: 'Abidjan, Côte d’Ivoire',
-    entrepot: env.MARQUE_ENTREPOT || 'Adjamé — Abidjan',
-    telephone: env.MARQUE_TEL || '+225 07 00 00 00 00',
-    whatsapp: env.MARQUE_WHATSAPP || '2250700000000',
+    ville: 'Boundiali, Côte d’Ivoire',
+    entrepot: env.MARQUE_ENTREPOT || 'Boundiali — région de la Bagoué',
+    telephone: env.MARQUE_TEL || '+225 07 89 21 27 71',
+    whatsapp: env.MARQUE_WHATSAPP || '2250789212771',
     email: env.MARQUE_EMAIL || 'bonjour@savane-nectar.ci',
-    horaires: 'Lundi – samedi, 7 h 30 – 18 h 30'
+    horaires: 'Lundi – samedi, 7 h – 18 h (heure de Boundiali)'
   },
   // Domaine public réel (liens de suivi, images du CSV Shopify). À remplacer
   // par votre domaine avant la mise en ligne ; vide = chemins relatifs.

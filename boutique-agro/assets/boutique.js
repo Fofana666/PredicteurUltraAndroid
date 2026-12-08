@@ -165,7 +165,7 @@
       '<div class="recap__ligne"><span>Sous-total TTC</span><span>' + fmt(sousTotal) + '</span></div>' +
       '<div class="recap__ligne recap__ligne--total"><span>Total TTC</span><span>' + fmt(sousTotal) + '</span></div>' +
       (manque ? '<p class="recap__info" style="color:#8a4a1a">Encore ' + fmt(manque) + ' HT pour atteindre le minimum ' +
-        (gros ? 'de gros' : 'de commande') + '.</p>' : '<p class="recap__info">Livraison calculée à l’étape suivante. Franco de port dès ' + fmt(M.LIVRAISON_GRATUITE_HT) + ' HT.</p>');
+        (gros ? 'de gros' : 'de commande') + '.</p>' : '<p class="recap__info">Livraison calculée à l’étape suivante. Franco de port dès ' + fmt(M.LIVRAISON_GRATUITE_HT) + ' HT à Boundiali.</p>');
   }
 
   function rendreBandeau() {

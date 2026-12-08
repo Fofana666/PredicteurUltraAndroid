@@ -1,10 +1,10 @@
 /**
  * Réglages publics de Savane Nectar (côté navigateur).
- * ⚠️ Le numéro ci-dessous est un numéro d’exemple : remplacez-le par le vrai
- * WhatsApp de l’entreprise AVANT la mise en ligne. Format international sans +.
+ * WhatsApp : +225 07 89 21 27 71 (format international sans +).
+ * Entrepôt : Boundiali, région de la Bagoué, nord de la Côte d’Ivoire.
  */
-window.SAVANE_WHATSAPP = '2250700000000';
-window.SAVANE_TEL_AFFICHE = '+225 07 00 00 00 00';
+window.SAVANE_WHATSAPP = '2250789212771';
+window.SAVANE_TEL_AFFICHE = '+225 07 89 21 27 71';
 window.SAVANE_EMAIL = 'bonjour@savane-nectar.ci';
 
 (function () {

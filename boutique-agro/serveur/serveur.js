@@ -106,7 +106,7 @@ function seedDemo() {
       lignes: [
         { conditionnement: 'soumbara-sac-20kg', nom: 'Soumbara naturel — carton 20 kg', variante: 'Carton 20 kg', sku: 'SN-SOUMBARA-20KG', gamme: 'detail', quantite: 1, prixTTCUnitaire: 99125, totalTTC: 99125 }
       ],
-      livraisonNom: 'Livraison Abidjan', totalHT: 84000, livraisonHT: 1500, coutAchatHT: 62000
+      livraisonNom: 'Livraison Korhogo (zone Nord)', totalHT: 84000, livraisonHT: 3000, coutAchatHT: 62000
     },
     {
       numero: 'SN-2026-0002', ilYA: 2, gamme: 'detail', paiement: 'wave', statut: 'payee',
@@ -114,7 +114,7 @@ function seedDemo() {
       lignes: [
         { conditionnement: 'miel-5l', nom: 'Miel pur — bidon 5 L', variante: 'Bidon 5 L', sku: 'SN-MIEL-5L', gamme: 'detail', quantite: 2, prixTTCUnitaire: 30680, totalTTC: 61360 }
       ],
-      livraisonNom: 'Livraison Abidjan', totalHT: 53500, livraisonHT: 1500, coutAchatHT: 30000
+      livraisonNom: 'Livraison Boundiali ville', totalHT: 53500, livraisonHT: 1000, coutAchatHT: 30000
     }
   ];
   ventesDemo.forEach((v, i) => {
@@ -146,7 +146,7 @@ function seedDemo() {
       gamme: 'gros',
       lignes: [{ produit: 'karite-sac-25kg', designation: 'Beurre de karité brut — sac 25 kg', detail: '2 × 25 kg = 50 kg', montantHT: 122500, remisePct: 0 }],
       totalHT: 134500, tva: 24210, totalTTC: 158710, acompteTTC: 79355,
-      delaiJours: 2, livraison: 'Livraison Abidjan', francoDePort: false
+      delaiJours: 1, livraison: 'Livraison Nord ivoirien', francoDePort: false
     }
   });
   Etat.journal.push({ le: Etat.devis[0].createdAt, action: 'devis.cree', cible: Etat.devis[0].numero, totalTTC: 158710, gamme: 'gros' });
@@ -405,7 +405,8 @@ async function creerCommandeBoutique(corps) {
   const zone = Moteur.zoneParId(corps.livraison);
   const livraisonBase = gamme === 'gros' ? zone.prixGros : zone.prix;
   const sousTotalHT = lignes.reduce((s, l) => s + l.totalHT, 0);
-  const franco = gamme === 'detail' && sousTotalHT >= Moteur.LIVRAISON_GRATUITE_HT;
+  const seuilFranco = zone.franco || 0;
+  const franco = gamme === 'detail' && seuilFranco > 0 && sousTotalHT >= seuilFranco;
   const livraisonHT = franco ? 0 : livraisonBase;
 
   const minimum = gamme === 'gros' ? Moteur.MINIMUM_GROS_HT : Moteur.MINIMUM_DETAIL_HT;
@@ -599,7 +600,9 @@ async function api(req, res, url) {
       devise: 'XOF', tva: Moteur.TVA_TAUX,
       minimumDetailHT: Moteur.MINIMUM_DETAIL_HT,
       minimumGrosHT: Moteur.MINIMUM_GROS_HT,
-      francoDePortHT: Moteur.LIVRAISON_GRATUITE_HT
+      entrepot: Config.MARQUE.entrepot,
+      whatsapp: '+' + Config.MARQUE.whatsapp,
+      zones: Moteur.ZONES.map((z) => ({ id: z.id, nom: z.nom, francoHT: z.franco }))
     });
   }
 
@@ -607,7 +610,6 @@ async function api(req, res, url) {
     return envoyerJSON(res, 200, {
       ok: true, marque: Config.MARQUE, devise: 'XOF', tva: Moteur.TVA_TAUX,
       minimums: { detailHT: Moteur.MINIMUM_DETAIL_HT, grosHT: Moteur.MINIMUM_GROS_HT },
-      francoDePortHT: Moteur.LIVRAISON_GRATUITE_HT,
       zones: Moteur.ZONES,
       options: Moteur.OPTIONS,
       produits: Moteur.CATALOGUE.map(produitPublic),
@@ -728,7 +730,7 @@ async function api(req, res, url) {
       ok: true, devise: 'XOF', tva: Moteur.TVA_TAUX,
       marque: Config.MARQUE,
       minimums: { detailHT: Moteur.MINIMUM_DETAIL_HT, grosHT: Moteur.MINIMUM_GROS_HT },
-      francoDePortHT: Moteur.LIVRAISON_GRATUITE_HT,
+      zones: Moteur.ZONES.map((z) => ({ id: z.id, nom: z.nom, prix: z.prix, prixGros: z.prixGros, francoHT: z.franco })),
       produits: Variantes.PRODUITS.map((parent) => {
         const d = Variantes.decliner(Moteur, parent);
         return {

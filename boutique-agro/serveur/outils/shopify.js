@@ -41,8 +41,9 @@ function descriptionHtml(parent, valeurs) {
     valeurs.map((v) => v.libelle + ' — ' + Moteur.formaterFCFA(v.prixTTC) + ' TTC').join(' · ') + '</p>');
   lignes.push('<p><strong>Produit du terroir ivoirien.</strong> Traçabilité par lot, analyse de laboratoire en option, ' +
     'étiquetage à votre marque possible pour les professionnels.</p>');
-  lignes.push('<p><strong>Livraison :</strong> Abidjan sous 48 h, intérieur du pays par transporteur. ' +
-    'Franco de port dès ' + Moteur.formaterFCFA(Moteur.LIVRAISON_GRATUITE_HT) + ' HT au détail.</p>');
+  lignes.push('<p><strong>Livraison :</strong> expédition depuis notre entrepôt de Boundiali (nord de la Côte d’Ivoire). ' +
+    'Boundiali sous 24 h, Nord ivoirien sous 48 h, Abidjan et sud sous 3 à 4 jours. ' +
+    'Franco de port dès 25 000 F HT au détail sur Boundiali.</p>');
   lignes.push('<p><strong>Commande en gros :</strong> minimum ' + Moteur.formaterFCFA(Moteur.MINIMUM_GROS_HT) +
     ' HT. Devis instantané : <a href="' + (URL_PUBLIQUE || '') + '/#devis">configurateur Savane Nectar</a>.</p>');
   return lignes.join('\n');
@@ -117,7 +118,7 @@ function construireLignes() {
         index === 0 ? image : '',
         index === 0 ? '1' : '',
         index === 0 ? collection : '',
-        index === 0 ? parent.titre + ' — Savane Nectar, Abidjan' : '',
+        index === 0 ? parent.titre + ' — Savane Nectar, Boundiali' : '',
         index === 0 ? (Moteur.produitParId(parent.conditions[0]) || {}).resume.slice(0, 155) : ''
       ];
       lignes.push(ligne.map(echapperCSV));

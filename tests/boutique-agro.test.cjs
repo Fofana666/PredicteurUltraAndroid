@@ -222,6 +222,8 @@ test('api agro : santé, catalogue et minimums', async (t) => {
   assert.equal(sante.tva, 0.18);
   assert.equal(sante.devise, 'XOF');
   assert.ok(sante.horodatage);
+  assert.equal(sante.entrepot, 'Boundiali — région de la Bagoué');
+  assert.equal(sante.whatsapp, '+2250789212771');
 
   const catalogue = await json(await fetch(serveur.base + '/api/catalogue'));
   assert.equal(catalogue.produits.length, 20);
@@ -238,6 +240,46 @@ test('api agro : santé, catalogue et minimums', async (t) => {
   const miel = catalogue.produits.find((p) => p.id === 'miel-1l');
   assert.equal(miel.unite, 'litre');
   assert.equal(miel.prixTTC, Moteur.prixTTC(6500));
+});
+
+test('moteur agro : les zones partent de Boundiali et ont leur propre franco', () => {
+  const zones = Moteur.ZONES;
+  assert.equal(zones[0].id, 'retrait');
+  assert.equal(zones[1].id, 'boundiali');
+  assert.equal(zones[1].prix, 1000);
+  // Le franco augmente avec la distance : plus on est loin, plus il faut commander.
+  assert.ok(zones[1].franco < zones[2].franco);
+  assert.ok(zones[2].franco < zones[3].franco);
+  assert.ok(zones[3].franco < zones[4].franco);
+  // La zone de repli (identifiant inconnu) est Boundiali, pas Abidjan.
+  assert.equal(Moteur.zoneParId('inconnue').id, 'boundiali');
+});
+
+test('moteur agro : le franco est offert par zone, pas globalement', () => {
+  // 4 pots de karité 500 g = 2 kg = 8 000 F HT : sous le franco de Boundiali (25 000)
+  const pres = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 4 }], livraison: 'boundiali' });
+  assert.equal(pres.ok, true);
+  assert.equal(pres.totaux.livraisonHT, 1000);
+  assert.equal(pres.francoDePort, false);
+
+  // 13 pots = 6,5 kg = 26 000 F HT : franco offert à Boundiali, pas encore dans le Nord
+  const franco = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 13 }], livraison: 'boundiali' });
+  assert.equal(franco.totaux.livraisonHT, 0);
+  assert.equal(franco.francoDePort, true);
+
+  const nord = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 13 }], livraison: 'nord' });
+  assert.equal(nord.totaux.livraisonHT, 3000, 'pas encore franco dans le Nord (seuil 40 000)');
+
+  // Le retrait reste gratuit, sans franco à atteindre
+  const retrait = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 4 }], livraison: 'retrait' });
+  assert.equal(retrait.totaux.livraisonHT, 0);
+  assert.equal(retrait.francoDePort, false);
+
+  // Le gros ne bénéficie jamais du franco : il a son forfait par zone
+  const gros = Moteur.calculerDevis({ lignes: [{ produit: 'karite-sac-25kg', quantite: 2 }], livraison: 'nord' });
+  assert.equal(gros.ok, true);
+  assert.equal(gros.francoDePort, false);
+  assert.equal(gros.totaux.livraisonHT, 20000);
 });
 
 test('api agro : un devis renvoie numéro, totaux et texte WhatsApp', async (t) => {

@@ -331,7 +331,7 @@
         lien.textContent = 'Suivre la demande ' + demande.demande.ref;
         $('#suivi-demande').classList.remove('masque');
       }
-      var url = 'https://wa.me/' + (window.SAVANE_WHATSAPP || '2250700000000') + '?text=' + encodeURIComponent(calcul.texte || '');
+      var url = 'https://wa.me/' + (window.SAVANE_WHATSAPP || '2250789212771') + '?text=' + encodeURIComponent(calcul.texte || '');
       $('#actions-devis').innerHTML =
         '<a class="btn btn--miel btn--large" style="flex:1" target="_blank" rel="noopener" href="' + url + '">Envoyer le détail sur WhatsApp</a>' +
         '<a class="btn btn--petit btn--fantome" href="' + lien.href + '">Suivre</a>';
@@ -424,14 +424,16 @@
     if (!select) return;
     select.innerHTML = M.ZONES.map(function (z) {
       return '<option value="' + z.id + '">' + echapper(z.nom) + ' — détail ' +
-        (z.prix ? fmt(z.prix) : 'gratuit') + ' / gros ' + (z.prixGros ? fmt(z.prixGros) : 'gratuit') + ' HT</option>';
+        (z.prix ? fmt(z.prix) : 'gratuit') + ' / gros ' + (z.prixGros ? fmt(z.prixGros) : 'gratuit') + ' HT' +
+        (z.franco ? ' · franco dès ' + fmt(z.franco) : '') + '</option>';
     }).join('');
-    select.value = 'abidjan';
+    select.value = 'boundiali';
     var aide = $('#aide-livraison');
     var maj = function () {
       var z = M.zoneParId(select.value);
       aide.textContent = (z.delaiSup ? 'Délai supplémentaire : ' + z.delaiSup + ' jour(s). ' : '') +
-        'Franco de port au détail dès ' + fmt(M.LIVRAISON_GRATUITE_HT) + ' HT de marchandises.';
+        'Franco de port au détail selon la zone : dès ' + fmt(M.LIVRAISON_GRATUITE_HT) + ' HT à Boundiali, ' +
+        'jusqu’à ' + fmt(M.ZONES[M.ZONES.length - 1].franco) + ' HT pour les autres régions.';
       recalculer();
     };
     select.addEventListener('change', maj);

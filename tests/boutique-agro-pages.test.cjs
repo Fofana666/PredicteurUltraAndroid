@@ -191,7 +191,9 @@ test('pages agro : le tunnel commande affiche les totaux et envoie la commande',
   assert.ok(doc.querySelector('#lignes-panier').textContent.includes('Miel pur'));
   assert.ok(/FCFA/.test(doc.querySelector('#totaux').textContent));
   const zones = doc.querySelectorAll('#c-zone option');
-  assert.equal(zones.length, 4, 'quatre zones de livraison');
+  assert.equal(zones.length, 5, 'cinq zones de livraison (Boundiali → autres régions)');
+  // La zone par défaut est Boundiali, pas Abidjan : l’entrepôt est dans le Nord.
+  assert.equal(doc.querySelector('#c-zone').value, 'boundiali');
 
   // Le bouton carte est désactivé sans Shopify configuré
   const carte = doc.querySelector('input[name="paiement"][value="shopify"]');

@@ -4,16 +4,16 @@ Site vitrine + boutique + back-office, **sans dépendance** : un seul serveur No
 (bibliothèques standard uniquement), un moteur de prix partagé entre le navigateur,
 le serveur et les tests, et un catalogue Shopify exportable en CSV.
 
-- **Détail** : panier par conditionnement, prix TTC, livraison Abidjan.
+- **Détail** : panier par conditionnement, prix TTC, expédition depuis Boundiali (nord de la Côte d’Ivoire).
 - **Gros** : minimum 85 000 F HT, paliers de remise, options (analyse, palettisation, étiquetage).
 - **Devis B2B instantané** : HT/TVA 18 %/TTC, acompte 50 %, texte WhatsApp prêt à envoyer.
 - **API réelles** : catalogue, devis, demandes, commandes, suivi, back-office, webhook Shopify signé.
 - **Shopify** : `serveur/exports/products.csv` (5 produits, 20 variantes, poids d’expédition)
   et passerelle GraphQL (`--verifier`, `--creer`) + webhook `orders/create`.
 
-> ⚠️ Démonstration commerciale : les tarifs, le numéro WhatsApp, l’adresse de l’entrepôt
-> et les mentions légales sont des exemples. Remplacez-les avant toute mise en ligne
-> (voir « À personnaliser »).
+> ⚠️ Démonstration commerciale : les tarifs et les mentions légales sont des exemples.
+> Le WhatsApp (+225 07 89 21 27 71) et l’entrepôt (Boundiali, Bagoué) sont réels.
+> Vérifiez chaque élément de la section « À personnaliser » avant publication.
 
 ---
 
@@ -75,8 +75,9 @@ boutique-agro/
 | TVA | 18 % ajoutée aux prix HT |
 | Minimum au détail | 5 000 F HT de marchandises |
 | Minimum en gros | 85 000 F HT de marchandises |
-| Franco de port (détail) | dès 42 500 F HT |
-| Livraison | retrait gratuit, Abidjan 1 500 F, périphérie 2 500 F, intérieur 5 000 F (HT) |
+| Franco de port (détail) | 25 000 F HT Boundiali · 40 000 F Nord · 75 000 F Abidjan · 100 000 F autres |
+| Livraison (HT) | retrait gratuit · Boundiali 1 000 F · Nord 3 000 F · Abidjan et sud 6 000 F · autres régions 8 000 F |
+| Livraison gros (HT) | 8 000 F Boundiali · 20 000 F Nord · 45 000 F Abidjan · 55 000 F autres |
 | Paliers de remise | 0 → 15 % selon le volume, par conditionnement |
 | Options | analyse 25 000, carton 1 200/unité, étiquetage 35 000, échantillons 8 000, palette 15 000, traçabilité 10 000 |
 | Acompte | 50 % à la confirmation, solde à la livraison |
@@ -160,8 +161,8 @@ chargement des pages avec jsdom (filtres, panier, tunnel, back-office).
 
 | À remplacer | Où |
 |---|---|
-| Numéro WhatsApp et téléphone | `boutique-agro/config.js`, `serveur/config.js` (.env) |
-| Nom de marque, adresse de l’entrepôt, e-mail | `serveur/config.js` (.env) |
+| Numéro WhatsApp et téléphone | **déjà réels** (+225 07 89 21 27 71) dans `config.js` et `serveur/config.js` |
+| Nom de marque et e-mail | `serveur/config.js` (.env) — entrepôt Boundiali déjà réglé |
 | Tarifs et stock réels | `boutique-agro/moteur.js` puis régénérer le CSV |
 | Images | `boutique-agro/assets/img/` (mêmes noms de fichiers) |
 | Mentions légales et politique de données | `confidentialite.html` (à faire relire) |
@@ -172,6 +173,8 @@ chargement des pages avec jsdom (filtres, panier, tunnel, back-office).
 - Node.js ≥ 20. Le serveur n’utilise **aucune dépendance** : `node serveur.js` suffit.
 - Derrière un reverse proxy HTTPS (Caddy, Nginx, Fly/Render), `HOST=0.0.0.0` et `PORT` fournis par la plateforme.
 - Sauvegarder `serveur/data/state.json` (ou le dossier `SIGNAL_DATA_DIR`).
+- Déploiement recommandé près des clients : le serveur peut tourner sur n’importe quel
+  hébergeur, mais les expéditions partent physiquement de Boundiali.
 - Le serveur refuse de servir `serveur/` et `data/` : seuls `serveur/exports/` sont publics.
 - `URL_PUBLIQUE` doit pointer vers le domaine réel pour les liens de suivi et le CSV.
 

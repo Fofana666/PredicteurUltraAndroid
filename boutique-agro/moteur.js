@@ -24,17 +24,35 @@
   var TVA_TAUX = 0.18;              // TVA Côte d’Ivoire, ajoutée aux prix HT
   var MINIMUM_DETAIL_HT = 5000;     // minimum de commande au détail (HT, hors livraison)
   var MINIMUM_GROS_HT = 85000;      // minimum de commande en gros (HT, hors livraison)
-  var LIVRAISON_GRATUITE_HT = 42500; // franco de port au détail dès ce montant HT
+  // Franco de port : chaque zone a son seuil (plus la distance est grande,
+  // plus il faut de marchandise pour que le transport soit offert).
+  var LIVRAISON_GRATUITE_HT = 25000; // seuil le plus bas, utilisé par défaut
 
   /**
    * Zones de livraison. `prix` en FCFA HT pour le détail.
    * Le gros utilise `prixGros` (palette / carton).
    */
   var ZONES = [
-    { id: 'retrait', nom: 'Retrait à l’entrepôt (Adjamé, Abidjan)', prix: 0, prixGros: 0, delaiSup: 0 },
-    { id: 'abidjan', nom: 'Livraison Abidjan (Cocody, Plateau, Marcory, Yopougon…)', prix: 1500, prixGros: 12000, delaiSup: 0 },
-    { id: 'peripherie', nom: 'Périphérie (Bingerville, Anyama, Grand-Bassam, Songon)', prix: 2500, prixGros: 18000, delaiSup: 1 },
-    { id: 'interieur', nom: 'Intérieur du pays (Bouaké, Yamoussoukro, San-Pédro…)', prix: 5000, prixGros: 45000, delaiSup: 2 }
+    {
+      id: 'retrait', nom: 'Retrait à l’entrepôt — Boundiali',
+      prix: 0, prixGros: 0, delaiSup: 0, franco: 0
+    },
+    {
+      id: 'boundiali', nom: 'Boundiali ville et alentours (≤ 25 km)',
+      prix: 1000, prixGros: 8000, delaiSup: 0, franco: 25000
+    },
+    {
+      id: 'nord', nom: 'Nord ivoirien — Korhogo, Ferkessédougou, Odienné, Séguéla, Katiola, Tengréla…',
+      prix: 3000, prixGros: 20000, delaiSup: 1, franco: 40000
+    },
+    {
+      id: 'abidjan', nom: 'Abidjan et sud forestier — Yamoussoukro, Bouaké, Abidjan…',
+      prix: 6000, prixGros: 45000, delaiSup: 2, franco: 75000
+    },
+    {
+      id: 'interieur', nom: 'Autres régions — San-Pédro, Man, Bondoukou…',
+      prix: 8000, prixGros: 55000, delaiSup: 3, franco: 100000
+    }
   ];
 
   /** Options facturables. `mesure` : unite = par unité de ligne, forfait = fixe. */
@@ -445,7 +463,7 @@
     for (var i = 0; i < ZONES.length; i++) {
       if (ZONES[i].id === id) return ZONES[i];
     }
-    return ZONES[1];
+    return ZONES[1]; // Boundiali ville par défaut
   }
 
   function optionsPourGamme(produit) {
@@ -625,8 +643,9 @@
       };
     }
 
-    // Franco de port au détail dès 42 500 F HT de marchandises.
-    var franco = !gros && sousTotalHT >= LIVRAISON_GRATUITE_HT;
+    // Franco de port au détail : seuil propre à chaque zone de livraison.
+    var seuilFranco = zone.franco || 0;
+    var franco = !gros && seuilFranco > 0 && sousTotalHT >= seuilFranco;
     if (franco) livraisonHT = 0;
 
     var totalHT = sousTotalHT + livraisonHT;
@@ -656,7 +675,7 @@
         acompteTTC: arrondi(totalTTC * 0.5),
         caracteres: 'Prix en francs CFA. TVA ' + Math.round(TVA_TAUX * 100) + ' %. ' +
           'Acompte de 50 % à la commande, solde à la livraison. ' +
-          (franco ? 'Livraison offerte (franco de port dès ' + formaterFCFA(LIVRAISON_GRATUITE_HT) + ' HT).' : '')
+          (franco ? 'Livraison offerte (franco de port dès ' + formaterFCFA(seuilFranco) + ' HT sur cette zone).' : '')
       }
     };
   }
