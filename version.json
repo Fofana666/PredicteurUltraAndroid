@@ -1,14 +1,17 @@
 {
- "v": "fm20261203b",
+ "v": "fm20261203d",
  "date": "2026-12-03",
+ "auto": 5,
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Nouveau sujet corrigé : Évaluation 1AFP1203 · Maladies infectieuses et parasitaires (Version B, 50 questions)"
+   "t": "🧬 Nouveau : rubrique Sciences biologiques — Immunologie, cours complet et 244 QCU/QCM corrigés"
   },
   {
-   "t": "🔄 Cours mis à jour : CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "m": "xmvkq4zed"
+   "t": "Nouveaux sujets corrigés : Santé publique · Partiel L1 Korhogo · Version D (50 questions) · Soins infirmiers · Partiel L1 · Version C (38 questions)"
+  },
+  {
+   "t": "Réponses de l'Évaluation 1AFP1203 (MIP) mises à jour avec le nouveau corrigé"
   }
  ],
  "mats": {
@@ -118,6 +121,36 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261203d",
+   "date": "2026-12-03",
+   "notes": [
+    {
+     "t": "🧩 Nouveaux sujets D.E 2026 : Gynéco-Obstétrique & SSR · Aboisso, Daloa, Man, Bouaké (8 sujets corrigés)"
+    },
+    {
+     "t": "Cours mis à jour : Correction nationale, Chirurgie 2, Gynécologie, Pédiatrie, Prépa D.E et40 paquets de sujets"
+    },
+    {
+     "t": "Mises à jour sans interruption : la nouvelle version s'applique à la fin de ton sujet, jamais au milieu d'une question"
+    }
+   ]
+  },
+  {
+   "v": "fm20261203c",
+   "date": "2026-12-03",
+   "notes": [
+    {
+     "t": "🧬 Nouveau : rubrique Sciences biologiques — Immunologie, cours complet et 244 QCU/QCM corrigés"
+    },
+    {
+     "t": "Nouveaux sujets corrigés : Santé publique · Partiel L1 Korhogo · Version D (50 questions) · Soins infirmiers · Partiel L1 · Version C (38 questions)"
+    },
+    {
+     "t": "Réponses de l'Évaluation 1AFP1203 (MIP) mises à jour avec le nouveau corrigé"
+    }
+   ]
+  },
   {
    "v": "fm20261203b",
    "date": "2026-12-03",

@@ -1868,19 +1868,30 @@ function corrPatch(){var J='j-preparation-de';function city(n){return String(n).
   $('cfg-ant-hint').textContent=cfgState.jmat?'· '+cfgState.jmat:'· toutes les matières';
   var L=SS.filter(function(s){return !cfgState.jmat||jMat(s)===cfgState.jmat});
   var YS=[];L.forEach(function(s){var y=jYear(s);if(YS.indexOf(y)<0)YS.push(y)});YS.sort(function(a,b){return b-a});
+  /* J identiques : chaque J de J1 à J10 a sa case ; un J sans sujet propre ouvre le sujet identique (« identique au J1 ») */
+  var VJ={},VY=0,IDN={};if(cfgState.jmat){var own=function(s){var m=/Prépa D\.E J(\d+)\b/.exec(s.name||'');return m?+m[1]:0},OWN={},PAR={},pc=function(s){var m=/Prépa D\.E J\d+\s*(\([^)]*\))/.exec(s.name||'');return m?m[1]:''};
+   L.forEach(function(s){var n=own(s);if(n){OWN[n]=1;if(!VY)VY=jYear(s);var p=pc(s);if(p)PAR[p]=(PAR[p]||0)+1}});
+   var P0=Object.keys(PAR).sort(function(a,b){return PAR[b]-PAR[a]})[0]||'';
+   L.slice().sort(function(a,b){return (own(a)||99)-(own(b)||99)}).forEach(function(s){var nm=String(s.name||''),g=[],m=/((?:J\d+(?:\s*,\s*|\s+et\s+))+J\d+)\s+identiques?\b/i.exec(nm),m2=/identique au J(\d+)\b/i.exec(nm);
+    if(m)g=m[1].match(/\d+/g).map(Number);else if(m2)g=[+m2[1]];var o=own(s);var gm=Math.min.apply(0,g.filter(function(n){return OWN[n]}));if(o&&g.length&&gm<o)IDN[s.slug]='J'+gm;
+    g.forEach(function(n){if(n<1||n>10||OWN[n]||VJ[n]||n===o)return;VJ[n]={virt:1,n:n,src:s,lab:'Prépa D.E J'+n+(pc(s)||P0?' '+(pc(s)||P0):''),ident:o?'J'+o:info(s).l}})})}
+  var jlab=function(s){return s.virt?s.lab:String(info(s).l).replace(/\s*·\s*(?:(?:J\d+(?:\s*,\s*|\s+et\s+))+J\d+\s+identiques?|identique au J\d+)\s*$/i,'')};
   if(cfgState.jyear&&YS.indexOf(cfgState.jyear)<0)cfgState.jyear=0;
   if(cfgState.sujetSlug!=='all'&&!L.some(function(s){return s.slug===cfgState.sujetSlug}))cfgState.sujetSlug='all';
   var aw=$('cfg-antennes');aw.innerHTML='';
   var all=document.createElement('div');all.className='chip'+(cfgState.sujetSlug==='all'&&!cfgState.jyear?' active':'');all.textContent='Toutes';all.onclick=function(){cfgState.sujetSlug='all';cfgState.jyear=0;renderConfig()};aw.appendChild(all);
-  YS.forEach(function(y){var ys=L.filter(function(s){return jYear(s)===y}).sort(function(a,b){return oi(jMat(a))-oi(jMat(b))||info(a).k-info(b).k});
+  YS.forEach(function(y){var ys=L.filter(function(s){return jYear(s)===y});var nr=ys.length,nq=ys.reduce(function(t,s){return t+s.count},0);
+   if(y===VY)Object.keys(VJ).forEach(function(n){ys.push(VJ[n])});
+   var kk=function(s){return s.virt?-1000+s.n:info(s).k},mm=function(s){return jMat(s.virt?s.src:s)};ys.sort(function(a,b){return oi(mm(a))-oi(mm(b))||kk(a)-kk(b)});
+   var jn=ys.map(function(s){return s.virt?s.n:(/Prépa D\.E J(\d+)\b/.exec(s.name||'')||[])[1]}),tousJ=Object.keys(VJ).length&&jn.every(function(x){return x}),js=jn.map(Number);
    var box=document.createElement('div');box.className='ri-jyear';
-   var h=document.createElement('div');h.className='ri-jyh'+(cfgState.jyear===y&&cfgState.sujetSlug==='all'?' on':'');h.innerHTML='<span class="ri-antc">'+y+'</span><span class="chip-count">'+ys.length+' sujet'+(ys.length>1?'s':'')+' · '+ys.reduce(function(t,s){return t+s.count},0)+' Q</span>';
+   var h=document.createElement('div');h.className='ri-jyh'+(cfgState.jyear===y&&cfgState.sujetSlug==='all'?' on':'');h.innerHTML='<span class="ri-antc">'+y+'</span><span class="chip-count">'+(tousJ&&y===VY?'J'+Math.min.apply(0,js)+' à J'+Math.max.apply(0,js)+' · '+ys.length+' J':nr+' sujet'+(nr>1?'s':'')+' · '+nq+' Q')+'</span>';
    h.onclick=function(){cfgState.jyear=y;cfgState.sujetSlug='all';renderConfig()};box.appendChild(h);
    var g=document.createElement('div');g.className='ri-jgrid';
-   ys.forEach(function(s){var f=info(s);var c=document.createElement('div');c.className='chip'+(cfgState.sujetSlug===s.slug?' active':'');c.title=s.name;
-    var sub=cfgState.jmat?f.sub:((ICON[jMat(s)]||'📘')+' '+jMat(s));
-    c.innerHTML='<span class="ri-jl">'+E(f.l)+'</span>'+(sub?'<span class="ri-js">'+E(sub)+'</span>':'')+'<span class="chip-count">'+s.count+' Q</span>';
-    c.onclick=function(){cfgState.sujetSlug=s.slug;cfgState.jyear=y;renderConfig()};g.appendChild(c)});
+   ys.forEach(function(s0){var v=s0.virt,s=v?s0.src:s0,f=info(s),sy=jYear(s);var c=document.createElement('div');c.className='chip'+(cfgState.sujetSlug===s.slug&&(cfgState.jvirt||0)===(v?s0.n:0)?' active':'');c.title=v?s0.lab+' · identique au '+s0.ident:s.name;
+    var sub=v?'':(cfgState.jmat?f.sub:((ICON[jMat(s)]||'📘')+' '+jMat(s)));
+    var idt=v?s0.ident:IDN[s.slug];c.innerHTML='<span class="ri-jl">'+E(jlab(s0))+(idt?'<br><span class="ri-ident" style="color:#d62828;font-weight:800">identique au '+E(idt)+'</span>':'')+'</span>'+(sub?'<span class="ri-js">'+E(sub)+'</span>':'')+'<span class="chip-count">'+s.count+' Q</span>';
+    c.dataset.suj=s.slug;c.dataset.y=sy;if(v)c.dataset.jv=s0.n;c.onclick=function(){cfgState.sujetSlug=s.slug;cfgState.jyear=sy;cfgState.jvirt=v?s0.n:0;renderConfig()};g.appendChild(c)});
    box.appendChild(g);aw.appendChild(box)})}
  try{var _gf=getFilteredPool;getFilteredPool=function(){var p=_gf.apply(this,arguments);if(cfgState&&cfgState.unseen)p=p.filter(function(q){return statusOf(q.id)==='unseen'});return p}}catch(e){}
  try{var _rc=renderConfig;renderConfig=function(){if(cfgState)cfgState.allAnt=true;_rc.apply(this,arguments);var $=function(i){return document.getElementById(i)};
@@ -2699,7 +2710,7 @@ const RIC={
  RIC.qOk=qid=>{const q=QI[qid];if(!q)return true;return RIC.can('matiere:'+q.m+'/sujet:'+sujetNo(qid))};
 
  /* ---------- statistiques anonymes ---------- */
- function track(nom,props){if(RIC.off())return;try{const q=LS.get(RIC.QK,[]);q.push({nom,appareil:device(),props:Object.assign({fil:S&&S.fil||'',niv:S&&S.niv||''},S&&String(S.name||'').trim()?{nom:String(S.name).trim().slice(0,60)}:{},props||{}),created_at:new Date().toISOString()});LS.set(RIC.QK,q.slice(-300));flush(nom==='connexion')}catch(e){}}
+ function track(nom,props){if(RIC.off())return;try{const q=LS.get(RIC.QK,[]);q.push({nom,appareil:device(),props:Object.assign({fil:S&&S.fil||'',niv:S&&S.niv||''},S&&String(S.name||'').trim()?{nom:String(S.name).trim().slice(0,60)}:{},props||{}),created_at:new Date().toISOString()});LS.set(RIC.QK,garderFile(q));flush(!ST_LEGERES[nom])}catch(e){}}
  RIC.track=track;
  /* arrivée depuis le site vitrine revisioninfas.org (liens …?src=vitrine&via=…) : un événement « arrivee_vitrine », puis l'adresse est nettoyée */
  (function(){try{const u=new URL(location.href);if(u.searchParams.get('src')!=='vitrine')return;
@@ -2710,13 +2721,28 @@ const RIC={
   (function w(){if(++n>120)return;if(!window.PORTAIL_READY||typeof S==='undefined'){setTimeout(w,250);return}
    track('arrivee_vitrine',{via,j,nouveau:S&&S.onb?0:1})})()}catch(e){}})();
  let flushing=false;
- /* Files authentifiées : aucun abandon sur 401/403/quota ou schéma absent. */
+ /* 04/12/2026 : plus aucune statistique perdue (le tableau de bord ne recevait plus qu'1 quiz terminé sur 5 depuis le 30/11).
+    - Seules les statistiques fréquentes (temps, activite…) attendent le lot (30 en attente ou 5 min) ; toutes les autres
+      (quiz terminé, signalement, paiement, connexion…) partent tout de suite, avec celles en attente.
+    - File du téléphone limitée à 300 : on retire d'abord les plus anciennes statistiques fréquentes, jamais un quiz terminé
+      tant qu'il en reste (au-delà de 300 importantes seulement, les plus anciennes).
+    - Lot refusé par Supabase (400, 401, 403, 409, 413, 422) : coupé en deux, puis encore en deux…, jusqu'à isoler la seule ligne
+      refusée ; seule celle-ci est écartée (plus aucun nom écarté 24 h). Réseau coupé, 402, 408, 429, 5xx : tout est gardé et renvoyé plus tard.
+    Adapté au compte RICloud : l'envoi exige un propriétaire connecté — sans compte, les statistiques restent en attente sur l'appareil. */
+ const ST_LEGERES={temps:1,activite:1,matiere_ouverte:1,reponse_lue:1,suggestion_vue:1,rappel_vu:1};
+ function garderFile(q){if(q.length<=300)return q;let trop=q.length-300;const g=[];
+  for(const e of q){if(trop>0&&ST_LEGERES[e.nom]){trop--;continue}g.push(e)}return g.length>300?g.slice(-300):g}
+ try{localStorage.removeItem('ri_cloud_ev_refus')}catch(e){}   /* anciens noms écartés 24 h : oubliés */
+ const refusDefinitif=m=>/^(400|401|403|404|409|413|422) /.test(m);
+ async function envoyerLot(L,refus,owner){const rows=L.map(e=>Object.assign({user_id:null},e));
+  try{await post('events',rows,owner);refus.fait+=L.length}catch(e){if(!refusDefinitif(e.message))throw e;
+   if(L.length===1){refus.n++;refus.fait++;return}const m=L.length>>1;await envoyerLot(L.slice(0,m),refus,owner);await envoyerLot(L.slice(m),refus,owner)}}
  async function flush(force){const owner=RICloud.uid();if(!owner||flushing||!navigator.onLine||RIC.pause())return;const q=LS.get(RIC.QK,[]);if(!q.length)return;
   const vieux=Date.parse(q[0].created_at)||0;if(force!==true&&q.length<30&&Date.now()-vieux<5*60e3)return;
-  flushing=true;const lot=q.slice(0,100);
-  try{await post('events',lot.map(e=>Object.assign({user_id:null},e)),owner);
-   RICloud.store.set(RIC.QK,RICloud.store.get(RIC.QK,[],owner).slice(lot.length),owner);}
-  catch(e){console.warn('RI cloud : statistiques conservées en attente',e.message)}finally{flushing=false}}
+  flushing=true;const lot=q.slice(0,100),refus={n:0,fait:0};
+  try{await envoyerLot(lot,refus,owner);LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(lot.length));if(refus.n)console.warn('RI cloud : '+refus.n+' statistique(s) refusée(s)');if(LS.get(RIC.QK,[]).length>=30)setTimeout(()=>flush(true),2000)}
+  catch(e){if(refus.fait)LS.set(RIC.QK,LS.get(RIC.QK,[]).slice(refus.fait));console.warn('RI cloud : statistiques conservées en attente',e.message)}   /* déjà envoyées : retirées (pas de doublon) */
+  finally{flushing=false}}
  RIC.flush=flush;
  window.addEventListener('online',()=>{if(!RIC.off()){refresh(false);flush(true)}});
  /* retour dans l'appli (téléphone rallumé, onglet revenu) : relire les réglages Gratuit / Premium du tableau de bord, sans redessiner l'écran en cours */
@@ -4521,11 +4547,14 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
    sans nouvelle publication. Elle reste visible dans l'éditeur et dans le tableau de bord (?lecture=1) pour être réactivée.
    La désactivation ne passe pas aux questions identiques des autres sujets. */
 (function(){
- if(typeof window.riPropager==='function'){const _p=window.riPropager;window.riPropager=function(){const o=_p.apply(this,arguments);if(o&&typeof o==='object')delete o.off;return o}}
+ if(typeof window.riPropager==='function'){const _p=window.riPropager;window.riPropager=function(){const o=_p.apply(this,arguments);if(o&&typeof o==='object'){delete o.off;delete o.sup}return o}}
  const cache=()=>!(typeof EDITMODE!=='undefined'&&EDITMODE)&&!window.__RI_LECTURE;
  /* désactivation de secours : questions signalées par au moins N élèves différents (supabase/signalements/2_mise_de_cote.sql) */
  const MK='ri_mise';let MISE=new Set();try{MISE=new Set(JSON.parse(localStorage.getItem(MK)||'[]'))}catch(e){}
  const cachee=q=>!!(q&&(q.off||MISE.has(q.id)));
+ /* 02/12/2026 : question supprimée par l'administrateur (« sup: 1 ») : absente aussi du tableau de bord et de la page des correcteurs (?lecture=1) ; l'éditeur la garde */
+ const supprimee=q=>!!(q&&q.sup);
+ const _ac0=applyContent;applyContent=function(){const r=_ac0.apply(this,arguments);try{if(!(typeof EDITMODE!=='undefined'&&EDITMODE))Object.keys(QBM).forEach(m=>{const L=QBM[m];if(L&&L.some(supprimee))QBM[m]=L.filter(q=>!supprimee(q))})}catch(e){}return r};
  const _ac=applyContent;applyContent=function(){const r=_ac.apply(this,arguments);try{if(cache())Object.keys(QBM).forEach(m=>{const L=QBM[m];if(L&&L.some(cachee))QBM[m]=L.filter(q=>!cachee(q))})}catch(e){}return r};
  window.riQuestionOff=id=>!!(QI[id]&&QI[id].off);
  window.riQuestionCachee=id=>cache()&&cachee(QI[id]||{id});
@@ -5094,3 +5123,16 @@ function riCamera(fini,repli){if(!(navigator.mediaDevices&&navigator.mediaDevice
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
 window.addEventListener('ri-access-change',()=>{if(window.PORTAIL_READY&&window.RIAccess?.allowed())render();});
+/* 02/12/2026 : Correction nationale › « Préparation D.E (J) » : cases des matières plus grandes et « J1 à J10 » en bas
+   (de J… à J… d'après les sujets J de la matière). Ajouté par-dessus l'appli (bloc apps/ intact). */
+(function(){const J=(function(d,w){ if(!d||!d.querySelector('.lq-sec.j .lq-c'))return 0;
+ if(!d.getElementById('ri-jbig')){const st=d.createElement('style');st.id='ri-jbig';st.textContent=
+ '.lq-sec.j .lq-grid{gap:12px}.lq-sec.j .lq-c{flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:132px;padding:14px 14px 13px;border-radius:18px}'+
+ '.lq-sec.j .lq-c .tx{min-width:0;width:100%}.lq-sec.j .lq-c .nm{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:19px;line-height:1.18;white-space:normal;overflow:visible;text-overflow:clip;word-break:normal;overflow-wrap:normal;hyphens:manual}'+
+ '.lq-sec.j .lq-c .nm .ic{font-size:30px;line-height:1}.lq-sec.j .lq-c .mt{font-size:14.5px;margin-top:5px;white-space:normal}'+
+ '.lq-sec.j .lq-c .ri-jr{margin-top:9px;display:inline-block;font-weight:900;font-size:15px;letter-spacing:.3px;color:var(--orange);background:rgba(var(--o-rgb),0.13);border-radius:999px;padding:4px 11px}';
+ d.head.appendChild(st)}
+ let R={};try{R=w.eval("(()=>{const R={};QUIZ_DATA.antennes.forEach(a=>(a.sujets||[]).forEach(s=>{if(!s.count)return;let m;try{m=matiereOf(a,s)}catch(e){return}if(!/^J /.test(m))return;const re=/\\bJ\\s*(\\d{1,2})\\b/g;let x;while((x=re.exec(s.name||''))){const n=+x[1];if(n<1||n>30)continue;const r=R[m]=R[m]||[99,0];r[0]=Math.min(r[0],n);r[1]=Math.max(r[1],n)}}));return R})()")}catch(e){}
+ d.querySelectorAll('.lq-sec.j .lq-c').forEach(c=>{if(c.querySelector('.ri-jr'))return;const r=R[c.dataset.go];if(!r||r[1]<1)return;const t=c.querySelector('.tx')||c;const e=d.createElement('div');e.className='ri-jr';e.textContent=r[0]===r[1]?'J'+r[0]:'J'+r[0]+' à J'+r[1];t.appendChild(e)});
+ return 1});
+ setInterval(function(){try{if(typeof VIEW==='undefined'||VIEW!=='appview')return;const f=document.querySelector('#appKeep.on')||document.querySelector('#appFrame:not(.hide)');const d=f&&f.contentDocument;if(d)J(d,f.contentWindow)}catch(e){}},900)})();

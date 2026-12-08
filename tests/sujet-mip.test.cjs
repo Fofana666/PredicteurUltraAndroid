@@ -22,7 +22,7 @@ test('le paquet Évaluation 1AFP1203 (MIP, version B) est complet et cohérent',
  for(const q of suj.questions){
   assert.ok(q.text&&q.text.length>5,'énoncé présent : '+q.num);
   assert.ok(q.options.length>=2&&q.options.length<=6,'options : '+q.num);
-  assert.ok(q.answerLetters.length>=1,'réponse présente : '+q.num);
+  assert.ok(q.num==='50'||q.answerLetters.length>=1,'réponse présente (Q50 : aucun choix validable) : '+q.num);
   for(const l of q.answerLetters)assert.ok(q.options.some(o=>o.letter===l),'lettre valide : '+q.num);
   assert.ok(q.explanation&&q.explanation.length>30,'explication présente : '+q.num);
   assert.ok(q.sourceDoc.includes('1AFP1203'),'source du sujet : '+q.num);
@@ -34,25 +34,29 @@ test('le paquet Évaluation 1AFP1203 (MIP, version B) est complet et cohérent',
  const cas=suj.questions.filter(q=>q.type==='CAS_CLINIQUE');
  assert.deepEqual(cas.map(q=>q.num),['47','48','49','50'],'cas clinique : questions 47 à 50');
  const multi=suj.questions.filter(q=>q.multi===true).map(q=>q.num);
- assert.deepEqual(multi,['16','18','26'],'3 questions à choix multiples (16, 18, 26)');
+ assert.deepEqual(multi,['16','18','22','24','26'],'5 questions à choix multiples (16, 18, 22, 24, 26)');
  assert.ok(p.origines[0].sha256&&p.origines[0].sha256.length===64,'empreinte de la source');
 });
 test('les corrections correspondent au cours',()=>{
  const p=paquet();const qs=p.antennes[0].sujets[0].questions;
  const L=num=>qs[num-1];
  assert.deepEqual(L(1).answerLetters,['A'],'Q1 : VRAI (ictère = signe de gravité)');
+ assert.deepEqual(L(2).answerLetters,['B'],'Q2 : FAUX (artésunate, pas artéméther — corrigé)');
  assert.deepEqual(L(3).answerLetters,['B'],'Q3 : FAUX (anophèle nocturne)');
  assert.deepEqual(L(8).answerLetters,['B'],'Q8 : FAUX (varicelle, pas zona)');
+ assert.deepEqual(L(9).answerLetters,['B'],'Q9 : FAUX (méningites purulentes multiples — corrigé)');
+ assert.deepEqual(L(10).answerLetters,['B'],'Q10 : FAUX (oreillons ~3 ans — corrigé)');
  assert.deepEqual(L(11).answerLetters,['B'],'Q11 : FAUX (typhos au 2e septénaire)');
+ assert.deepEqual(L(13).answerLetters,['B'],'Q13 : FAUX (suffisance des 3 signes — corrigé)');
  assert.deepEqual(L(14).answerLetters,['B'],'Q14 : FAUX (zona hors liste MDO)');
  assert.deepEqual(L(15).answerLetters,['B'],'Q15 : cliniques ET biologiques');
  assert.deepEqual(L(16).answerLetters,['A','E'],'Q16 : virus + parasites (agents)');
  assert.deepEqual(L(18).answerLetters,['B','C'],'Q18 : selles de l\'homme + urines');
  assert.deepEqual(L(19).answerLetters,['C'],'Q19 : incubation → invasion → état');
  assert.deepEqual(L(21).answerLetters,['B'],'Q21 : définition complète de l\'incubation');
- assert.deepEqual(L(22).answerLetters,['A'],'Q22 : myocardite');
- assert.deepEqual(L(23).answerLetters,['A'],'Q23 : lavage des mains (individuelle)');
- assert.deepEqual(L(24).answerLetters,['B'],'Q24 : latrines (collective)');
+ assert.deepEqual(L(22).answerLetters,['A','C'],'Q22 : myocardite ET phlébite (corrigé)');
+ assert.deepEqual(L(23).answerLetters,['D'],'Q23 : lavage des fruits/légumes crus (individuelle — corrigé)');
+ assert.deepEqual(L(24).answerLetters,['B','C'],'Q24 : latrines ET assainissement (collective — corrigé)');
  assert.deepEqual(L(26).answerLetters,['B','F'],'Q26 : vomissements + convulsion (enfant)');
  assert.deepEqual(L(27).answerLetters,['D'],'Q27 : dissociation pouls/température');
  assert.deepEqual(L(28).answerLetters,['C'],'Q28 : bactéries (toxines)');
@@ -64,12 +68,12 @@ test('les corrections correspondent au cours',()=>{
  assert.deepEqual(L(38).answerLetters,['B'],'Q38 : accouchement à domicile = circonstance');
  assert.deepEqual(L(41).answerLetters,['D'],'Q41 : bacille d\'Eberth ; fièvre typhoïde');
  assert.deepEqual(L(42).answerLetters,['D'],'Q42 : Morbillivirus ; rougeole');
- assert.deepEqual(L(45).answerLetters,['A'],'Q45 : cunéouse = le caractère intrus');
+ assert.deepEqual(L(45).answerLetters,['D'],'Q45 : fausses membranes à caractères nécrotiques (corrigé)');
  assert.deepEqual(L(46).answerLetters,['A'],'Q46 : varicelle, 14 jours');
  assert.deepEqual(L(47).answerLetters,['B'],'Q47 : réservoir = l\'homme');
  assert.deepEqual(L(48).answerLetters,['C'],'Q48 : mère → fœtus (directe)');
  assert.deepEqual(L(49).answerLetters,['A'],'Q49 : NFS non indispensable');
- assert.deepEqual(L(50).answerLetters,['C'],'Q50 : 80/200 pour 20 kg');
+ assert.deepEqual(L(50).answerLetters,[],'Q50 : aucun choix validable (corrigé 2026)');
 });
 test('le sujet est branché : index plusapp, __APPF, catalogue et empreintes',()=>{
  const x=fs.readFileSync(path.join(root,'data/x-plusapp.js'),'utf8');
@@ -84,7 +88,7 @@ test('le sujet est branché : index plusapp, __APPF, catalogue et empreintes',()
  const cat=JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8'));
  const mat=cat.rubriques.find(x=>x.id==='de').matieres.find(x=>x.id==='xmvkq4zed');
  assert.ok(mat.sujets.some(x=>x[0]==='Maladies infectieuses et parasitaires · Évaluation 1AFP1203 · Version B'&&x[1]===50),'sujet listé au catalogue');
- assert.equal(mat.q,9304);assert.equal(mat.nsuj,179);
+ assert.equal(mat.q,9435);assert.equal(mat.nsuj,189);
 });
 test('dans le navigateur : plusApp expose le paquet et son contenu est lisible',async t=>{
  const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
