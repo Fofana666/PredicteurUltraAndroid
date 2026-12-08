@@ -72,7 +72,7 @@ test('le sujet est branché : index plusapp, __APPF, catalogue et empreintes',()
  const cat=JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8'));
  const mat=cat.rubriques.find(x=>x.id==='de').matieres.find(x=>x.id==='xmvkq4zed');
  assert.ok(mat.sujets.some(x=>x[0]==='Techniques de laboratoire · Korhogo · 2025'&&x[1]===50),'sujet listé au catalogue');
- assert.equal(mat.q,9392);assert.equal(mat.nsuj,181);
+ assert.equal(mat.q,9435);assert.equal(mat.nsuj,189);
 });
 test('dans le navigateur : plusApp expose le paquet et le charge depuis __APPF',async t=>{
  const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));

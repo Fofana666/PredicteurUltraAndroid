@@ -1,6 +1,7 @@
 {
- "v": "fm20261203c",
+ "v": "fm20261203d",
  "date": "2026-12-03",
+ "auto": 5,
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
@@ -120,6 +121,21 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261203d",
+   "date": "2026-12-03",
+   "notes": [
+    {
+     "t": "🧩 Nouveaux sujets D.E 2026 : Gynéco-Obstétrique & SSR · Aboisso, Daloa, Man, Bouaké (8 sujets corrigés)"
+    },
+    {
+     "t": "Cours mis à jour : Correction nationale, Chirurgie 2, Gynécologie, Pédiatrie, Prépa D.E et40 paquets de sujets"
+    },
+    {
+     "t": "Mises à jour sans interruption : la nouvelle version s'applique à la fin de ton sujet, jamais au milieu d'une question"
+    }
+   ]
+  },
   {
    "v": "fm20261203c",
    "date": "2026-12-03",
