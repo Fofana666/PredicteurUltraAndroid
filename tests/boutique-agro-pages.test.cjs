@@ -1,5 +1,5 @@
 /**
- * Tests de chargement des pages Savane Nectar (jsdom).
+ * Tests de chargement des pages MIENRASSOU SERVICES (jsdom).
  * Vérifie que chaque page se charge sans erreur JavaScript et que la
  * vitrine, le panier, le tunnel et le back-office s’initialisent.
  */
@@ -22,7 +22,7 @@ try {
 }
 
 function demarrerServeur() {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'savane-pages-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mienrassou-pages-'));
   const port = 4800 + Math.floor(Math.random() * 90);
   const processus = spawn(process.execPath, [path.join(RACINE, 'boutique-agro', 'serveur', 'serveur.js')], {
     env: Object.assign({}, process.env, {
@@ -77,7 +77,7 @@ async function chargerPage(base, chemin, options) {
   window.addEventListener('error', (e) => erreurs.push(e.message || String(e.error)));
   window.fetch = (url, init) => fetch(new URL(url, base + chemin), init);
   if (opts.panier) {
-    window.localStorage.setItem('savane.panier.v1', JSON.stringify(opts.panier));
+    window.localStorage.setItem('mienrassou.panier.v1', JSON.stringify(opts.panier));
   }
   if (opts.session) {
     Object.keys(opts.session).forEach((cle) => window.sessionStorage.setItem(cle, opts.session[cle]));
@@ -168,7 +168,7 @@ test('pages agro : la vitrine ajoute au panier avec le bon prix TTC', { skip: de
   bouton.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await new Promise((r) => setTimeout(r, 120));
 
-  const panier = JSON.parse(window.localStorage.getItem('savane.panier.v1') || '[]');
+  const panier = JSON.parse(window.localStorage.getItem('mienrassou.panier.v1') || '[]');
   assert.equal(panier.length, 1);
   assert.equal(panier[0].quantite, 1);
   assert.ok(panier[0].prixTTCUnitaire > 0);
@@ -211,12 +211,12 @@ test('pages agro : le back-office refuse un mauvais jeton et accepte le bon', { 
   const serveur = await demarrerServeur();
   t.after(() => arreterServeur(serveur));
 
-  const mauvais = await chargerPage(serveur.base, '/admin.html', { session: { 'savane.admin.jeton': 'faux' } });
+  const mauvais = await chargerPage(serveur.base, '/admin.html', { session: { 'mienrassou.admin.jeton': 'faux' } });
   assert.deepEqual(mauvais.erreurs, []);
   assert.ok(!mauvais.window.document.getElementById('verrou').classList.contains('masque'), 'verrou visible');
   mauvais.window.close();
 
-  const bon = await chargerPage(serveur.base, '/admin.html', { session: { 'savane.admin.jeton': 'jeton-pages' } });
+  const bon = await chargerPage(serveur.base, '/admin.html', { session: { 'mienrassou.admin.jeton': 'jeton-pages' } });
   assert.deepEqual(bon.erreurs, []);
   const doc = bon.window.document;
   assert.ok(doc.getElementById('verrou').classList.contains('masque'), 'verrou retiré');

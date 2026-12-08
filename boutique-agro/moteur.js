@@ -1,5 +1,5 @@
 /**
- * Moteur de tarification — Savane Nectar
+ * Moteur de tarification — MIENRASSOU SERVICES
  * -------------------------------------
  * Karité, miel, mil et soumbara, en gros et au détail.
  * Source de vérité unique utilisée par le site, la vitrine, le serveur, le CSV
@@ -16,7 +16,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = fabrique();
   } else {
-    racine.MoteurSavane = fabrique();
+    racine.MoteurMienrassou = fabrique();
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -24,36 +24,110 @@
   var TVA_TAUX = 0.18;              // TVA Côte d’Ivoire, ajoutée aux prix HT
   var MINIMUM_DETAIL_HT = 5000;     // minimum de commande au détail (HT, hors livraison)
   var MINIMUM_GROS_HT = 85000;      // minimum de commande en gros (HT, hors livraison)
-  // Franco de port : chaque zone a son seuil (plus la distance est grande,
-  // plus il faut de marchandise pour que le transport soit offert).
-  var LIVRAISON_GRATUITE_HT = 25000; // seuil le plus bas, utilisé par défaut
+  /**
+   * LOGISTIQUE MIENRASSOU SERVICES
+   * - Boundiali et alentours : livraison assurée par l’entreprise elle-même.
+   * - Reste du pays : expédition par compagnies partenaires (UTB, STC, Nour
+   *   Transport, Diarra Transport, La Poste CI, Ivoire Fret Express).
+   * - Les frais de transport sont TOUJOURS à la charge du client, sans franco.
+   *   Ils sont facturés au poids réel : c’est ainsi que les transporteurs
+   *   facturent, donc aucun frais caché.
+   */
+  var LOGISTIQUE = {
+    livreurLocal: 'Livraison assurée par MIENRASSOU SERVICES',
+    partenaires: ['UTB', 'STC', 'Nour Transport', 'Diarra Transport', 'La Poste CI', 'Ivoire Fret Express'],
+    regleFrais: 'Frais de transport à la charge du client, facturés au poids réel.'
+  };
 
   /**
-   * Zones de livraison. `prix` en FCFA HT pour le détail.
-   * Le gros utilise `prixGros` (palette / carton).
+   * Zones de livraison.
+   *   `base`    : prise en charge forfaitaire (FCFA HT), 0 si retrait
+   *   `parKg`   : prix au kilo (FCFA HT) appliqué au poids total du colis
+   *   `minimum` : plancher de facturation du transport (FCFA HT)
+   *   `paquet`  : poids maximum d’un colis individuel (g) — au-delà, on divise
+   *   `delaiSup`: jours de route supplémentaires annoncés
+   * Seuils calés sur les tarifs partenaires ivoiriens 2026 :
+   *   courrier UTB ≈ 1 500 F/colis, La Poste CI ≈ 3 300 F/kg,
+   *   car Abidjan–Korhogo 9 000–13 000 F, AIR FRET domestique 10 000 F/5 kg.
    */
   var ZONES = [
     {
-      id: 'retrait', nom: 'Retrait à l’entrepôt — Boundiali',
-      prix: 0, prixGros: 0, delaiSup: 0, franco: 0
+      id: 'retrait',
+      nom: 'Retrait à l’entrepôt — Boundiali (gratuit)',
+      base: 0, parKg: 0, minimum: 0, paquet: 30000, delaiSup: 0,
+      transporteur: 'Retrait sur place'
     },
     {
-      id: 'boundiali', nom: 'Boundiali ville et alentours (≤ 25 km)',
-      prix: 1000, prixGros: 8000, delaiSup: 0, franco: 25000
+      id: 'boundiali',
+      nom: 'Boundiali ville et alentours (≤ 25 km) — livré par nous',
+      base: 500, parKg: 100, minimum: 1000, paquet: 30000, delaiSup: 0,
+      transporteur: 'MIENRASSOU SERVICES (livraison directe)'
     },
     {
-      id: 'nord', nom: 'Nord ivoirien — Korhogo, Ferkessédougou, Odienné, Séguéla, Katiola, Tengréla…',
-      prix: 3000, prixGros: 20000, delaiSup: 1, franco: 40000
+      id: 'nord',
+      nom: 'Nord ivoirien — Korhogo, Ferkessédougou, Odienné, Séguéla, Katiola, Tengréla…',
+      base: 1500, parKg: 100, minimum: 2500, paquet: 30000, delaiSup: 1,
+      transporteur: 'UTB · STC · Nour Transport'
     },
     {
-      id: 'abidjan', nom: 'Abidjan et sud forestier — Yamoussoukro, Bouaké, Abidjan…',
-      prix: 6000, prixGros: 45000, delaiSup: 2, franco: 75000
+      id: 'abidjan',
+      nom: 'Abidjan et sud forestier — Yamoussoukro, Bouaké, Abidjan…',
+      base: 2500, parKg: 150, minimum: 4000, paquet: 25000, delaiSup: 2,
+      transporteur: 'UTB · STC · La Poste CI'
     },
     {
-      id: 'interieur', nom: 'Autres régions — San-Pédro, Man, Bondoukou…',
-      prix: 8000, prixGros: 55000, delaiSup: 3, franco: 100000
+      id: 'interieur',
+      nom: 'Autres régions — San-Pédro, Man, Bondoukou…',
+      base: 3000, parKg: 150, minimum: 4500, paquet: 25000, delaiSup: 3,
+      transporteur: 'UTB · La Poste CI · Diarra Transport'
     }
   ];
+
+  /** Poids d’expédition d’un colis, emballage compris (g). */
+  var EMBALLAGE = {
+    'karite-brut-500g': 620, 'karite-brut-1kg': 1150, 'karite-brut-2kg': 2200,
+    'karite-raffine-1kg': 1150, 'karite-sac-25kg': 25600,
+    'miel-250g': 720, 'miel-500g': 1250, 'miel-1l': 1900, 'miel-5l': 6300, 'miel-25l': 27500,
+    'mil-1kg': 1080, 'mil-5kg': 5200, 'mil-sac-50kg': 50500, 'farine-mil-1kg': 1080,
+    'soumbara-100g': 220, 'soumbara-250g': 400, 'soumbara-1kg': 1150, 'soumbara-sac-20kg': 20600,
+    'coffret-decouverte': 1400, 'coffret-entreprise': 2600
+  };
+
+  /**
+   * Frais de transport : au kilo, avec plancher, jamais offerts.
+   * `poidsG` = poids total du panier en grammes. Un envoi trop lourd pour un
+   * seul colis est divisé en plusieurs colis (base facturée par colis).
+   */
+  function calculerTransport(zoneId, poidsG) {
+    var zone = zoneParId(zoneId);
+    var poids = Math.max(0, Math.round(Number(poidsG) || 0));
+    if (!zone.base && !zone.parKg) {
+      return { transportHT: 0, zone: zone, poidsKg: Math.round(poids / 100) / 10, colis: 0, detail: 'Retrait gratuit' };
+    }
+    if (poids <= 0) poids = 1000; // garde-fou : un panier vide ne paie pas 0
+    var kg = Math.round(poids / 100) / 10;
+    var colis = Math.max(1, Math.ceil(poids / zone.paquet));
+    var poidsParColis = kg / colis;
+    var transportHT = colis * zone.base + Math.round(kg * zone.parKg);
+    if (transportHT < zone.minimum) transportHT = zone.minimum;
+    var detail = colis > 1
+      ? colis + ' colis de ' + (Math.round(poidsParColis * 10) / 10) + ' kg — ' + formaterFCFA(zone.base) + '/colis + ' +
+        formaterFCFA(zone.parKg) + '/kg'
+      : kg + ' kg — ' + formaterFCFA(zone.base) + ' + ' + formaterFCFA(zone.parKg) + '/kg';
+    return {
+      transportHT: transportHT,
+      zone: zone,
+      poidsKg: kg,
+      colis: colis,
+      detail: detail,
+      transporteur: zone.transporteur
+    };
+  }
+
+  /** Poids d’expédition emballage compris d’un conditionnement (g). */
+  function poidsDe(conditionnement) {
+    return EMBALLAGE[conditionnement] || 1000;
+  }
 
   /** Options facturables. `mesure` : unite = par unité de ligne, forfait = fixe. */
   var OPTIONS = {
@@ -626,7 +700,17 @@
 
     var gros = estGros(lignesBrutes);
     var zone = zoneParId(entree.livraison);
-    var livraisonHT = gros ? zone.prixGros : zone.prix;
+
+    // Poids d’expédition emballage compris (les transporteurs facturent le poids réel).
+    var poidsG = 0;
+    lignesBrutes.forEach(function (brute) {
+      var p = produitParId(brute.produit);
+      if (!p) return;
+      var q = Math.max(1, Math.floor(Number(brute.quantite) || 1));
+      poidsG += poidsDe(p.id) * q;
+    });
+    var transport = calculerTransport(zone.id, poidsG);
+    var livraisonHT = transport.transportHT;
 
     var sousTotalHT = fabricationHT + optionsHT;
     if (gros && sousTotalHT < MINIMUM_GROS_HT) {
@@ -643,10 +727,8 @@
       };
     }
 
-    // Franco de port au détail : seuil propre à chaque zone de livraison.
-    var seuilFranco = zone.franco || 0;
-    var franco = !gros && seuilFranco > 0 && sousTotalHT >= seuilFranco;
-    if (franco) livraisonHT = 0;
+    // Aucun franco de port : le transport est toujours à la charge du client.
+    var franco = false;
 
     var totalHT = sousTotalHT + livraisonHT;
     var tva = arrondi(totalHT * TVA_TAUX);
@@ -661,7 +743,14 @@
       gamme: gros ? 'gros' : 'detail',
       livraison: zone.id,
       livraisonNom: zone.nom,
-      francoDePort: franco,
+      francoDePort: false,
+      transport: {
+        poidsKg: transport.poidsKg,
+        colis: transport.colis,
+        detail: transport.detail,
+        transporteur: transport.transporteur,
+        regle: LOGISTIQUE.regleFrais
+      },
       delaiJours: delaiJours,
       minimumHT: minimumPour(lignesBrutes),
       totaux: {
@@ -675,7 +764,8 @@
         acompteTTC: arrondi(totalTTC * 0.5),
         caracteres: 'Prix en francs CFA. TVA ' + Math.round(TVA_TAUX * 100) + ' %. ' +
           'Acompte de 50 % à la commande, solde à la livraison. ' +
-          (franco ? 'Livraison offerte (franco de port dès ' + formaterFCFA(seuilFranco) + ' HT sur cette zone).' : '')
+          'Transport à la charge du client, facturé au poids réel (' + transport.poidsKg + ' kg, ' +
+            transport.colis + ' colis) via ' + transport.transporteur + '. Aucun franco de port.'
       }
     };
   }
@@ -706,8 +796,11 @@
     TVA_TAUX: TVA_TAUX,
     MINIMUM_DETAIL_HT: MINIMUM_DETAIL_HT,
     MINIMUM_GROS_HT: MINIMUM_GROS_HT,
-    LIVRAISON_GRATUITE_HT: LIVRAISON_GRATUITE_HT,
     ZONES: ZONES,
+    LOGISTIQUE: LOGISTIQUE,
+    EMBALLAGE: EMBALLAGE,
+    poidsDe: poidsDe,
+    calculerTransport: calculerTransport,
     CATALOGUE: CATALOGUE,
     OPTIONS: OPTIONS,
     produitParId: produitParId,

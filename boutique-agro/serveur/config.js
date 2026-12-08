@@ -1,5 +1,5 @@
 /**
- * Réglages de Savane Nectar.
+ * Réglages de MIENRASSOU SERVICES.
  * Remplacez les coordonnées d’exemple avant la mise en ligne.
  */
 'use strict';
@@ -22,17 +22,18 @@ const shopify = {
 
 module.exports = {
   MARQUE: {
-    nom: env.MARQUE_NOM || 'Savane Nectar',
+    nom: env.MARQUE_NOM || 'MIENRASSOU SERVICES',
     slogan: 'Karité, miel, mil et soumbara — du producteur à votre table.',
+    activite: 'Commerce de produits agricoles — gros et détail',
     ville: 'Boundiali, Côte d’Ivoire',
     entrepot: env.MARQUE_ENTREPOT || 'Boundiali — région de la Bagoué',
     telephone: env.MARQUE_TEL || '+225 07 89 21 27 71',
     whatsapp: env.MARQUE_WHATSAPP || '2250789212771',
-    email: env.MARQUE_EMAIL || 'bonjour@savane-nectar.ci',
+    email: env.MARQUE_EMAIL || 'contact@mienrassou-services.ci',
     horaires: 'Lundi – samedi, 7 h – 18 h (heure de Boundiali)'
   },
   // Domaine public réel (liens de suivi, images du CSV Shopify). À remplacer
   // par votre domaine avant la mise en ligne ; vide = chemins relatifs.
-  URL_PUBLIQUE: String(env.URL_PUBLIQUE || 'https://savane-nectar.ci').replace(/\/$/, ''),
+  URL_PUBLIQUE: String(env.URL_PUBLIQUE || 'https://mienrassou-services.ci').replace(/\/$/, ''),
   shopify
 };

@@ -1,4 +1,4 @@
-# Savane Nectar — boutique agro en ligne (karité, miel, mil, soumbara)
+# MIENRASSOU SERVICES — boutique agro en ligne (karité, miel, mil, soumbara)
 
 Site vitrine + boutique + back-office, **sans dépendance** : un seul serveur Node.js
 (bibliothèques standard uniquement), un moteur de prix partagé entre le navigateur,
@@ -6,6 +6,9 @@ le serveur et les tests, et un catalogue Shopify exportable en CSV.
 
 - **Détail** : panier par conditionnement, prix TTC, expédition depuis Boundiali (nord de la Côte d’Ivoire).
 - **Gros** : minimum 85 000 F HT, paliers de remise, options (analyse, palettisation, étiquetage).
+- **Logistique** : livraison locale assurée par l’entreprise, expédition nationale par
+  transporteurs partenaires. **Frais de transport à la charge du client**, calculés au
+  poids réel — aucun franco de port.
 - **Devis B2B instantané** : HT/TVA 18 %/TTC, acompte 50 %, texte WhatsApp prêt à envoyer.
 - **API réelles** : catalogue, devis, demandes, commandes, suivi, back-office, webhook Shopify signé.
 - **Shopify** : `serveur/exports/products.csv` (5 produits, 20 variantes, poids d’expédition)
@@ -75,9 +78,13 @@ boutique-agro/
 | TVA | 18 % ajoutée aux prix HT |
 | Minimum au détail | 5 000 F HT de marchandises |
 | Minimum en gros | 85 000 F HT de marchandises |
-| Franco de port (détail) | 25 000 F HT Boundiali · 40 000 F Nord · 75 000 F Abidjan · 100 000 F autres |
-| Livraison (HT) | retrait gratuit · Boundiali 1 000 F · Nord 3 000 F · Abidjan et sud 6 000 F · autres régions 8 000 F |
-| Livraison gros (HT) | 8 000 F Boundiali · 20 000 F Nord · 45 000 F Abidjan · 55 000 F autres |
+| Transport | au poids réel : base + prix/kg, avec plancher et fractionnement en colis |
+| — Boundiali (livré par nous) | 500 F + 100 F/kg · plancher 1 000 F |
+| — Nord (UTB, STC, Nour) | 1 500 F + 100 F/kg · plancher 2 500 F |
+| — Abidjan et sud (La Poste CI) | 2 500 F + 150 F/kg · plancher 4 000 F |
+| — Autres régions | 3 000 F + 150 F/kg · plancher 4 500 F |
+| Franco de port | **aucun** — seul le retrait à l’entrepôt est gratuit |
+| Poids maximum par colis | 30 kg Boundiali/Nord · 25 kg Abidjan/autres (au-delà : colis multiples) |
 | Paliers de remise | 0 → 15 % selon le volume, par conditionnement |
 | Options | analyse 25 000, carton 1 200/unité, étiquetage 35 000, échantillons 8 000, palette 15 000, traçabilité 10 000 |
 | Acompte | 50 % à la confirmation, solde à la livraison |
@@ -152,7 +159,7 @@ npm ci
 npm test
 ```
 
-Les tests Savane Nectar couvrent le moteur (mesure, paliers, TVA, minima, options),
+Les tests MIENRASSOU SERVICES couvrent le moteur (mesure, paliers, TVA, minima, options),
 les déclinaisons, le CSV (28 colonnes, 20 lignes, poids en grammes), l’API
 (devis, commande, demande, back-office, webhook signé, fichiers interdits) et le
 chargement des pages avec jsdom (filtres, panier, tunnel, back-office).

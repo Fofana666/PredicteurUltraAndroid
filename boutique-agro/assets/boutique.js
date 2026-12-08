@@ -1,13 +1,13 @@
-/** Savane Nectar — vitrine connectée (panier par conditionnement). */
+/** MIENRASSOU SERVICES — vitrine connectée (panier par conditionnement). */
 (function () {
   'use strict';
 
-  var M = window.MoteurSavane;
-  var V = window.VariantesSavane;
+  var M = window.MoteurMienrassou;
+  var V = window.VariantesMienrassou;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var fmt = M.formaterFCFA;
-  var CLE = 'savane.panier.v1';
+  var CLE = 'mienrassou.panier.v1';
   var etat = { panier: [], famille: 'tous', recherche: '', boutique: null };
 
   function echapper(t) {
@@ -165,7 +165,7 @@
       '<div class="recap__ligne"><span>Sous-total TTC</span><span>' + fmt(sousTotal) + '</span></div>' +
       '<div class="recap__ligne recap__ligne--total"><span>Total TTC</span><span>' + fmt(sousTotal) + '</span></div>' +
       (manque ? '<p class="recap__info" style="color:#8a4a1a">Encore ' + fmt(manque) + ' HT pour atteindre le minimum ' +
-        (gros ? 'de gros' : 'de commande') + '.</p>' : '<p class="recap__info">Livraison calculée à l’étape suivante. Franco de port dès ' + fmt(M.LIVRAISON_GRATUITE_HT) + ' HT à Boundiali.</p>');
+        (gros ? 'de gros' : 'de commande') + '.</p>' : '<p class="recap__info">Transport calculé au poids réel à l’étape suivante, à votre charge. Retrait gratuit à Boundiali.</p>');
   }
 
   function rendreBandeau() {
@@ -176,7 +176,7 @@
     if (b.shopify && b.shopify.configure) {
       zone.innerHTML = '<strong>Shopify connecté</strong> — ' + echapper(b.shopify.boutique) + '. Les produits et commandes se synchronisent.';
     } else {
-      zone.innerHTML = '<strong>Commande par devis</strong> — les commandes passent par l’API Savane Nectar et vous êtes rappelé sous 24 h. ' +
+      zone.innerHTML = '<strong>Commande par devis</strong> — les commandes passent par l’API MIENRASSOU SERVICES et vous êtes rappelé sous 24 h. ' +
         'Le paiement par carte s’active en <a href="shopify.html">branchant Shopify</a> (2 variables, aucun code).';
     }
   }

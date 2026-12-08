@@ -1,13 +1,13 @@
-/** Savane Nectar — tunnel de commande. */
+/** MIENRASSOU SERVICES — tunnel de commande. */
 (function () {
   'use strict';
 
-  var M = window.MoteurSavane;
-  var V = window.VariantesSavane;
+  var M = window.MoteurMienrassou;
+  var V = window.VariantesMienrassou;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var fmt = M.formaterFCFA;
-  var CLE = 'savane.panier.v1';
+  var CLE = 'mienrassou.panier.v1';
   var panier = [];
 
   function echapper(t) {
@@ -24,23 +24,24 @@
       return s + (p ? p.prix * M.mesureDe(p, l.quantite) : 0);
     }, 0);
     var gros = panier.some(function (l) { return l.gamme === 'gros'; });
-    var z = zone();
-    var livraisonHT = gros ? z.prixGros : z.prix;
-    var seuilFranco = z.franco || 0;
-    var franco = !gros && seuilFranco > 0 && sousTotalHT >= seuilFranco;
-    if (franco) livraisonHT = 0;
+    var poidsG = panier.reduce(function (s, l) {
+      return s + M.poidsDe(l.conditionnement) * l.quantite;
+    }, 0);
+    var transport = M.calculerTransport(zone().id, poidsG);
+    var livraisonHT = transport.transportHT;
     var totalHT = sousTotalHT + livraisonHT;
     var tva = Math.round(totalHT * M.TVA_TAUX);
     return {
       gros: gros,
       sousTotalHT: sousTotalHT,
       livraisonHT: livraisonHT,
-      franco: franco,
+      transport: transport,
+      poidsKg: transport.poidsKg,
+      colis: transport.colis,
       totalHT: totalHT,
       tva: tva,
       totalTTC: totalHT + tva,
       acompte: Math.round((totalHT + tva) / 2),
-      seuilFranco: seuilFranco,
       minimum: gros ? M.MINIMUM_GROS_HT : M.MINIMUM_DETAIL_HT
     };
   }
@@ -61,8 +62,9 @@
     var t = totaux();
     $('#totaux').innerHTML = '' +
       '<div class="recap__ligne"><span>Sous-total HT</span><span>' + fmt(t.sousTotalHT) + '</span></div>' +
-      '<div class="recap__ligne"><span>Livraison' + (t.franco ? ' (franco)' : '') + '</span><span>' + (t.livraisonHT ? fmt(t.livraisonHT) : 'Offerte') + '</span></div>' +
-      (t.franco ? '' : '<div class="recap__ligne recap__info"><span>Franco dès ' + fmt(t.seuilFranco) + ' HT sur cette zone</span><span></span></div>') +
+      '<div class="recap__ligne"><span>Transport (' + t.poidsKg + ' kg' + (t.colis > 1 ? ', ' + t.colis + ' colis' : '') + ')</span><span>' +
+        (t.livraisonHT ? fmt(t.livraisonHT) : 'Gratuit') + '</span></div>' +
+      '<div class="recap__info">' + echapper(t.transport.transporteur || '') + ' — à la charge du client, payé au transporteur.</div>' +
       '<div class="recap__ligne"><span>TVA 18 %</span><span>' + fmt(t.tva) + '</span></div>' +
       '<div class="recap__ligne recap__ligne--total"><span>Total TTC</span><span>' + fmt(t.totalTTC) + '</span></div>' +
       '<div class="recap__ligne"><span>Acompte (50 %)</span><span>' + fmt(t.acompte) + '</span></div>' +
@@ -129,7 +131,7 @@
     var select = $('#c-zone');
     select.innerHTML = M.ZONES.map(function (z) {
       return '<option value="' + z.id + '">' + echapper(z.nom) +
-        (z.prix ? ' — détail ' + fmt(z.prix) + ' / gros ' + fmt(z.prixGros) + ' HT' : ' — gratuit') + '</option>';
+        (z.parKg ? ' — ' + fmt(z.base) + ' + ' + fmt(z.parKg) + '/kg' : ' — gratuit') + '</option>';
     }).join('');
     select.value = 'boundiali';
     select.addEventListener('change', rendre);

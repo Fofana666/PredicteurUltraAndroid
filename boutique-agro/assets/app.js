@@ -1,11 +1,11 @@
 /**
- * Savane Nectar — site public.
- * Dépend de moteur.js (window.MoteurSavane) et de l’API /api/*.
+ * MIENRASSOU SERVICES — site public.
+ * Dépend de moteur.js (window.MoteurMienrassou) et de l’API /api/*.
  */
 (function () {
   'use strict';
 
-  var M = window.MoteurSavane;
+  var M = window.MoteurMienrassou;
   var CATALOGUE = M.CATALOGUE;
   var OPTIONS = M.OPTIONS;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -331,7 +331,7 @@
         lien.textContent = 'Suivre la demande ' + demande.demande.ref;
         $('#suivi-demande').classList.remove('masque');
       }
-      var url = 'https://wa.me/' + (window.SAVANE_WHATSAPP || '2250789212771') + '?text=' + encodeURIComponent(calcul.texte || '');
+      var url = 'https://wa.me/' + (window.MIENRASSOU_WHATSAPP || '2250789212771') + '?text=' + encodeURIComponent(calcul.texte || '');
       $('#actions-devis').innerHTML =
         '<a class="btn btn--miel btn--large" style="flex:1" target="_blank" rel="noopener" href="' + url + '">Envoyer le détail sur WhatsApp</a>' +
         '<a class="btn btn--petit btn--fantome" href="' + lien.href + '">Suivre</a>';
@@ -423,17 +423,18 @@
     var select = $('#zone-livraison');
     if (!select) return;
     select.innerHTML = M.ZONES.map(function (z) {
-      return '<option value="' + z.id + '">' + echapper(z.nom) + ' — détail ' +
-        (z.prix ? fmt(z.prix) : 'gratuit') + ' / gros ' + (z.prixGros ? fmt(z.prixGros) : 'gratuit') + ' HT' +
-        (z.franco ? ' · franco dès ' + fmt(z.franco) : '') + '</option>';
+      return '<option value="' + z.id + '">' + echapper(z.nom) +
+        (z.parKg ? ' — ' + fmt(z.base) + ' + ' + fmt(z.parKg) + '/kg' : ' — gratuit') + '</option>';
     }).join('');
     select.value = 'boundiali';
     var aide = $('#aide-livraison');
     var maj = function () {
       var z = M.zoneParId(select.value);
-      aide.textContent = (z.delaiSup ? 'Délai supplémentaire : ' + z.delaiSup + ' jour(s). ' : '') +
-        'Franco de port au détail selon la zone : dès ' + fmt(M.LIVRAISON_GRATUITE_HT) + ' HT à Boundiali, ' +
-        'jusqu’à ' + fmt(M.ZONES[M.ZONES.length - 1].franco) + ' HT pour les autres régions.';
+      aide.textContent = (z.delaiSup ? 'Délai de route : +' + z.delaiSup + ' jour(s). ' : '') +
+        (z.parKg
+          ? 'Transport au poids réel : ' + fmt(z.base) + ' de prise en charge + ' + fmt(z.parKg) + '/kg. ' +
+            'Frais à votre charge, payés au transporteur. Partenaire : ' + z.transporteur + '.'
+          : 'Retrait gratuit à l’entrepôt de Boundiali.');
       recalculer();
     };
     select.addEventListener('change', maj);
@@ -525,5 +526,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
   else demarrer();
 
-  window.SavaneSite = { ajouterLigne: ajouterLigne, chargerPack: chargerPack, etat: etat };
+  window.MienrassouSite = { ajouterLigne: ajouterLigne, chargerPack: chargerPack, etat: etat };
 })();

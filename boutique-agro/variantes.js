@@ -1,5 +1,5 @@
 /**
- * Déclinaisons vendables pour Shopify — Savane Nectar
+ * Déclinaisons vendables pour Shopify — MIENRASSOU SERVICES
  * ---------------------------------------------------
  * Shopify ne vend pas au kilo : chaque conditionnement (500 g, 1 kg, 5 L…)
  * devient donc une variante d’un produit parent (Karité, Miel, Mil, Soumbara),
@@ -10,7 +10,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = fabrique();
   } else {
-    racine.VariantesSavane = fabrique();
+    racine.VariantesMienrassou = fabrique();
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -70,7 +70,7 @@
   };
 
   function sku(conditionnementId) {
-    return 'SN-' + String(conditionnementId).toUpperCase().replace(/-/g, '_');
+    return 'MS-' + String(conditionnementId).toUpperCase().replace(/-/g, '_');
   }
 
   function handle(texte) {

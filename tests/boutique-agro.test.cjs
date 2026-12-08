@@ -1,5 +1,5 @@
 /**
- * Tests Savane Nectar — moteur de prix, déclinaisons Shopify, CSV et API.
+ * Tests MIENRASSOU SERVICES — moteur de prix, déclinaisons Shopify, CSV et API.
  * Lancés par `npm test` (node --test).
  */
 'use strict';
@@ -98,7 +98,7 @@ test('variantes agro : 5 produits Shopify et 20 déclinaisons uniques', () => {
       total += 1;
       assert.equal(libelles.has(v.libelle), false, 'doublon : ' + v.libelle);
       libelles.add(v.libelle);
-      assert.match(v.sku, /^SN-/);
+      assert.match(v.sku, /^MS-/);
       assert.ok(v.poidsG > 0 && Number.isInteger(v.poidsG));
       assert.ok(v.prixHT > 0);
       assert.ok(v.prixTTC > v.prixHT);
@@ -166,7 +166,7 @@ test('CSV agro : 28 colonnes, 20 lignes de variantes, poids en grammes', () => {
 // ---------------------------------------------------------------------------
 
 function demarrerServeur(env) {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'savane-api-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mienrassou-api-'));
   const port = 4900 + Math.floor(Math.random() * 90);
   const processus = spawn(process.execPath, [path.join(RACINE, 'boutique-agro', 'serveur', 'serveur.js')], {
     env: Object.assign({}, process.env, {
@@ -242,44 +242,62 @@ test('api agro : santé, catalogue et minimums', async (t) => {
   assert.equal(miel.prixTTC, Moteur.prixTTC(6500));
 });
 
-test('moteur agro : les zones partent de Boundiali et ont leur propre franco', () => {
+test('moteur agro : la logistique part de Boundiali, livrée par nous en local', () => {
   const zones = Moteur.ZONES;
   assert.equal(zones[0].id, 'retrait');
   assert.equal(zones[1].id, 'boundiali');
-  assert.equal(zones[1].prix, 1000);
-  // Le franco augmente avec la distance : plus on est loin, plus il faut commander.
-  assert.ok(zones[1].franco < zones[2].franco);
-  assert.ok(zones[2].franco < zones[3].franco);
-  assert.ok(zones[3].franco < zones[4].franco);
+  assert.equal(zones[1].transporteur, 'MIENRASSOU SERVICES (livraison directe)');
+  assert.match(Moteur.LOGISTIQUE.livreurLocal, /MIENRASSOU SERVICES/);
+  // Les partenaires réels sont nommés, pas « un transporteur »
+  ['UTB', 'STC', 'Nour Transport', 'La Poste CI'].forEach((nom) => {
+    assert.ok(Moteur.LOGISTIQUE.partenaires.includes(nom), nom);
+  });
   // La zone de repli (identifiant inconnu) est Boundiali, pas Abidjan.
   assert.equal(Moteur.zoneParId('inconnue').id, 'boundiali');
 });
 
-test('moteur agro : le franco est offert par zone, pas globalement', () => {
-  // 4 pots de karité 500 g = 2 kg = 8 000 F HT : sous le franco de Boundiali (25 000)
-  const pres = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 4 }], livraison: 'boundiali' });
-  assert.equal(pres.ok, true);
-  assert.equal(pres.totaux.livraisonHT, 1000);
-  assert.equal(pres.francoDePort, false);
+test('moteur agro : le transport est facturé au poids réel, jamais offert', () => {
+  // 4 pots de karité 500 g = 2 kg de marchandise, 2,48 kg avec l’emballage
+  const c = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 4 }], livraison: 'boundiali' });
+  assert.equal(c.ok, true);
+  assert.equal(c.transport.poidsKg, 2.5);
+  // 500 F de prise en charge + 2,5 kg × 100 F = 750 F, relevé au plancher de 1 000 F
+  assert.equal(c.totaux.livraisonHT, 1000, 'plancher de facturation du transport');
+  assert.equal(Moteur.calculerTransport('boundiali', 2480).transportHT, 1000);
+  assert.equal(c.totaux.livraisonHT, 1000, 'plancher de facturation du transport');
+  assert.equal(c.francoDePort, false, 'aucun franco : le client paie le transport');
 
-  // 13 pots = 6,5 kg = 26 000 F HT : franco offert à Boundiali, pas encore dans le Nord
-  const franco = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 13 }], livraison: 'boundiali' });
-  assert.equal(franco.totaux.livraisonHT, 0);
-  assert.equal(franco.francoDePort, true);
-
-  const nord = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 13 }], livraison: 'nord' });
-  assert.equal(nord.totaux.livraisonHT, 3000, 'pas encore franco dans le Nord (seuil 40 000)');
-
-  // Le retrait reste gratuit, sans franco à atteindre
+  // Le retrait reste gratuit
   const retrait = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 4 }], livraison: 'retrait' });
   assert.equal(retrait.totaux.livraisonHT, 0);
-  assert.equal(retrait.francoDePort, false);
 
-  // Le gros ne bénéficie jamais du franco : il a son forfait par zone
-  const gros = Moteur.calculerDevis({ lignes: [{ produit: 'karite-sac-25kg', quantite: 2 }], livraison: 'nord' });
-  assert.equal(gros.ok, true);
-  assert.equal(gros.francoDePort, false);
-  assert.equal(gros.totaux.livraisonHT, 20000);
+  // Une grosse commande ne « débloque » pas la gratuité : elle paie plus de poids
+  const grosse = Moteur.calculerDevis({ lignes: [{ produit: 'karite-brut-500g', quantite: 130 }], livraison: 'boundiali' });
+  assert.ok(grosse.totaux.livraisonHT > c.totaux.livraisonHT);
+  assert.equal(grosse.francoDePort, false);
+});
+
+test('moteur agro : plus c’est loin, plus le transport coûte cher', () => {
+  const poids = 10000; // 10 kg
+  const b = Moteur.calculerTransport('boundiali', poids).transportHT;
+  const n = Moteur.calculerTransport('nord', poids).transportHT;
+  const a = Moteur.calculerTransport('abidjan', poids).transportHT;
+  const i = Moteur.calculerTransport('interieur', poids).transportHT;
+  assert.ok(b < n && n < a && a < i, [b, n, a, i].join(' → '));
+  // Planchers respectés
+  assert.ok(Moteur.calculerTransport('abidjan', 500).transportHT >= 4000);
+});
+
+test('moteur agro : un colis trop lourd est divisé en plusieurs colis', () => {
+  // Un bidon de 25 L = 27,5 kg avec l’emballage, au-delà du maximum de 25 kg par colis vers Abidjan
+  const t = Moteur.calculerTransport('abidjan', Moteur.poidsDe('miel-25l'));
+  assert.equal(t.colis, 2);
+  assert.equal(t.transportHT, 2 * 2500 + Math.round(27.5 * 150));
+  assert.match(t.detail, /2 colis/);
+
+  // Un sac de 50 kg de mil depuis Boundiali
+  const sac = Moteur.calculerTransport('boundiali', Moteur.poidsDe('mil-sac-50kg'));
+  assert.equal(sac.colis, 2, 'un sac de 50,5 kg ne voyage pas en un seul colis');
 });
 
 test('api agro : un devis renvoie numéro, totaux et texte WhatsApp', async (t) => {
@@ -319,14 +337,23 @@ test('api agro : une commande vitrine crée un suivi protégé par clé', async 
   const corps = await reponse.json();
   assert.equal(corps.commande.gamme, 'detail');
   assert.equal(corps.commande.statut, 'en_attente_paiement');
-  assert.match(corps.commande.numero, /^SN-\d{4}-\d{4}$/);
+  assert.match(corps.commande.numero, /^MS-\d{4}-\d{4}$/);
   assert.match(corps.commande.suiviKey, /^[0-9a-f]{12}$/);
   assert.equal(corps.commande.acompteTTC, Math.round(corps.commande.totalTTC / 2));
   assert.equal(corps.paiementLigne, null);
+  // 4 bidons d’1 L = 7,6 kg avec l’emballage : transport au poids vers Abidjan
+  assert.equal(corps.commande.poidsKg, 7.6);
+  // Le client doit voir ce qu’il paie : marchandise + transport, séparément
+  assert.equal(corps.commande.transportHT, Moteur.calculerTransport('abidjan', 7600).transportHT);
+  assert.equal(corps.commande.sousTotalHT + corps.commande.transportHT, corps.commande.totalHT);
+  assert.ok(corps.commande.transporteur, 'le transporteur est annoncé');
+  assert.equal(corps.commande.colis, 1);
 
   const suivi = await fetch(serveur.base + '/api/commandes/' + corps.commande.numero + '?k=' + corps.commande.suiviKey);
   assert.equal(suivi.status, 200);
-  assert.equal((await suivi.json()).commande.numero, corps.commande.numero);
+  const detail = await suivi.json();
+  assert.equal(detail.commande.numero, corps.commande.numero);
+  assert.equal(detail.commande.transportHT, corps.commande.transportHT, 'le suivi montre le transport payé');
 
   const refuse = await fetch(serveur.base + '/api/commandes/' + corps.commande.numero + '?k=mauvaisecle');
   assert.equal(refuse.status, 404);
@@ -382,7 +409,7 @@ test('api agro : une demande B2B renvoie une référence de suivi', async (t) =>
   });
   assert.equal(reponse.status, 201);
   const corps = await reponse.json();
-  assert.match(corps.demande.ref, /^SN-\d{4}-\d{4}$/);
+  assert.match(corps.demande.ref, /^MS-\d{4}-\d{4}$/);
   assert.match(corps.demande.suiviKey, /^[0-9a-f]{12}$/);
 
   const suivi = await fetch(serveur.base + '/api/demandes/' + corps.demande.ref + '?k=' + corps.demande.suiviKey);
@@ -423,7 +450,7 @@ test('api agro : le webhook Shopify rejette une signature invalide, accepte la b
     id: 9001, name: '#9001', total_price: '12862.00', email: 'client@example.ci', note: '',
     customer: { first_name: 'Mariam', last_name: 'Koné', phone: '0700000003' },
     shipping_address: { city: 'Yopougon' },
-    line_items: [{ title: 'Miel pur 1 L', variant_title: 'Bidon 1 L', sku: 'SN-MIEL-1L', quantity: 1, price: '7675.00' }]
+    line_items: [{ title: 'Miel pur 1 L', variant_title: 'Bidon 1 L', sku: 'MS-MIEL-1L', quantity: 1, price: '7675.00' }]
   });
   const signature = crypto.createHmac('sha256', secret).update(charge, 'utf8').digest('base64');
 

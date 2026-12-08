@@ -1,5 +1,5 @@
 /**
- * Savane Nectar — serveur de démonstration
+ * MIENRASSOU SERVICES — serveur de démonstration
  * ----------------------------------------
  * Aucune dépendance : Node 18+.
  *
@@ -52,7 +52,7 @@ function chargerTokenAdmin() {
     const existant = fs.readFileSync(TOKEN_FICHIER, 'utf8').trim();
     if (existant) return existant;
   } catch (_) { /* premier démarrage */ }
-  const token = 'sn_' + crypto.randomBytes(18).toString('hex');
+  const token = 'ms_' + crypto.randomBytes(18).toString('hex');
   fs.writeFileSync(TOKEN_FICHIER, token + '\n', { mode: 0o600 });
   return token;
 }
@@ -92,7 +92,7 @@ function seedDemo() {
   exemples.forEach((d, i) => {
     Etat.demandes.push(Object.assign({
       id: 'dem_demo_' + i,
-      ref: 'SN-2026-DEMO' + (i + 1),
+      ref: 'MS-2026-DEMO' + (i + 1),
       suiviKey: crypto.randomBytes(4).toString('hex'),
       createdAt: new Date(Date.now() - d.ilYA * 3600 * 1000).toISOString()
     }, d));
@@ -101,18 +101,18 @@ function seedDemo() {
   // Deux ventes réelles pour que le tableau de pilotage ne soit pas vide.
   const ventesDemo = [
     {
-      numero: 'SN-2026-0001', ilYA: 5, gamme: 'detail', paiement: 'orange_money', statut: 'livree',
+      numero: 'MS-2026-0001', ilYA: 5, gamme: 'detail', paiement: 'orange_money', statut: 'livree',
       client: { nom: 'Boutique Chez Mariam', entreprise: 'Chez Mariam', telephone: '0700000005', email: '', ville: 'Yopougon' },
       lignes: [
-        { conditionnement: 'soumbara-sac-20kg', nom: 'Soumbara naturel — carton 20 kg', variante: 'Carton 20 kg', sku: 'SN-SOUMBARA-20KG', gamme: 'detail', quantite: 1, prixTTCUnitaire: 99125, totalTTC: 99125 }
+        { conditionnement: 'soumbara-sac-20kg', nom: 'Soumbara naturel — carton 20 kg', variante: 'Carton 20 kg', sku: 'MS-SOUMBARA-20KG', gamme: 'detail', quantite: 1, prixTTCUnitaire: 99125, totalTTC: 99125 }
       ],
       livraisonNom: 'Livraison Korhogo (zone Nord)', totalHT: 84000, livraisonHT: 3000, coutAchatHT: 62000
     },
     {
-      numero: 'SN-2026-0002', ilYA: 2, gamme: 'detail', paiement: 'wave', statut: 'payee',
+      numero: 'MS-2026-0002', ilYA: 2, gamme: 'detail', paiement: 'wave', statut: 'payee',
       client: { nom: 'Hôtel Les Palmiers', entreprise: 'Les Palmiers', telephone: '0700000006', email: 'achats@exemple.com', ville: 'Cocody' },
       lignes: [
-        { conditionnement: 'miel-5l', nom: 'Miel pur — bidon 5 L', variante: 'Bidon 5 L', sku: 'SN-MIEL-5L', gamme: 'detail', quantite: 2, prixTTCUnitaire: 30680, totalTTC: 61360 }
+        { conditionnement: 'miel-5l', nom: 'Miel pur — bidon 5 L', variante: 'Bidon 5 L', sku: 'MS-MIEL-5L', gamme: 'detail', quantite: 2, prixTTCUnitaire: 30680, totalTTC: 61360 }
       ],
       livraisonNom: 'Livraison Boundiali ville', totalHT: 53500, livraisonHT: 1000, coutAchatHT: 30000
     }
@@ -347,8 +347,8 @@ async function creerBrouillonShopify(vente) {
       input: {
         lineItems: vente.lignes.map((l) => ({ variantId: carte[l.sku], quantity: l.quantite })),
         email: vente.client.email || null,
-        note: 'Commande Savane Nectar ' + vente.numero + (vente.notes ? ' — ' + vente.notes : ''),
-        tags: ['savane-nectar', 'site-web']
+        note: 'Commande MIENRASSOU SERVICES ' + vente.numero + (vente.notes ? ' — ' + vente.notes : ''),
+        tags: ['mienrassou-services', 'site-web']
       }
     }
   );
@@ -403,11 +403,11 @@ async function creerCommandeBoutique(corps) {
 
   const gamme = lignes.some((l) => l.gamme === 'gros') ? 'gros' : 'detail';
   const zone = Moteur.zoneParId(corps.livraison);
-  const livraisonBase = gamme === 'gros' ? zone.prixGros : zone.prix;
   const sousTotalHT = lignes.reduce((s, l) => s + l.totalHT, 0);
-  const seuilFranco = zone.franco || 0;
-  const franco = gamme === 'detail' && seuilFranco > 0 && sousTotalHT >= seuilFranco;
-  const livraisonHT = franco ? 0 : livraisonBase;
+  // Transport facturé au poids réel, à la charge du client (jamais offert).
+  const poidsExpedition = lignes.reduce((s, l) => s + Moteur.poidsDe(l.conditionnement) * l.quantite, 0);
+  const transport = Moteur.calculerTransport(zone.id, poidsExpedition);
+  const livraisonHT = transport.transportHT;
 
   const minimum = gamme === 'gros' ? Moteur.MINIMUM_GROS_HT : Moteur.MINIMUM_DETAIL_HT;
   if (sousTotalHT < minimum) {
@@ -427,7 +427,7 @@ async function creerCommandeBoutique(corps) {
 
   const vente = {
     id: identifiant('vte'),
-    numero: 'SN-' + new Date().getFullYear() + '-' + String(Etat.ventes.length + 1).padStart(4, '0'),
+    numero: 'MS-' + new Date().getFullYear() + '-' + String(Etat.ventes.length + 1).padStart(4, '0'),
     suiviKey: crypto.randomBytes(6).toString('hex'),
     createdAt: new Date().toISOString(),
     origine: 'site',
@@ -438,11 +438,13 @@ async function creerCommandeBoutique(corps) {
     sousTotalHT,
     livraisonHT,
     livraisonNom: zone.nom,
-    francoDePort: franco,
+    transporteur: transport.transporteur,
+    colis: transport.colis,
+    francoDePort: false,
     totalHT,
     tva,
     totalTTC,
-    poidsTotalG: poidsTotal,
+    poidsTotalG: poidsExpedition,
     delaiJours: Math.max.apply(null, lignes.map((l) => l.delaiJours).concat([2])) + zone.delaiSup,
     coutAchatHT: 0,
     transportHT: livraisonHT,
@@ -486,6 +488,8 @@ async function creerCommandeBoutique(corps) {
       id: vente.id, numero: vente.numero, suiviKey: vente.suiviKey, statut: vente.statut,
       gamme: vente.gamme, paiement: vente.paiement,
       totalHT: vente.totalHT, tva: vente.tva, totalTTC: vente.totalTTC,
+      sousTotalHT: vente.sousTotalHT, transportHT: vente.livraisonHT, colis: vente.colis,
+      transporteur: vente.transporteur,
       acompteTTC: Math.round(vente.totalTTC / 2), delaiJours: vente.delaiJours,
       livraisonNom: vente.livraisonNom, poidsKg: Math.round(vente.poidsTotalG / 100) / 10
     },
@@ -595,14 +599,18 @@ async function api(req, res, url) {
 
   if (chemin === '/api/health' && methode === 'GET') {
     return envoyerJSON(res, 200, {
-      ok: true, service: 'savane-nectar', version: '1.0.0',
+      ok: true, service: 'mienrassou-services', version: '1.0.0',
       horodatage: new Date().toISOString(), marque: Config.MARQUE.nom,
       devise: 'XOF', tva: Moteur.TVA_TAUX,
       minimumDetailHT: Moteur.MINIMUM_DETAIL_HT,
       minimumGrosHT: Moteur.MINIMUM_GROS_HT,
       entrepot: Config.MARQUE.entrepot,
       whatsapp: '+' + Config.MARQUE.whatsapp,
-      zones: Moteur.ZONES.map((z) => ({ id: z.id, nom: z.nom, francoHT: z.franco }))
+      logistique: Moteur.LOGISTIQUE,
+      zones: Moteur.ZONES.map((z) => ({
+        id: z.id, nom: z.nom, base: z.base, parKg: z.parKg, minimum: z.minimum,
+        paquetKg: Math.round(z.paquet / 100) / 10, delaiSup: z.delaiSup, transporteur: z.transporteur
+      }))
     });
   }
 
@@ -677,7 +685,7 @@ async function api(req, res, url) {
 
     const demande = {
       id: identifiant('dem'),
-      ref: 'SN-' + new Date().getFullYear() + '-' + String(Etat.demandes.length + 1).padStart(4, '0'),
+      ref: 'MS-' + new Date().getFullYear() + '-' + String(Etat.demandes.length + 1).padStart(4, '0'),
       suiviKey: crypto.randomBytes(6).toString('hex'),
       createdAt: new Date().toISOString(),
       type: types.indexOf(corps.type) >= 0 ? corps.type : 'devis',
@@ -730,7 +738,11 @@ async function api(req, res, url) {
       ok: true, devise: 'XOF', tva: Moteur.TVA_TAUX,
       marque: Config.MARQUE,
       minimums: { detailHT: Moteur.MINIMUM_DETAIL_HT, grosHT: Moteur.MINIMUM_GROS_HT },
-      zones: Moteur.ZONES.map((z) => ({ id: z.id, nom: z.nom, prix: z.prix, prixGros: z.prixGros, francoHT: z.franco })),
+      logistique: Moteur.LOGISTIQUE,
+      zones: Moteur.ZONES.map((z) => ({
+        id: z.id, nom: z.nom, base: z.base, parKg: z.parKg, minimum: z.minimum,
+        paquetKg: Math.round(z.paquet / 100) / 10, delaiSup: z.delaiSup, transporteur: z.transporteur
+      })),
       produits: Variantes.PRODUITS.map((parent) => {
         const d = Variantes.decliner(Moteur, parent);
         return {
@@ -770,6 +782,9 @@ async function api(req, res, url) {
       commande: {
         numero: vente.numero, createdAt: vente.createdAt, statut: vente.statut,
         gamme: vente.gamme, paiement: vente.paiement, totalTTC: vente.totalTTC,
+        sousTotalHT: vente.sousTotalHT, transportHT: vente.livraisonHT,
+        transporteur: vente.transporteur, colis: vente.colis,
+        poidsKg: Math.round(vente.poidsTotalG / 100) / 10,
         livraison: vente.livraisonNom, delaiJours: vente.delaiJours,
         lignes: vente.lignes.map((l) => ({ nom: l.nom, variante: l.variante, quantite: l.quantite, prixTTCUnitaire: l.prixTTCUnitaire }))
       }
@@ -913,7 +928,7 @@ const serveur = http.createServer((req, res) => {
   try { url = new URL(req.url, 'http://localhost'); }
   catch (_) { return erreur(res, 400, 'URL invalide.'); }
 
-  res.setHeader('X-Powered-By', 'Savane Nectar');
+  res.setHeader('X-Powered-By', 'MIENRASSOU SERVICES');
   if (url.pathname.startsWith('/api/')) {
     api(req, res, url).catch((e) => {
       console.error('[api]', e);
@@ -928,7 +943,7 @@ const serveur = http.createServer((req, res) => {
 chargerEtat();
 serveur.listen(PORT, HOST, () => {
   console.log('');
-  console.log('  SAVANE NECTAR — serveur démarré');
+  console.log('  ' + Config.MARQUE.nom + ' — serveur démarré');
   console.log('  Site public : http://localhost:' + PORT + '/');
   console.log('  Boutique    : http://localhost:' + PORT + '/boutique.html');
   console.log('  Back-office : http://localhost:' + PORT + '/admin.html');

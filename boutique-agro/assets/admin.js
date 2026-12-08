@@ -1,12 +1,12 @@
-/** Savane Nectar — back-office. Jeton stocké en sessionStorage uniquement. */
+/** MIENRASSOU SERVICES — back-office. Jeton stocké en sessionStorage uniquement. */
 (function () {
   'use strict';
 
-  var M = window.MoteurSavane;
-  var V = window.VariantesSavane;
+  var M = window.MoteurMienrassou;
+  var V = window.VariantesMienrassou;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var CLE = 'savane.admin.jeton';
+  var CLE = 'mienrassou.admin.jeton';
   var etat = { apercu: null, boutique: null };
 
   function fmt(n) {

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Générateur Shopify — Savane Nectar
+ * Générateur Shopify — MIENRASSOU SERVICES
  * ----------------------------------
  * Produit un fichier products.csv au format d’import officiel Shopify,
  * avec les colonnes de poids (Weight value (grams), Weight unit for display),
  * indispensables pour une épicerie : le port est calculé sur le poids réel.
  *
- *   URL_PUBLIQUE=https://savane-nectar.ci node boutique-agro/serveur/outils/shopify.js
+ *   URL_PUBLIQUE=https://mienrassou-services.ci node boutique-agro/serveur/outils/shopify.js
  *      → boutique-agro/serveur/exports/products.csv
  *
  *   node …/shopify.js --verifier   (SHOPIFY_SHOP + SHOPIFY_TOKEN requis)
@@ -42,10 +42,11 @@ function descriptionHtml(parent, valeurs) {
   lignes.push('<p><strong>Produit du terroir ivoirien.</strong> Traçabilité par lot, analyse de laboratoire en option, ' +
     'étiquetage à votre marque possible pour les professionnels.</p>');
   lignes.push('<p><strong>Livraison :</strong> expédition depuis notre entrepôt de Boundiali (nord de la Côte d’Ivoire). ' +
-    'Boundiali sous 24 h, Nord ivoirien sous 48 h, Abidjan et sud sous 3 à 4 jours. ' +
-    'Franco de port dès 25 000 F HT au détail sur Boundiali.</p>');
+    'Boundiali livré par nos soins sous 24 h, Nord ivoirien sous 48 h par UTB/STC, ' +
+    'Abidjan et sud sous 3 à 4 jours via nos transporteurs partenaires. ' +
+    'Frais de transport à la charge du client, calculés au poids réel.</p>');
   lignes.push('<p><strong>Commande en gros :</strong> minimum ' + Moteur.formaterFCFA(Moteur.MINIMUM_GROS_HT) +
-    ' HT. Devis instantané : <a href="' + (URL_PUBLIQUE || '') + '/#devis">configurateur Savane Nectar</a>.</p>');
+    ' HT. Devis instantané : <a href="' + (URL_PUBLIQUE || '') + '/#devis">configurateur MIENRASSOU SERVICES</a>.</p>');
   return lignes.join('\n');
 }
 
@@ -118,7 +119,7 @@ function construireLignes() {
         index === 0 ? image : '',
         index === 0 ? '1' : '',
         index === 0 ? collection : '',
-        index === 0 ? parent.titre + ' — Savane Nectar, Boundiali' : '',
+        index === 0 ? parent.titre + ' — MIENRASSOU SERVICES, Boundiali' : '',
         index === 0 ? (Moteur.produitParId(parent.conditions[0]) || {}).resume.slice(0, 155) : ''
       ];
       lignes.push(ligne.map(echapperCSV));
