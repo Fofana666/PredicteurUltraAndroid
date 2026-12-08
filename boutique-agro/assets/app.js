@@ -423,18 +423,33 @@
     var select = $('#zone-livraison');
     if (!select) return;
     select.innerHTML = M.ZONES.map(function (z) {
-      return '<option value="' + z.id + '">' + echapper(z.nom) +
-        (z.parKg ? ' — ' + fmt(z.base) + ' + ' + fmt(z.parKg) + '/kg' : ' — gratuit') + '</option>';
+      var tarif;
+      if (z.mode === 'aucun') tarif = ' — gratuit';
+      else if (z.mode === 'valeur') tarif = ' — ' + fmt(z.minimum) + ' à ' + fmt(z.tranches[z.tranches.length - 1][1]) + ' selon la marchandise';
+      else tarif = ' — ' + fmt(z.base) + ' + ' + fmt(z.parKg) + '/kg';
+      return '<option value="' + z.id + '">' + echapper(z.nom) + tarif + '</option>';
     }).join('');
     select.value = 'boundiali';
     var aide = $('#aide-livraison');
     var maj = function () {
       var z = M.zoneParId(select.value);
-      aide.textContent = (z.delaiSup ? 'Délai de route : +' + z.delaiSup + ' jour(s). ' : '') +
-        (z.parKg
-          ? 'Transport au poids réel : ' + fmt(z.base) + ' de prise en charge + ' + fmt(z.parKg) + '/kg. ' +
-            'Frais à votre charge, payés au transporteur. Partenaire : ' + z.transporteur + '.'
-          : 'Retrait gratuit à l’entrepôt de Boundiali.');
+      var texte = (z.delaiSup ? 'Délai de route : +' + z.delaiSup + ' jour(s). ' : '');
+      if (z.mode === 'aucun') texte += 'Retrait gratuit à l’entrepôt de Boundiali.';
+      else if (z.mode === 'valeur') {
+        var precedent = 0;
+        texte += 'Transport selon la valeur de la marchandise : ' +
+          z.tranches.map(function (t) {
+            var libelle = t[0] === Infinity
+              ? '+' + fmtN(precedent) + ' → ' + fmt(t[1])
+              : '≤ ' + fmtN(t[0]) + ' → ' + fmt(t[1]);
+            if (t[0] !== Infinity) precedent = t[0];
+            return libelle;
+          }).join(' · ') + '. Frais à votre charge. Partenaire : ' + z.transporteur + '.';
+      } else {
+        texte += 'Transport au poids réel : ' + fmt(z.base) + ' de prise en charge + ' + fmt(z.parKg) + '/kg. ' +
+          'Frais à votre charge. Partenaire : ' + z.transporteur + '.';
+      }
+      aide.textContent = texte;
       recalculer();
     };
     select.addEventListener('change', maj);

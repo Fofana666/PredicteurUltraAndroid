@@ -72,7 +72,11 @@ function estAdmin(req) {
 // ---------------------------------------------------------------------------
 
 function etatVide() {
-  return { version: 1, compteurDevis: 0, devis: [], demandes: [], ventes: [], fournisseurs: [], stock: {}, journal: [] };
+  return {
+    version: 1, compteurDevis: 0, devis: [], demandes: [], ventes: [], fournisseurs: [],
+    stock: Object.assign({}, Moteur.STOCK_INITIAL),
+    journal: []
+  };
 }
 
 let Etat = etatVide();
@@ -160,6 +164,9 @@ function chargerEtat() {
       if (!Array.isArray(Etat[cle])) Etat[cle] = [];
     });
     if (!Etat.stock || typeof Etat.stock !== 'object') Etat.stock = {};
+    Object.keys(Moteur.STOCK_INITIAL).forEach((cle) => {
+      if (Etat.stock[cle] == null) Etat.stock[cle] = Moteur.STOCK_INITIAL[cle];
+    });
   } catch (_) {
     Etat = etatVide();
     if (process.env.SEED_DEMO === '1') seedDemo();
@@ -401,12 +408,22 @@ async function creerCommandeBoutique(corps) {
   }
   if (erreurs.length) return { ok: false, erreurs };
 
+  // Disponibilité réelle : le stock est tenu en kg / litres à l’entrepôt.
+  for (const ligne of lignes) {
+    const dispo = Moteur.unitesDisponibles(ligne.conditionnement, Etat.stock);
+    if (dispo !== Infinity && ligne.quantite > dispo) {
+      erreurs.push(ligne.nom + ' : il ne reste que ' + dispo + ' unité(s) en stock' +
+        (dispo === 0 ? ' — réapprovisionnement en cours.' : '. Réduisez la quantité ou contactez-nous.'));
+    }
+  }
+  if (erreurs.length) return { ok: false, erreurs };
+
   const gamme = lignes.some((l) => l.gamme === 'gros') ? 'gros' : 'detail';
   const zone = Moteur.zoneParId(corps.livraison);
   const sousTotalHT = lignes.reduce((s, l) => s + l.totalHT, 0);
-  // Transport facturé au poids réel, à la charge du client (jamais offert).
+  // Transport : au poids à Boundiali/Nord, selon la valeur marchande ailleurs.
   const poidsExpedition = lignes.reduce((s, l) => s + Moteur.poidsDe(l.conditionnement) * l.quantite, 0);
-  const transport = Moteur.calculerTransport(zone.id, poidsExpedition);
+  const transport = Moteur.calculerTransport(zone.id, poidsExpedition, sousTotalHT);
   const livraisonHT = transport.transportHT;
 
   const minimum = gamme === 'gros' ? Moteur.MINIMUM_GROS_HT : Moteur.MINIMUM_DETAIL_HT;
@@ -478,6 +495,19 @@ async function creerCommandeBoutique(corps) {
   }
 
   Etat.ventes.push(vente);
+  // Déstockage en unité de base (kg / litres), coffrets compris.
+  lignes.forEach((l) => {
+    if (Moteur.CONTENU_COFFRET[l.conditionnement]) {
+      const contenu = Moteur.CONTENU_COFFRET[l.conditionnement];
+      Object.keys(contenu).forEach((base) => {
+        Etat.stock[base] = Math.max(0, Math.round((Etat.stock[base] - contenu[base] * l.quantite) * 1000) / 1000);
+      });
+      return;
+    }
+    const base = Moteur.produitBaseDe(l.conditionnement);
+    if (!base || Etat.stock[base] == null) return;
+    Etat.stock[base] = Math.max(0, Math.round((Etat.stock[base] - Moteur.quantiteBaseDe(l.conditionnement) * l.quantite) * 1000) / 1000);
+  });
   Etat.journal.push({ le: vente.createdAt, action: 'vente.creee', cible: vente.numero, totalTTC, gamme });
   sauvegarderEtat();
 
@@ -588,7 +618,10 @@ function produitPublic(p) {
     partKg: p.mode === 'poids' || p.mode === 'volume',
     unite: p.mode === 'poids' ? 'kg' : (p.mode === 'volume' ? 'litre' : (p.unit || 'unité')),
     paliers: p.paliers, delaiJours: p.delaiJours, options: Moteur.optionsPourGamme(p),
-    exemple: p.exemple, populaire: !!p.populaire, stock: p.stock !== false
+    exemple: p.exemple, populaire: !!p.populaire,
+    stock: p.stock !== false,
+    unitesDisponibles: Moteur.unitesDisponibles(p.id, Etat.stock),
+    disponible: Moteur.unitesDisponibles(p.id, Etat.stock) > 0
   };
 }
 
@@ -621,6 +654,7 @@ async function api(req, res, url) {
       zones: Moteur.ZONES,
       options: Moteur.OPTIONS,
       produits: Moteur.CATALOGUE.map(produitPublic),
+      stockBase: Etat.stock,
       familles: ['Karité', 'Miel', 'Mil', 'Soumbara', 'Coffrets']
     });
   }
@@ -748,7 +782,11 @@ async function api(req, res, url) {
         return {
           id: parent.id, titre: parent.titre, famille: parent.famille,
           handle: parent.handle, image: parent.image,
-          option: d.option, variantes: d.valeurs
+          option: d.option,
+          variantes: d.valeurs.map((v) => Object.assign({}, v, {
+            unitesDisponibles: Moteur.unitesDisponibles(v.conditionnement, Etat.stock),
+            disponible: Moteur.unitesDisponibles(v.conditionnement, Etat.stock) > 0
+          }))
         };
       }),
       shopify: {
@@ -870,10 +908,14 @@ async function api(req, res, url) {
       const produit = Moteur.produitParId(corps.produit);
       if (!produit) return erreur(res, 422, 'Conditionnement inconnu.');
       const quantite = Math.max(0, Math.round(Number(corps.quantite) || 0));
-      Etat.stock[produit.id] = { quantite, majLe: new Date().toISOString() };
-      Etat.journal.push({ le: Etat.stock[produit.id].majLe, action: 'stock.maj', cible: produit.id, quantite });
+      // On tient le stock en unité de base : l’admin saisit des kg / litres.
+      const base = Moteur.produitBaseDe(produit.id);
+      if (!base) return erreur(res, 422, 'Ce conditionnement n’est pas suivi en stock.');
+      Etat.stock[base] = quantite;
+      const majLe = new Date().toISOString();
+      Etat.journal.push({ le: majLe, action: 'stock.maj', cible: base, quantite });
       sauvegarderEtat();
-      return envoyerJSON(res, 200, { ok: true, stock: Etat.stock[produit.id] });
+      return envoyerJSON(res, 200, { ok: true, stock: { base, quantite, majLe } });
     }
 
     if (chemin === '/api/admin/prune' && methode === 'POST') {

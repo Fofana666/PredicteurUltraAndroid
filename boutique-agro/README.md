@@ -78,13 +78,15 @@ boutique-agro/
 | TVA | 18 % ajoutée aux prix HT |
 | Minimum au détail | 5 000 F HT de marchandises |
 | Minimum en gros | 85 000 F HT de marchandises |
-| Transport | au poids réel : base + prix/kg, avec plancher et fractionnement en colis |
-| — Boundiali (livré par nous) | 500 F + 100 F/kg · plancher 1 000 F |
-| — Nord (UTB, STC, Nour) | 1 500 F + 100 F/kg · plancher 2 500 F |
-| — Abidjan et sud (La Poste CI) | 2 500 F + 150 F/kg · plancher 4 000 F |
-| — Autres régions | 3 000 F + 150 F/kg · plancher 4 500 F |
+| Transport local (Boundiali) | **au poids** : 500 F + 100 F/kg · plancher 1 000 F |
+| Transport Nord (UTB, STC, Nour) | **au poids** : 1 500 F + 100 F/kg · plancher 2 500 F |
+| Transport Abidjan et sud | **selon la valeur marchande** : 3 000 / 5 000 / 8 000 / 11 000 / 15 000 F |
+| Transport autres régions | **selon la valeur marchande** : 4 000 / 6 500 / 10 000 / 14 000 / 18 000 F |
+| Tranches Abidjan (HT marchandise) | ≤ 50 000 → 3 000 · ≤ 100 000 → 5 000 · ≤ 200 000 → 8 000 · ≤ 300 000 → 11 000 · + → 15 000 |
 | Franco de port | **aucun** — seul le retrait à l’entrepôt est gratuit |
 | Poids maximum par colis | 30 kg Boundiali/Nord · 25 kg Abidjan/autres (au-delà : colis multiples) |
+| Stock initial | **1 000 kg / litres par produit** (karité, miel, mil, soumbara) |
+| Tenue du stock | en unité de base (kg/L), convertie par conditionnement ; coffrets décomptés sur leurs composants |
 | Paliers de remise | 0 → 15 % selon le volume, par conditionnement |
 | Options | analyse 25 000, carton 1 200/unité, étiquetage 35 000, échantillons 8 000, palette 15 000, traçabilité 10 000 |
 | Acompte | 50 % à la confirmation, solde à la livraison |

@@ -222,7 +222,11 @@ test('pages agro : le back-office refuse un mauvais jeton et accepte le bon', { 
   assert.ok(doc.getElementById('verrou').classList.contains('masque'), 'verrou retiré');
   assert.equal(doc.querySelectorAll('#kpis .kpi').length, 8);
   assert.ok(doc.querySelectorAll('#table-fournisseurs tbody tr').length >= 4);
-  assert.ok(doc.querySelectorAll('#table-stock tbody tr').length === 20);
+  // Synthèse (4 produits en kg/L) + détail (20 conditionnements) + en-tête de section
+  const lignesStock = doc.querySelectorAll('#table-stock tbody tr');
+  assert.ok(lignesStock.length >= 24, 'stock affiché en kg/L et par conditionnement');
+  const texteStock = doc.getElementById('table-stock').textContent;
+  assert.ok(/Beurre de karité/.test(texteStock) && /1\s?000\s?kg/.test(texteStock), 'stock réel en kg');
 
   // Changement de statut d’une demande
   const select = doc.querySelector('[data-statut-demande]');

@@ -277,27 +277,60 @@ test('moteur agro : le transport est facturé au poids réel, jamais offert', ()
   assert.equal(grosse.francoDePort, false);
 });
 
-test('moteur agro : plus c’est loin, plus le transport coûte cher', () => {
+test('moteur agro : le transport Abidjan suit la valeur de la marchandise', () => {
+  // Barème constaté : 3 000 F pour un petit envoi, 15 000 F au-delà de 300 000 F
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 20000).transportHT, 3000);
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 50000).transportHT, 3000);
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 50001).transportHT, 5000);
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 120000).transportHT, 8000);
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 250000).transportHT, 11000);
+  assert.equal(Moteur.calculerTransport('abidjan', 5000, 400000).transportHT, 15000);
+  // Le plafond ne dépasse jamais 15 000 F, même sur une palette entière
+  assert.equal(Moteur.calculerTransport('abidjan', 900000, 3000000).transportHT, 15000);
+  Moteur.ZONES.filter((z) => z.mode === 'valeur').forEach((z) => {
+    assert.ok(Moteur.calculerTransport(z.id, 1000, 1000).transportHT >= z.minimum, z.id);
+    assert.ok(Moteur.calculerTransport(z.id, 1000, 10 ** 9).transportHT <= 20000, z.id);
+  });
+});
+
+test('moteur agro : Boundiali et le Nord restent facturés au poids', () => {
   const poids = 10000; // 10 kg
   const b = Moteur.calculerTransport('boundiali', poids).transportHT;
   const n = Moteur.calculerTransport('nord', poids).transportHT;
-  const a = Moteur.calculerTransport('abidjan', poids).transportHT;
-  const i = Moteur.calculerTransport('interieur', poids).transportHT;
-  assert.ok(b < n && n < a && a < i, [b, n, a, i].join(' → '));
-  // Planchers respectés
-  assert.ok(Moteur.calculerTransport('abidjan', 500).transportHT >= 4000);
+  assert.ok(b < n, b + ' < ' + n);
+  assert.equal(b, 1500);  // 500 + 10 × 100
+  assert.equal(n, 2500);  // 1 500 + 10 × 100
+  // Le Nord ne dépend pas de la valeur de la marchandise
+  assert.equal(Moteur.calculerTransport('nord', poids, 1000).transportHT,
+               Moteur.calculerTransport('nord', poids, 900000).transportHT);
 });
 
 test('moteur agro : un colis trop lourd est divisé en plusieurs colis', () => {
-  // Un bidon de 25 L = 27,5 kg avec l’emballage, au-delà du maximum de 25 kg par colis vers Abidjan
-  const t = Moteur.calculerTransport('abidjan', Moteur.poidsDe('miel-25l'));
-  assert.equal(t.colis, 2);
-  assert.equal(t.transportHT, 2 * 2500 + Math.round(27.5 * 150));
-  assert.match(t.detail, /2 colis/);
-
-  // Un sac de 50 kg de mil depuis Boundiali
-  const sac = Moteur.calculerTransport('boundiali', Moteur.poidsDe('mil-sac-50kg'));
+  const sac = Moteur.calculerTransport('nord', Moteur.poidsDe('mil-sac-50kg'));
   assert.equal(sac.colis, 2, 'un sac de 50,5 kg ne voyage pas en un seul colis');
+  assert.equal(sac.transportHT, 2 * 1500 + Math.round(50.5 * 100));
+});
+
+test('stock agro : 1 000 kg par produit, convertis en conditionnements', () => {
+  const stock = Moteur.STOCK_INITIAL;
+  assert.equal(stock.karite, 1000);
+  assert.equal(stock.miel, 1000);
+  assert.equal(Moteur.unitesDisponibles('karite-brut-500g', stock), 2000);
+  assert.equal(Moteur.unitesDisponibles('karite-sac-25kg', stock), 40);
+  assert.equal(Moteur.unitesDisponibles('miel-25l', stock), 40);
+  assert.equal(Moteur.unitesDisponibles('mil-sac-50kg', stock), 20);
+  assert.equal(Moteur.unitesDisponibles('soumbara-100g', stock), 10000);
+});
+
+test('stock agro : une vente de karité réduit aussi les coffrets', () => {
+  const stock = Object.assign({}, Moteur.STOCK_INITIAL, { karite: 800 });
+  assert.equal(Moteur.unitesDisponibles('karite-sac-25kg', stock), 32);
+  // Un coffret entreprise contient 0,5 kg de karité : 800 / 0,5 = 1 600
+  assert.equal(Moteur.unitesDisponibles('coffret-entreprise', stock), 1600);
+  // Il manque du mil : 0,6 L disponible pour 0,5 L par coffret → 1 seul
+  assert.equal(Moteur.unitesDisponibles('coffret-decouverte', { karite: 0.3, miel: 0.3, mil: 0.6, soumbara: 0.2 }), 1);
+  // Plus de karité du tout : aucun coffret vendable
+  assert.equal(Moteur.unitesDisponibles('coffret-decouverte', { karite: 0, miel: 5, mil: 5, soumbara: 5 }), 0);
 });
 
 test('api agro : un devis renvoie numéro, totaux et texte WhatsApp', async (t) => {
@@ -415,6 +448,62 @@ test('api agro : une demande B2B renvoie une référence de suivi', async (t) =>
   const suivi = await fetch(serveur.base + '/api/demandes/' + corps.demande.ref + '?k=' + corps.demande.suiviKey);
   assert.equal(suivi.status, 200);
   assert.equal((await suivi.json()).demande.ref, corps.demande.ref);
+});
+
+test('api agro : une commande au-delà du stock est refusée', async (t) => {
+  const serveur = await demarrerServeur();
+  t.after(() => arreterServeur(serveur));
+
+  // Le stock initial est de 20 sacs de 50 kg de mil. On en demande 21.
+  const reponse = await fetch(serveur.base + '/api/commandes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      paiement: 'virement', livraison: 'nord',
+      client: { nom: 'Grossiste Sahel', telephone: '0789212795', ville: 'Korhogo' },
+      lignes: [{ conditionnement: 'mil-sac-50kg', quantite: 21 }],
+      consentement: true
+    })
+  });
+  assert.equal(reponse.status, 422);
+  const corps = await reponse.json();
+  assert.ok(/ne reste que 20 unité/i.test(corps.erreurs.join(' ')), corps.erreurs.join(' '));
+
+  // Le catalogue expose bien le stock réel et la disponibilité
+  const catalogue = await (await fetch(serveur.base + '/api/catalogue')).json();
+  const sac = catalogue.produits.find((p) => p.id === 'mil-sac-50kg');
+  assert.equal(sac.unitesDisponibles, 20);
+  assert.equal(sac.disponible, true);
+  assert.equal(catalogue.stockBase.mil, 1000);
+});
+
+test('api agro : une vente déduit le stock et les coffrets suivent', async (t) => {
+  const serveur = await demarrerServeur();
+  t.after(() => arreterServeur(serveur));
+
+  const avant = await (await fetch(serveur.base + '/api/catalogue')).json();
+  assert.equal(avant.stockBase.karite, 1000);
+
+  // 4 sacs de 25 kg = 100 kg de karité
+  const commande = await fetch(serveur.base + '/api/commandes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      paiement: 'virement', livraison: 'retrait',
+      client: { nom: 'Salon Éclat', telephone: '0789212794', ville: 'Boundiali' },
+      lignes: [{ conditionnement: 'karite-sac-25kg', quantite: 4 }],
+      consentement: true
+    })
+  });
+  assert.equal(commande.status, 201);
+
+  const apres = await (await fetch(serveur.base + '/api/catalogue')).json();
+  assert.equal(apres.stockBase.karite, 900, '100 kg de karité déduits');
+  const sac = apres.produits.find((p) => p.id === 'karite-sac-25kg');
+  assert.equal(sac.unitesDisponibles, 36);
+  // Un coffret entreprise consomme 0,5 kg de karité : 900 / 0,5 = 1 800
+  const coffret = apres.produits.find((p) => p.id === 'coffret-entreprise');
+  assert.equal(coffret.unitesDisponibles, 1800);
 });
 
 test('api agro : le back-office exige le jeton', async (t) => {

@@ -26,59 +26,82 @@
   var MINIMUM_GROS_HT = 85000;      // minimum de commande en gros (HT, hors livraison)
   /**
    * LOGISTIQUE MIENRASSOU SERVICES
-   * - Boundiali et alentours : livraison assurée par l’entreprise elle-même.
-   * - Reste du pays : expédition par compagnies partenaires (UTB, STC, Nour
-   *   Transport, Diarra Transport, La Poste CI, Ivoire Fret Express).
-   * - Les frais de transport sont TOUJOURS à la charge du client, sans franco.
-   *   Ils sont facturés au poids réel : c’est ainsi que les transporteurs
-   *   facturent, donc aucun frais caché.
+   * - Boundiali et alentours : livraison assurée par l’entreprise, au poids.
+   * - Nord ivoirien : expédition par car (UTB, STC, Nour), au poids.
+   * - Abidjan, sud et autres régions : le tarif du transporteur dépend de la
+   *   VALEUR de la marchandise expédiée (3 000 à 15 000 F constatés).
+   *   On applique donc un barème par tranches de valeur marchande HT.
+   * - Les frais restent TOUJOURS à la charge du client. Aucun franco.
    */
   var LOGISTIQUE = {
     livreurLocal: 'Livraison assurée par MIENRASSOU SERVICES',
     partenaires: ['UTB', 'STC', 'Nour Transport', 'Diarra Transport', 'La Poste CI', 'Ivoire Fret Express'],
-    regleFrais: 'Frais de transport à la charge du client, facturés au poids réel.'
+    regleFrais: 'Frais de transport à la charge du client, sans franco de port.',
+    calcul: 'Boundiali et Nord : au poids réel. Abidjan et régions : selon la valeur de la marchandise.'
   };
 
   /**
-   * Zones de livraison.
-   *   `base`    : prise en charge forfaitaire (FCFA HT), 0 si retrait
-   *   `parKg`   : prix au kilo (FCFA HT) appliqué au poids total du colis
-   *   `minimum` : plancher de facturation du transport (FCFA HT)
-   *   `paquet`  : poids maximum d’un colis individuel (g) — au-delà, on divise
-   *   `delaiSup`: jours de route supplémentaires annoncés
-   * Seuils calés sur les tarifs partenaires ivoiriens 2026 :
-   *   courrier UTB ≈ 1 500 F/colis, La Poste CI ≈ 3 300 F/kg,
-   *   car Abidjan–Korhogo 9 000–13 000 F, AIR FRET domestique 10 000 F/5 kg.
+   * Zones de livraison. Deux logiques de facturation :
+   *   - au poids     : `base` (prise en charge) + `parKg` × poids, plancher `minimum`
+   *   - à la valeur  : `tranches` = [[valeurMarchandiseHTMax, prixTransportHT], …]
+   * `paquet` = poids maximum par colis (g) ; au-delà, plusieurs colis.
+   * `delaiSup` = jours de route en plus du délai de préparation.
+   * Barème Abidjan calé sur le constat terrain : 3 000 F pour un petit envoi,
+   * jusqu’à 15 000 F au-delà de 300 000 F de marchandise.
    */
   var ZONES = [
     {
       id: 'retrait',
       nom: 'Retrait à l’entrepôt — Boundiali (gratuit)',
-      base: 0, parKg: 0, minimum: 0, paquet: 30000, delaiSup: 0,
+      mode: 'aucun',
+      base: 0, parKg: 0, minimum: 0, tranches: null,
+      paquet: 30000, delaiSup: 0,
       transporteur: 'Retrait sur place'
     },
     {
       id: 'boundiali',
       nom: 'Boundiali ville et alentours (≤ 25 km) — livré par nous',
-      base: 500, parKg: 100, minimum: 1000, paquet: 30000, delaiSup: 0,
+      mode: 'poids',
+      base: 500, parKg: 100, minimum: 1000, tranches: null,
+      paquet: 30000, delaiSup: 0,
       transporteur: 'MIENRASSOU SERVICES (livraison directe)'
     },
     {
       id: 'nord',
       nom: 'Nord ivoirien — Korhogo, Ferkessédougou, Odienné, Séguéla, Katiola, Tengréla…',
-      base: 1500, parKg: 100, minimum: 2500, paquet: 30000, delaiSup: 1,
+      mode: 'poids',
+      base: 1500, parKg: 100, minimum: 2500, tranches: null,
+      paquet: 30000, delaiSup: 1,
       transporteur: 'UTB · STC · Nour Transport'
     },
     {
       id: 'abidjan',
       nom: 'Abidjan et sud forestier — Yamoussoukro, Bouaké, Abidjan…',
-      base: 2500, parKg: 150, minimum: 4000, paquet: 25000, delaiSup: 2,
+      mode: 'valeur',
+      base: 0, parKg: 0, minimum: 3000,
+      tranches: [
+        [50000, 3000],
+        [100000, 5000],
+        [200000, 8000],
+        [300000, 11000],
+        [Infinity, 15000]
+      ],
+      paquet: 25000, delaiSup: 2,
       transporteur: 'UTB · STC · La Poste CI'
     },
     {
       id: 'interieur',
       nom: 'Autres régions — San-Pédro, Man, Bondoukou…',
-      base: 3000, parKg: 150, minimum: 4500, paquet: 25000, delaiSup: 3,
+      mode: 'valeur',
+      base: 0, parKg: 0, minimum: 4000,
+      tranches: [
+        [50000, 4000],
+        [100000, 6500],
+        [200000, 10000],
+        [300000, 14000],
+        [Infinity, 18000]
+      ],
+      paquet: 25000, delaiSup: 3,
       transporteur: 'UTB · La Poste CI · Diarra Transport'
     }
   ];
@@ -94,18 +117,50 @@
   };
 
   /**
-   * Frais de transport : au kilo, avec plancher, jamais offerts.
-   * `poidsG` = poids total du panier en grammes. Un envoi trop lourd pour un
-   * seul colis est divisé en plusieurs colis (base facturée par colis).
+   * Frais de transport.
+   *   zoneId    : identifiant de la zone
+   *   poidsG    : poids total du panier en grammes (emballage compris)
+   *   valeurHT  : valeur marchandise HT du panier (pour les zones au barème)
+   * Un envoi trop lourd pour un seul colis est divisé en plusieurs colis.
    */
-  function calculerTransport(zoneId, poidsG) {
+  function calculerTransport(zoneId, poidsG, valeurHT) {
     var zone = zoneParId(zoneId);
     var poids = Math.max(0, Math.round(Number(poidsG) || 0));
-    if (!zone.base && !zone.parKg) {
-      return { transportHT: 0, zone: zone, poidsKg: Math.round(poids / 100) / 10, colis: 0, detail: 'Retrait gratuit' };
-    }
-    if (poids <= 0) poids = 1000; // garde-fou : un panier vide ne paie pas 0
+    var valeur = Math.max(0, Math.round(Number(valeurHT) || 0));
     var kg = Math.round(poids / 100) / 10;
+
+    if (zone.mode === 'aucun') {
+      return {
+        transportHT: 0, zone: zone, poidsKg: kg, colis: 0,
+        detail: 'Retrait gratuit à l’entrepôt', mode: 'aucun', tranche: null
+      };
+    }
+
+    if (zone.mode === 'valeur') {
+      var tranche = null;
+      for (var i = 0; i < zone.tranches.length; i++) {
+        if (valeur <= zone.tranches[i][0]) { tranche = zone.tranches[i]; break; }
+      }
+      if (!tranche) tranche = zone.tranches[zone.tranches.length - 1];
+      var colisValeur = (zone.paquet && poids > zone.paquet) ? Math.ceil(poids / zone.paquet) : 1;
+      var transportValeur = Math.max(zone.minimum, tranche[1]);
+      var borne = tranche[0] === Infinity ? 'plus de ' + formaterFCFA(zone.tranches[zone.tranches.length - 2][0])
+        : 'jusqu’à ' + formaterFCFA(tranche[0]) + ' de marchandise';
+      return {
+        transportHT: transportValeur,
+        zone: zone,
+        poidsKg: kg,
+        colis: colisValeur,
+        detail: 'Marchandise ' + borne + ' → ' + formaterFCFA(transportValeur) + ' de transport',
+        transporteur: zone.transporteur,
+        mode: 'valeur',
+        tranche: tranche[0] === Infinity ? null : tranche[0]
+      };
+    }
+
+    // Mode poids (Boundiali et Nord)
+    if (poids <= 0) poids = 1000; // garde-fou : un panier vide ne paie pas 0
+    kg = Math.round(poids / 100) / 10;
     var colis = Math.max(1, Math.ceil(poids / zone.paquet));
     var poidsParColis = kg / colis;
     var transportHT = colis * zone.base + Math.round(kg * zone.parKg);
@@ -120,8 +175,86 @@
       poidsKg: kg,
       colis: colis,
       detail: detail,
-      transporteur: zone.transporteur
+      transporteur: zone.transporteur,
+      mode: 'poids',
+      tranche: null
     };
+  }
+
+  /**
+   * STOCK RÉEL À L’ENTREPÔT DE BOUNDIALI
+   * Plus de 1 000 kg de chaque produit au démarrage. Le stock maître est tenu
+   * en unité de base (kg pour les solides, litre pour le miel), puis converti
+   * en nombre de conditionnements vendables. Les coffrets se décomptent sur
+   * les produits qu’ils contiennent.
+   */
+  var STOCK_INITIAL_KG = 1000;
+
+  var STOCK_INITIAL = {
+    'karite': STOCK_INITIAL_KG,
+    'miel': STOCK_INITIAL_KG,
+    'mil': STOCK_INITIAL_KG,
+    'soumbara': STOCK_INITIAL_KG
+  };
+
+  /** Contenu d’un coffret, en kg / litres de produits de base. */
+  var CONTENU_COFFRET = {
+    'coffret-decouverte': { karite: 0.25, miel: 0.25, mil: 0.5, soumbara: 0.1 },
+    'coffret-entreprise': { karite: 0.5, miel: 0.5, mil: 0.5, soumbara: 0.2 }
+  };
+
+  /** Quantité de base (kg ou L) consommée par une unité vendue. */
+  function quantiteBaseDe(conditionnement) {
+    var p = produitParId(conditionnement);
+    if (!p) return 0;
+    if (p.mode === 'poids' || p.mode === 'volume') return p.cond / 1000;
+    if (CONTENU_COFFRET[conditionnement]) {
+      var total = 0;
+      var contenu = CONTENU_COFFRET[conditionnement];
+      Object.keys(contenu).forEach(function (base) { total += contenu[base]; });
+      return total;
+    }
+    return 1;
+  }
+
+  /**
+   * Clé de stock d’un conditionnement (karite, miel, mil, soumbara).
+   * On ne devine pas depuis le libellé : le karité s’appelle « Beurre de
+   * karité » et le mil « Mil » ou « Farine de mil » → correspondance explicite.
+   */
+  function produitBaseDe(conditionnement) {
+    var p = produitParId(conditionnement);
+    if (!p) return null;
+    var famille = String(p.famille || '').toLowerCase();
+    if (famille === 'karité' || famille === 'karite') return 'karite';
+    if (famille === 'miel') return 'miel';
+    if (famille === 'mil') return 'mil';
+    if (famille === 'soumbara') return 'soumbara';
+    if (famille === 'coffrets') return 'coffret';
+    return null;
+  }
+
+  /**
+   * Nombre d’unités encore vendables pour un conditionnement, d’après le stock
+   * en unité de base. `stockBase` = { karite: kg, miel: L, mil: kg, … }.
+   * Retourne Infinity si le produit n’est pas suivi.
+   */
+  function unitesDisponibles(conditionnement, stockBase) {
+    var p = produitParId(conditionnement);
+    if (!p) return 0;
+    var base = produitBaseDe(conditionnement);
+    if (CONTENU_COFFRET[conditionnement]) {
+      // Un coffret n’est disponible que si tous ses composants le sont.
+      var minimum = Infinity;
+      var contenu = CONTENU_COFFRET[conditionnement];
+      Object.keys(contenu).forEach(function (k) {
+        var dispo = (stockBase[k] == null ? 0 : stockBase[k]) / contenu[k];
+        if (dispo < minimum) minimum = dispo;
+      });
+      return minimum === Infinity ? 0 : Math.floor(minimum);
+    }
+    if (stockBase[base] == null) return Infinity; // produit non suivi : pas de blocage
+    return Math.floor(stockBase[base] / quantiteBaseDe(conditionnement));
   }
 
   /** Poids d’expédition emballage compris d’un conditionnement (g). */
@@ -709,10 +842,12 @@
       var q = Math.max(1, Math.floor(Number(brute.quantite) || 1));
       poidsG += poidsDe(p.id) * q;
     });
-    var transport = calculerTransport(zone.id, poidsG);
+    var sousTotalHT = fabricationHT + optionsHT;
+    // Le transport Abidjan / régions dépend de la valeur de la marchandise :
+    // on calcule donc le transport APRÈS le sous-total HT.
+    var transport = calculerTransport(zone.id, poidsG, sousTotalHT);
     var livraisonHT = transport.transportHT;
 
-    var sousTotalHT = fabricationHT + optionsHT;
     if (gros && sousTotalHT < MINIMUM_GROS_HT) {
       return {
         ok: false,
@@ -748,7 +883,9 @@
         poidsKg: transport.poidsKg,
         colis: transport.colis,
         detail: transport.detail,
-        transporteur: transport.transporteur,
+        transporteur: transport.transporteur || zone.transporteur,
+        mode: transport.mode,
+        tranche: transport.tranche,
         regle: LOGISTIQUE.regleFrais
       },
       delaiJours: delaiJours,
@@ -801,6 +938,11 @@
     EMBALLAGE: EMBALLAGE,
     poidsDe: poidsDe,
     calculerTransport: calculerTransport,
+    STOCK_INITIAL: STOCK_INITIAL,
+    CONTENU_COFFRET: CONTENU_COFFRET,
+    quantiteBaseDe: quantiteBaseDe,
+    produitBaseDe: produitBaseDe,
+    unitesDisponibles: unitesDisponibles,
     CATALOGUE: CATALOGUE,
     OPTIONS: OPTIONS,
     produitParId: produitParId,

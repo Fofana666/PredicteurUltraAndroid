@@ -27,7 +27,7 @@
     var poidsG = panier.reduce(function (s, l) {
       return s + M.poidsDe(l.conditionnement) * l.quantite;
     }, 0);
-    var transport = M.calculerTransport(zone().id, poidsG);
+    var transport = M.calculerTransport(zone().id, poidsG, sousTotalHT);
     var livraisonHT = transport.transportHT;
     var totalHT = sousTotalHT + livraisonHT;
     var tva = Math.round(totalHT * M.TVA_TAUX);
@@ -65,6 +65,7 @@
       '<div class="recap__ligne"><span>Transport (' + t.poidsKg + ' kg' + (t.colis > 1 ? ', ' + t.colis + ' colis' : '') + ')</span><span>' +
         (t.livraisonHT ? fmt(t.livraisonHT) : 'Gratuit') + '</span></div>' +
       '<div class="recap__info">' + echapper(t.transport.transporteur || '') + ' — à la charge du client, payé au transporteur.</div>' +
+      (t.transport.mode === 'valeur' ? '<div class="recap__info">Barème selon la valeur de la marchandise.</div>' : '') +
       '<div class="recap__ligne"><span>TVA 18 %</span><span>' + fmt(t.tva) + '</span></div>' +
       '<div class="recap__ligne recap__ligne--total"><span>Total TTC</span><span>' + fmt(t.totalTTC) + '</span></div>' +
       '<div class="recap__ligne"><span>Acompte (50 %)</span><span>' + fmt(t.acompte) + '</span></div>' +
@@ -130,8 +131,11 @@
 
     var select = $('#c-zone');
     select.innerHTML = M.ZONES.map(function (z) {
-      return '<option value="' + z.id + '">' + echapper(z.nom) +
-        (z.parKg ? ' — ' + fmt(z.base) + ' + ' + fmt(z.parKg) + '/kg' : ' — gratuit') + '</option>';
+      var tarif;
+      if (z.mode === 'aucun') tarif = ' — gratuit';
+      else if (z.mode === 'valeur') tarif = ' — ' + fmt(z.minimum) + ' à ' + fmt(z.tranches[z.tranches.length - 1][1]) + ' selon la marchandise';
+      else tarif = ' — ' + fmt(z.base) + ' + ' + fmt(z.parKg) + '/kg';
+      return '<option value="' + z.id + '">' + echapper(z.nom) + tarif + '</option>';
     }).join('');
     select.value = 'boundiali';
     select.addEventListener('change', rendre);
