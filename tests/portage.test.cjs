@@ -35,7 +35,11 @@ test('« pas encore vues » : compteurs, case à cocher et filtre des sujets dé
  const {w,errors}=await setup(t);
  assert.equal(w.eval('typeof window.riNouvCompter'),'function','compteur global défini');
  assert.ok(w.eval('startSujet.toString()').includes('__riNouv'),'sujet tout vu intercepté');
- assert.ok(w.eval('startFil.toString()').includes('__riNouv'),'filtre « pas encore vues » branché sur startFil');
+ // startFil porte maintenant un habillage de plus (plan standard) : on vérifie l'effet, pas le texte de la fonction.
+ const nouv=w.eval(`(()=>{const mid=MAT.find(m=>(sujets(m.id)[0]||[]).filter(id=>QI[id]&&!isNC(QI[id])).length>3).id,L=sujets(mid)[0].filter(id=>!isNC(QI[id]));
+  S.sujNew=true;S.qs[L[0]]={ok:1,n:1,t:Date.now()};window.__riNouv={mid,k:0,t:Date.now()};startFil(mid,L,'Test','suj',0);
+  const r={vue:L[0],attendu:L.length-1,ids:FILS.ids.filter(id=>!isNC(QI[id]))};S.sujNew=false;delete S.qs[L[0]];return r})()`);
+ assert.ok(!nouv.ids.includes(nouv.vue),'question déjà vue retirée');assert.equal(nouv.ids.length,nouv.attendu,'toutes les autres gardées');
  assert.ok(w.eval("Array.from(document.querySelectorAll('style')).some(s=>s.textContent.includes('.ri-nouv'))"),'styles injectés');
  assert.equal(w.eval('!!S.sujNew'),false,'filtre désactivé par défaut');
  assert.equal(errors.length,0);
