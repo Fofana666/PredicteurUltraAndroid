@@ -1,27 +1,45 @@
 {
- "v": "fm20261203d",
- "date": "2026-12-03",
+ "v": "fm20261223a",
+ "date": "2026-12-23",
  "auto": 5,
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "🧬 Nouveau : rubrique Sciences biologiques — Immunologie, cours complet et 244 QCU/QCM corrigés"
+   "t": "Agrandis le texte avec A+ dans tes sujets"
   },
   {
-   "t": "Nouveaux sujets corrigés : Santé publique · Partiel L1 Korhogo · Version D (50 questions) · Soins infirmiers · Partiel L1 · Version C (38 questions)"
+   "t": "Nouvel accueil plus court, 17 couleurs au choix"
   },
   {
-   "t": "Réponses de l'Évaluation 1AFP1203 (MIP) mises à jour avec le nouveau corrigé"
+   "t": "Le cours complet est directement dans chaque matière"
+  },
+  {
+   "t": "Bouton « Mettre à jour » et écran de secours en cas de souci"
+  },
+  {
+   "t": "Des milliers de réponses corrigées et expliquées"
+  },
+  {
+   "t": "🔄 Cours mis à jour : Chirurgie",
+   "m": "chir"
+  },
+  {
+   "t": "🔄 Cours mis à jour : Prépa D.E",
+   "m": "xprepade"
+  },
+  {
+   "t": "🔄 Cours mis à jour : Correction nationale",
+   "m": "xmvkq4zed"
   }
  ],
  "mats": {
   "sonu": {
    "t": "SONU — Soins obstétricaux et néonatals d’urgence",
-   "h": "0c38eb72e51b08b58d537f32eabc8daadf4b7052"
+   "h": "cbf49e16b2c99e886b5451b1731253f0fd9265c1"
   },
   "gyneco": {
    "t": "Gynéco-Obstétrique",
-   "h": "e49ee390477d595fbc7f7829294f0718a35ad112"
+   "h": "c8ab7628317dd8a68565da87b4716683544027a5"
   },
   "vih": {
    "t": "VIH & traitement ARV",
@@ -41,7 +59,7 @@
   },
   "chir": {
    "t": "Chirurgie ",
-   "h": "35cade549c5034ab5b782d93143d330c565a3b25"
+   "h": "6e52b98963afdd8a659f6c0ed15c64b759f7a3e3"
   },
   "endo": {
    "t": "Endocrinologie & Oncologie",
@@ -49,7 +67,7 @@
   },
   "xmvkq4zed": {
    "t": "CORRECTION NATIONALE DES EXAMENS BLANCS IDE/SF MAE",
-   "h": "95a121cc2d58f680ef9ae9e10c0a07853c7e5ab9"
+   "h": "cf5f5e1920ed765e54cfbf7c7e6eb5919b7dabea"
   },
   "xmvkq53re": {
    "t": "Pharmacologie",
@@ -57,15 +75,15 @@
   },
   "xmvkq580o": {
    "t": "SSR · Planification familiale",
-   "h": "9129f94eecfc57e5beef373cca0332fefb8272f4"
+   "h": "08590286bf4b6b93b797e5761e543ea3b63c2811"
   },
   "xmvkq5cba": {
    "t": "SANTE INFANTILE",
-   "h": "5417f6d4e43f6a00733fadaa2701eab07b0da154"
+   "h": "73e2424ce9b21fd7a59bc71be4a6135a80c56129"
   },
   "xmvkq5gqn": {
    "t": "Pédiatrie",
-   "h": "fc8d2cdede205f27a97dacf031d5504891071844"
+   "h": "850dd8dd086be0905ff36cd3ba6274135d979216"
   },
   "xmvkq5l1e": {
    "t": "Médecine IDE L2 — pathologies",
@@ -85,19 +103,19 @@
   },
   "xmvkq62d4": {
    "t": "Cytologie, Histologie & Myologie",
-   "h": "698b334b13aeda07ff2f4b58d3de6331cce487c7"
+   "h": "0f1ee447ae481a1725813690934cc192da1817c1"
   },
   "xmvkq66ok": {
    "t": "Santé publique",
-   "h": "411bd6acc559c310af06e746af5095fb186bfd0a"
+   "h": "b5aafc166fef327665653ee7fc0917fdb5418c48"
   },
   "xprepade": {
    "t": "Tous les sujets prépa D.E",
-   "h": "51a9644ac09ec37b3bdaa472a9b711bebffb6cd2"
+   "h": "7958f4f378df6ee8adb3a341dcde95d54478c5d1"
   },
   "xformules": {
    "t": "Réviser les formules",
-   "h": "806077a53b56c4e6454feaba55b0578ec062c8b6"
+   "h": "563b9985f5d45ae56688c708d3178cfb04ae5431"
   },
   "xmvm9jr75": {
    "t": "Ophtalmologie",
@@ -109,11 +127,11 @@
   },
   "xmedann": {
    "t": "Médecine — Annales corrigées L3 IDE",
-   "h": "da1668a3cde14d3203d0ee651fa460c299e649de"
+   "h": "f8424300b27d4430b21c3c502e3f4a21d7e47925"
   },
   "xpedexo": {
    "t": "Pédiatrie — Exercices & Corrigés",
-   "h": "405e714fab0a2c0dfb3775e8fdb55a16410948f6"
+   "h": "18ceea9fda87e794a97129417ca2ce4fff7cb727"
   },
   "xresped": {
    "t": "Résumé de Pédiatrie pour le D.E",
@@ -121,6 +139,39 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261223a",
+   "date": "2026-12-23",
+   "notes": [
+    {
+     "t": "Agrandis le texte avec A+ dans tes sujets"
+    },
+    {
+     "t": "Nouvel accueil plus court, 17 couleurs au choix"
+    },
+    {
+     "t": "Le cours complet est directement dans chaque matière"
+    },
+    {
+     "t": "Bouton « Mettre à jour » et écran de secours en cas de souci"
+    },
+    {
+     "t": "Des milliers de réponses corrigées et expliquées"
+    },
+    {
+     "t": "🔄 Cours mis à jour : Chirurgie",
+     "m": "chir"
+    },
+    {
+     "t": "🔄 Cours mis à jour : Prépa D.E",
+     "m": "xprepade"
+    },
+    {
+     "t": "🔄 Cours mis à jour : Correction nationale",
+     "m": "xmvkq4zed"
+    }
+   ]
+  },
   {
    "v": "fm20261203d",
    "date": "2026-12-03",

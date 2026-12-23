@@ -14,7 +14,7 @@ function worker(cache, fetcher = async () => new Response('nouveau')) {
     URL,Response,location:{origin:'https://example.test'},fetch:fetcher,setTimeout(){},console
   };
   vm.runInNewContext(read('sw.js'),context);
-  return {events,opened};
+  return {events,opened,context};
 }
 
 test('le navigateur reçoit un nouveau chemin de manifeste sans changer l’identité de l’application',()=>{
@@ -27,10 +27,10 @@ test('le navigateur reçoit un nouveau chemin de manifeste sans changer l’iden
 });
 
 test('le téléchargement facultatif des cours ne peut plus bloquer la mise à jour du logo',async()=>{
-  let core=[];const {events,opened}=worker({addAll:async urls=>{core=urls.map(r=>r.url);}});
+  let core=[];const {events,opened}=worker({addAll:async urls=>{core=urls.map(r=>r.url);},match:async()=>new Response(read('index.html'))});
   const waits=[];for(const handler of events.install)handler({waitUntil:p=>waits.push(p)});
   await Promise.all(waits);
-  assert.deepEqual(opened,['ri-core']);
+  assert.deepEqual(opened,['ri-core-'+JSON.parse(read('version.json')).v]);
   assert.ok(core.includes('manifest-install-v3.webmanifest'));
   assert.ok(core.includes('icons/infirmiere-192-v2.png'));
 });
@@ -59,4 +59,18 @@ test('la page de test Gmail contourne même le cache du portail déjà installé
  assert.match(html,/src="\.\.\/test-connexion\/auth-config.js"/);
  assert.ok(!html.includes('engine.js'));
  assert.ok(!html.includes('id="splash"'));
+});
+
+test('une page d’une autre version n’est jamais gardée : la nouvelle version attend le prochain essai',async()=>{
+  const supprimes=[];const {events,context}=worker({addAll:async()=>{},match:async()=>new Response('<script>window.__REL={"v":"ancienne"}</script>')});
+  context.caches.delete=async name=>{supprimes.push(name);};
+  const waits=[];for(const handler of events.install)handler({waitUntil:p=>waits.push(p)});
+  await assert.rejects(Promise.all(waits),/version/);
+  assert.deepEqual(supprimes,['ri-core-'+JSON.parse(read('version.json')).v]);
+});
+
+test('le bouton « Mettre à jour » lit toujours la version en ligne',()=>{
+  const {events}=worker({match:()=>{throw Error('cache interdit');}});let pris=false;
+  for(const handler of events.fetch)handler({request:{method:'GET',url:'https://example.test/app/version.json?maj=123'},respondWith(){pris=true;}});
+  assert.equal(pris,false);
 });
