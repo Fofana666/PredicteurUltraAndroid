@@ -1,9 +1,12 @@
 {
- "v": "fm20261230e",
+ "v": "fm20261230f",
  "date": "2026-12-30",
  "auto": 5,
- "sig": "bf6a9a81643ca2aaafc37b4860b8329be14b2267",
+ "sig": "db6c9a55f6639f3f45d06b84cc00fa298786cfef",
  "notes": [
+  {
+   "t": "📖 Atlas : explications plus compactes et bouton pour tout lire sur l’écran"
+  },
   {
    "t": "🎁 Tout l’Atlas anatomie 3D est gratuit, parties complètes incluses"
   },
@@ -133,6 +136,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261230f",
+   "date": "2026-12-30",
+   "notes": [
+    {
+     "t": "📖 Atlas : explications plus compactes et bouton pour tout lire sur l’écran"
+    }
+   ]
+  },
   {
    "v": "fm20261230e",
    "date": "2026-12-30",

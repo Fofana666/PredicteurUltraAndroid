@@ -602,6 +602,137 @@ body.dl-on{padding-bottom:104px}
 .vli .vn{flex:1;min-height:46px;text-align:left;background:none;color:var(--ink);font-size:16px;font-weight:800;line-height:1.25;padding:2px 6px;min-width:0;overflow-wrap:anywhere}.vli .vn small{display:block;font-size:14px;font-weight:500}
 .vli .ve{min-height:44px;border-radius:99px;padding:0 14px;font-weight:800;font-size:14px;background:var(--tint);color:var(--h1-tx);border:1.5px solid var(--line)}
 #voix .vok{width:100%;min-height:52px;border-radius:18px;background:#007A48;color:#fff;font-weight:800;font-size:17px;margin-top:6px}
+
+/* ===== explications : texte compact, et lecture sur tout l'écran ===== */
+#carte,.carte,#volet,.volet,#pane,#fsc{
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin}
+#carte,.carte{
+  font-size:16px;
+  line-height:1.36;
+  max-height:max(128px,calc(42vh - 112px))}
+#carte.etapes{
+  max-height:max(140px,calc(44vh - 112px))}
+#carte p,.carte p{
+  margin:4px 0 7px;
+  line-height:1.38}
+#carte .ct h3{
+  font-size:18px;
+  line-height:1.2}
+#volet,.volet{
+  max-height:max(200px,min(44vh,430px))}
+#pane,#fsc{
+  font-size:15.5px;
+  line-height:1.42}
+#pane li,#fsc li{
+  margin-bottom:5px}
+#pane .li{
+  min-height:44px;
+  padding-top:4px;
+  padding-bottom:4px;
+  gap:9px}
+#sCarte{
+  max-height:45%;
+  font-size:15px;
+  line-height:1.36}
+#sCarte p{
+  margin:3px 0 6px;
+  line-height:1.36}
+#sCarte .ask{
+  font-size:18px;
+  line-height:1.25}
+#sCarte .rep{
+  min-height:46px;
+  padding-top:6px;
+  padding-bottom:6px;
+  font-size:15px;
+  line-height:1.25}
+.texte-grand-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex:none;
+  min-width:44px;
+  min-height:44px;
+  padding:0 11px;
+  border-radius:13px;
+  background:var(--tint);
+  color:var(--h1-tx);
+  font-size:14px;
+  font-weight:800;
+  line-height:1;
+  white-space:nowrap;
+  vertical-align:middle}
+.texte-grand-btn[aria-pressed="true"]{
+  background:var(--coral);
+  color:var(--sur)}
+.ct>.texte-grand-btn,.vt>.texte-grand-btn{
+  width:44px;
+  padding:0}
+.ct>.texte-grand-btn .tg-l,.vt>.texte-grand-btn .tg-l{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap}
+.texte-grand-btn.flottante{
+  position:sticky;
+  top:0;
+  z-index:6;
+  float:right;
+  margin:0 0 8px 8px;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  box-shadow:0 2px 9px rgba(11,58,111,.18)}
+/* Une touche agrandit le texte : le modèle 3D s'efface, tout le cours reste défilable. */
+#view.texte-plein #bas{
+  top:var(--tete,calc(58px + env(safe-area-inset-top)))}
+#fic.texte-plein .bas{
+  top:calc(58px + env(safe-area-inset-top))}
+#view.texte-plein #carte,#view.texte-plein #volet,
+#fic.texte-plein #fcarte,#fic.texte-plein #fvolet{
+  position:static!important;
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none!important}
+#view.texte-plein .outils,#fic.texte-plein .outils,
+#view.texte-plein .pied{
+  display:none!important}
+#view.texte-plein #carte,#fic.texte-plein #fcarte{
+  font-size:17px;
+  line-height:1.45}
+#view.texte-plein #volet,#fic.texte-plein #fvolet{
+  font-size:16.5px;
+  line-height:1.44}
+#carte .ct{position:sticky;top:0;z-index:3;background:var(--card);padding-top:4px;padding-bottom:4px}
+#soin.texte-plein #sScene{
+  display:none!important}
+#soin.texte-plein{
+  display:flex!important}
+#soin.texte-plein #sCarte{
+  grid-column:1/-1;
+  width:100%;
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none!important;
+  border-left:0;
+  font-size:17px;
+  line-height:1.45}
+@media(max-height:680px){
+  #carte,.carte{
+    font-size:15px;
+    max-height:max(128px,calc(44vh - 100px))}
+  #carte.etapes{
+    max-height:max(140px,calc(46vh - 100px))}
+  #volet,.volet{
+    max-height:max(190px,min(46vh,400px))}
+  #sCarte{
+    max-height:48%;
+    font-size:14.5px}
+}
+
 </style></head><body>
 <div id="menu" role="dialog" aria-modal="true" aria-label="Menu des rubriques" hidden><div class="mpan"><div class="mtete"><span>Aller à…</span><button class="mx" type="button" aria-label="Fermer le menu">✕</button></div><div class="mliste"></div></div></div><div id="photo" role="dialog" aria-modal="true" aria-label="Photo réelle" hidden><div class="ptete"><span>📷 En vrai</span><div class="pdro"><button class="pson" type="button"></button><button class="pfer" type="button" aria-label="Fermer la photo">✕</button></div></div><div class="pimg"><img alt=""></div><div class="pbas"><div class="pnav"><button class="pav" type="button" aria-label="Photo précédente">←</button><span class="pnb"></span><button class="pap" type="button" aria-label="Photo suivante">→</button></div><p class="pleg"></p><p class="pcre"></p></div></div><div id="shell"><header class="top"><button class="back" id="sortir">← Retour</button><h1>Atlas anatomie <em>3D</em><span class="lparties">anatomie en 3D · soins infirmiers en 3D · reçois un patient · maladies en 3D · chirurgie en 3D · peau</span><div class="sig">Créé par <b>Daniel Noufe</b> · INFAS</div></h1></header><div class="in"><input id="q" type="search" placeholder="Chercher un organe, une maladie…" aria-label="Chercher dans tout l’atlas"><div id="ail"></div><div class="seg" role="group" aria-label="Partie de l’atlas"><section class="rc gpat"><div class="rbt"><i aria-hidden="true">🩺</i><div><h2>Patients en 3D</h2><small>Soigne et trouve la maladie</small></div></div><div class="g"><button data-ong="m"></button><button data-ong="i"></button></div></section><section class="rc gdet"><div class="rbt"><i aria-hidden="true">🎧</i><div><h2>Détente</h2><small>Des soins ASMR, sans note ni chrono</small></div></div><div class="g"><button data-ong="t"></button></div></section><section class="rc gana"><div class="rbt"><i aria-hidden="true">🫀</i><div><h2>Anatomie en 3D</h2><small>Choisis une partie du corps</small></div></div><div class="g"><button data-ong="o"></button><button data-ong="a"></button><button data-ong="g"></button><button data-ong="n"></button><button data-ong="r"></button><button data-ong="c"></button><button data-ong="e"></button><button data-ong="h"></button><button data-ong="s"></button></div></section><section class="rc gpeau"><div class="rbt"><i aria-hidden="true">🧴</i><div><h2>Peau et chirurgie</h2><small>Photos, lésions et opérations</small></div></div><div class="g"><button data-ong="p"></button><button data-ong="d"></button><button data-ong="k"></button></div></section></div></div></div><button id="trois" type="button" aria-label="Menu des rubriques" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
 <div id="O" hidden><div id="homeW">
@@ -697,6 +828,95 @@ const EMO={'Face':'🙂','Dos':'🔙','Profil droit':'➡️','Profil gauche':'�
 const libelleCache=c=>c?'<i>📝</i>Afficher le texte':'<i>🔍</i>Cacher le texte';
 /* bouton « En haut » / « En bas » */
 const libellePlace=()=>TEXTE.haut?'⬇️ En bas':'⬆️ En haut';
+/* ---------- texte des explications : un bouton pour tout lire sans que l'image 3D prenne la place ---------- */
+const TEXTE_PLEIN = (() => {
+    const SEL = '#carte,.carte,#volet,.volet';
+    const libelle = b => b.getAttribute('aria-pressed') === 'true' ? 'Réduire le texte' : 'Agrandir le texte';
+    function pose(b, on) {
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? 'Réduire le texte' : 'Agrandir le texte');
+        b.title = on ? 'Revenir au modèle 3D' : 'Lire les explications sur tout l’écran';
+        const t = b.querySelector('.tg-l');
+        if (t) t.textContent = on ? 'Réduire' : 'Agrandir'
+    }
+    function hote(b) {
+        return b.closest('#view') || b.closest('#fic') || b.closest('#soin')
+    }
+    function toutFermer(sauf) {
+        document.querySelectorAll('.texte-plein').forEach(x => {
+            if (x !== sauf) x.classList.remove('texte-plein')
+        });
+        document.querySelectorAll('.texte-grand-btn').forEach(b => pose(b, b.closest('.texte-plein') === sauf && !!sauf))
+    }
+    function bascule(b) {
+        const h = hote(b);
+        if (!h) return;
+        const ouvert = h.classList.contains('texte-plein');
+        toutFermer(null);
+        if (!ouvert) {
+            h.classList.add('texte-plein');
+            h.querySelectorAll('.texte-grand-btn').forEach(x => pose(x, true))
+        }
+        /* les scènes 3D et les panneaux recalculent leur place après l'agrandissement */
+        redimensionne()
+    }
+    function cree(flottante) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'texte-grand-btn' + (flottante ? ' flottante' : '');
+        b.innerHTML = '<span aria-hidden="true">⛶</span><span class="tg-l">Agrandir</span>';
+        pose(b, false);
+        return b
+    }
+    function prepare() {
+        document.querySelectorAll(SEL).forEach(p => {
+            const entete = [...p.children].find(x => x.classList && (x.classList.contains('ct') || x.classList.contains('vt')));
+            if (entete) {
+                if (entete.querySelector('.texte-grand-btn')) return;
+                const fermer = entete.querySelector('[data-x],#vlX,#fvX');
+                entete.insertBefore(cree(false), fermer || null)
+            } else {
+                if (p.querySelector(':scope > .texte-grand-btn')) return;
+                p.insertBefore(cree(true), p.firstChild)
+            }
+        })
+    }
+    document.addEventListener('click', e => {
+        const b = e.target && e.target.closest ? e.target.closest('.texte-grand-btn') : null;
+        if (b) {
+            e.preventDefault();
+            bascule(b)
+        }
+    });
+    function redimensionne() {
+        [0, 80, 250].forEach(ms => setTimeout(() => {
+            try {
+                dispatchEvent(new Event('resize'))
+            } catch (e) {}
+        }, ms))
+    }
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && document.querySelector('.texte-plein')) {
+            toutFermer(null);
+            redimensionne()
+        }
+    });
+    let prevu = false;
+    new MutationObserver(L => {
+        if (prevu || !L.some(m => m.target && m.target.closest && (m.target.closest(SEL) || m.target.querySelector && m.target.querySelector(SEL)))) return;
+        prevu = true;
+        requestAnimationFrame(() => {
+            prevu = false;
+            prepare()
+        })
+    }).observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+    prepare();
+    return { prepare, bascule, libelle };
+})();
+
 /* ---------- quiz : communs aux deux moteurs ---------- */
 /* page où se trouve l'élève : la touche Retour du téléphone la remet en place quand elle ne fait que fermer un volet ou un quiz */
 const HISTO={e:null};
