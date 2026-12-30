@@ -1,20 +1,23 @@
 {
- "v": "fm20261230a",
+ "v": "fm20261230c",
  "date": "2026-12-30",
  "auto": 5,
- "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
+ "sig": "a0a52be69aaece4f985751da14f24af803c16844",
  "notes": [
   {
-   "t": "Progression de secours conservée séparément pour chaque compte"
+   "t": "🫀 L'Atlas 3D est ouvert à tous"
   },
   {
-   "t": "Prépa D.E rangée par licence et niveaux affichés sur les matières"
+   "t": "🫀 Nouveau : l'Atlas 3D du corps humain"
   },
   {
-   "t": "Choix de la voix française et guide d installation iPhone clarifiés"
+   "t": "Nouveau look vert, blanc et orange, décor de fête assorti"
   },
   {
-   "t": "Libellé court ajouté aux auxiliaires de santé"
+   "t": "Sujets et chapitres rangés par licence L1, L2 et L3"
+  },
+  {
+   "t": "Outils de l'Atlas, calculatrice et mises à jour intégrés"
   }
  ],
  "mats": {
@@ -124,6 +127,27 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261230c",
+   "date": "2026-12-30",
+   "notes": [
+    {
+     "t": "🫀 L'Atlas 3D est ouvert à tous"
+    },
+    {
+     "t": "🫀 Nouveau : l'Atlas 3D du corps humain"
+    },
+    {
+     "t": "Nouveau look vert, blanc et orange, décor de fête assorti"
+    },
+    {
+     "t": "Sujets et chapitres rangés par licence L1, L2 et L3"
+    },
+    {
+     "t": "Outils de l'Atlas, calculatrice et mises à jour intégrés"
+    }
+   ]
+  },
   {
    "v": "fm20261230a",
    "date": "2026-12-30",
