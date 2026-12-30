@@ -70,3 +70,44 @@ test('les parties complètes sont publiées sans chiffrement ni clé serveur',()
  assert.match(accueil,/refuse:\(\)=>false/,'toutes les fiches sont ouvertes');
  assert.match(accueil,/marque:\(\)=>\{\}/,'aucun cadenas sur les cartes');
 });
+test('les explications de l’Atlas sont compactes et lisibles sur tout l’écran',async t=>{
+ const moteur=fs.readFileSync(path.join(root,'engine.js'),'utf8');
+ const P=JSON.parse(moteur.match(/const P=\/\*PARTIES\*\/(\{.*?\})\/\*FIN PARTIES\*\//)[1]);
+ const accueil=fs.readFileSync(path.join(root,'atlas',P.base.f),'utf8');
+ assert.match(accueil,/font-size:16px;\s*line-height:1\.36;\s*max-height:max\(128px,calc\(42vh - 112px\)\)/,'texte des fiches plus compact et moins haut');
+ assert.match(accueil,/Agrandir le texte/,'bouton de lecture agrandie');
+ assert.match(accueil,/texte-plein/,'mode plein écran des explications');
+ assert.match(accueil,/scrollbar-width:thin/,'défilement visible des longs cours');
+ const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));vc.on('error',e=>errors.push(e));
+ const dom=new JSDOM(accueil,{url:'https://local.test/atlas/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
+  beforeParse(w){
+   w.matchMedia=()=>({matches:false,addListener(){},addEventListener(){}});
+   w.scrollTo=()=>{};
+   w.HTMLElement.prototype.scrollIntoView=()=>{};
+  }
+ });
+ t.after(()=>dom.window.close());
+ await new Promise(r=>setTimeout(r,250));
+ const w=dom.window,d=w.document;
+ const view=d.querySelector('#view');
+ view.innerHTML='<div id="bas"><div id="carte"><div class="ct"><h3>Partie</h3><button data-x>✕</button></div><p>Explication complète</p></div></div>';
+ await new Promise(r=>setTimeout(r,100));
+ const agrandir=view.querySelector('.texte-grand-btn');
+ assert.ok(agrandir,'bouton ajouté à la fiche');
+ assert.equal(agrandir.getAttribute('aria-label'),'Agrandir le texte');
+ agrandir.click();
+ assert.equal(view.classList.contains('texte-plein'),true,'le texte passe sur tout l’écran');
+ assert.equal(agrandir.getAttribute('aria-pressed'),'true');
+ agrandir.click();
+ assert.equal(view.classList.contains('texte-plein'),false,'retour au modèle 3D');
+ const soin=d.querySelector('#soin');
+ soin.innerHTML='<div class="carte" id="sCarte"><p class="ask">Soin</p><p>Explication complète du soin</p></div>';
+ await new Promise(r=>setTimeout(r,100));
+ const flottant=soin.querySelector('.texte-grand-btn.flottante');
+ assert.ok(flottant,'bouton ajouté aussi aux soins');
+ assert.match(flottant.textContent,/Agrandir/);
+ flottant.click();
+ assert.equal(soin.classList.contains('texte-plein'),true,'les explications du soin sont agrandies');
+ await new Promise(r=>setTimeout(r,350));
+ assert.deepEqual(errors,[]);
+});
