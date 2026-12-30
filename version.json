@@ -1,9 +1,12 @@
 {
- "v": "fm20261230c",
+ "v": "fm20261230d",
  "date": "2026-12-30",
  "auto": 5,
- "sig": "a0a52be69aaece4f985751da14f24af803c16844",
+ "sig": "6e40dfec505629ae7b385b70e69aa0c5af6ba54f",
  "notes": [
+  {
+   "t": "🫀 L'Atlas 3D reste visible même quand le paiement est activé"
+  },
   {
    "t": "🫀 L'Atlas 3D est ouvert à tous"
   },
@@ -127,6 +130,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261230d",
+   "date": "2026-12-30",
+   "notes": [
+    {
+     "t": "🫀 L'Atlas 3D reste visible même quand le paiement est activé"
+    }
+   ]
+  },
   {
    "v": "fm20261230c",
    "date": "2026-12-30",
