@@ -1,9 +1,12 @@
 {
- "v": "fm20261230d",
+ "v": "fm20261230e",
  "date": "2026-12-30",
  "auto": 5,
- "sig": "6e40dfec505629ae7b385b70e69aa0c5af6ba54f",
+ "sig": "bf6a9a81643ca2aaafc37b4860b8329be14b2267",
  "notes": [
+  {
+   "t": "🎁 Tout l’Atlas anatomie 3D est gratuit, parties complètes incluses"
+  },
   {
    "t": "🫀 L'Atlas 3D reste visible même quand le paiement est activé"
   },
@@ -130,6 +133,15 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261230e",
+   "date": "2026-12-30",
+   "notes": [
+    {
+     "t": "🎁 Tout l’Atlas anatomie 3D est gratuit, parties complètes incluses"
+    }
+   ]
+  },
   {
    "v": "fm20261230d",
    "date": "2026-12-30",
