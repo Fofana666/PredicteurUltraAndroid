@@ -55,7 +55,7 @@ test('véritable moteur : statistiques, signalement, compositions et note serveu
  // Création propriétaire à partir d'un vrai sujet et de son barème courant.
  role='admin';await w.eval('RIC.creerComposition()');assert.ok(w.document.querySelector('#ricreercompo'));
  w.document.querySelector('#ccMat').value=subject.mid;w.document.querySelector('#ccMat').onchange();w.document.querySelector('#ccSujet').value=subject.k;w.document.querySelector('#ccSujet').onchange();
- w.document.querySelector('#ccFin').value='2026-12-30T12:00';await w.document.querySelector('#ccValider').onclick();
+ w.document.querySelector('#ccFin').value=new Date(Date.now()+7200000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);await w.document.querySelector('#ccValider').onclick();
  const creation=calls.find(c=>c.url.endsWith('/rpc/ri_admin_creer_composition'));assert.ok(creation,w.document.querySelector('#ccMessage').textContent);
  assert.ok(creation.body.p_questions.length>0);assert.ok(creation.body.p_questions.every(q=>typeof q.qid==='string'&&typeof q.cle==='string'));
  assert.match(w.document.querySelector('#ccMessage').textContent,/Composition créée/);
