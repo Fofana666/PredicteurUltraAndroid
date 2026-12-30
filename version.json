@@ -1,35 +1,20 @@
 {
- "v": "fm20261223a",
- "date": "2026-12-23",
+ "v": "fm20261230a",
+ "date": "2026-12-30",
  "auto": 5,
  "sig": "9025ff230c0fca08d541cf26c295e46441e69de2",
  "notes": [
   {
-   "t": "Agrandis le texte avec A+ dans tes sujets"
+   "t": "Progression de secours conservée séparément pour chaque compte"
   },
   {
-   "t": "Nouvel accueil plus court, 17 couleurs au choix"
+   "t": "Prépa D.E rangée par licence et niveaux affichés sur les matières"
   },
   {
-   "t": "Le cours complet est directement dans chaque matière"
+   "t": "Choix de la voix française et guide d installation iPhone clarifiés"
   },
   {
-   "t": "Bouton « Mettre à jour » et écran de secours en cas de souci"
-  },
-  {
-   "t": "Des milliers de réponses corrigées et expliquées"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Chirurgie",
-   "m": "chir"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Prépa D.E",
-   "m": "xprepade"
-  },
-  {
-   "t": "🔄 Cours mis à jour : Correction nationale",
-   "m": "xmvkq4zed"
+   "t": "Libellé court ajouté aux auxiliaires de santé"
   }
  ],
  "mats": {
@@ -139,6 +124,24 @@
   }
  },
  "hist": [
+  {
+   "v": "fm20261230a",
+   "date": "2026-12-30",
+   "notes": [
+    {
+     "t": "Progression de secours conservée séparément pour chaque compte"
+    },
+    {
+     "t": "Prépa D.E rangée par licence et niveaux affichés sur les matières"
+    },
+    {
+     "t": "Choix de la voix française et guide d installation iPhone clarifiés"
+    },
+    {
+     "t": "Libellé court ajouté aux auxiliaires de santé"
+    }
+   ]
+  },
   {
    "v": "fm20261223a",
    "date": "2026-12-23",
