@@ -5972,7 +5972,8 @@ const RIATLAS=(function(){
 
  /* paiement masqué au tableau de bord (réglages déjà lus du serveur) : tout l'atlas est offert à tous, sans compte (choix de Daniel, 30/12) */
  const libre=()=>!RIC.off()&&!!(RIC.cfg&&RIC.cfg.t)&&!RIC.paieVisible();
- const visible=()=>!RIC.off()&&(libre()||RIC.paieVisible()&&((RIC.cfg&&RIC.cfg.paiement)||{}).atlas===true);
+ /* l'atlas gratuit reste visible sur l'accueil même quand le paiement est activé ; seul le complet dépend du Pass */
+ const visible=()=>!RIC.off();
  /* contrôle rapide pour l'écran ; le serveur refait le contrôle avant de donner le fichier complet */
  /* même Pass et même code que les questions de l'appli : la date de fin vient du compte */
  const actif=()=>{const s=RIC.statut;return libre()||!RIC.sansPass()&&!!(RIC.session&&s&&s.statut!=='bloque'&&s.premium_fin&&new Date(s.premium_fin)>new Date())};
