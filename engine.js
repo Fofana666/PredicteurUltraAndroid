@@ -121,10 +121,59 @@ function typeCls(q){return q.s?'cas':q.t}
 
 /* ---------- progression de l'étudiant ---------- */
 let S;
-function progressKey(){return window.RICloud?.uid()?RICloud.key(SKEY):SKEY}
+function progressOwner(){return window.RICloud?.uid?.()||''}
+function progressKeyFor(owner=progressOwner()){return owner?window.RICloud.key(SKEY,owner):SKEY}
+function progressKey(){return progressKeyFor()}
+function progressBackupKey(owner=progressOwner()){return owner?window.RICloud.key('progression-secours',owner):SKEY+':progression-secours'}
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(progressKey())||'{}')||{}}catch(e){}
  return Object.assign({name:'',avatar:'🧑🏾‍⚕️',fil:'',niv:'',extra:[],onb:false,start:'',xp:0,streak:{last:'',count:0},qs:{},diff:{},fav:{},exams:[],cur:null,hours:{},theme:null,lastMat:'',sujMode:'suj',lt:{},sess:{},done:[]},d)}
-function save(){try{localStorage.setItem(progressKey(),JSON.stringify(S))}catch(e){}}
+function save(){const texte=JSON.stringify(S),owner=progressOwner();try{localStorage.setItem(progressKeyFor(owner),texte);SAUVEGARDE.reussie(owner)}catch(e){SAUVEGARDE.enEchec(texte,e,owner)}}
+/* Mémoire du téléphone pleine : la progression est conservée dans IndexedDB, toujours avec son propriétaire. */
+const SAUVEGARDE=(function(){
+ const RETELECHARGEABLES=['ri_corr','ri_corr_t','ri_contrib','ri_sug'];
+ const etats=Object.create(null),versions=Object.create(null),reprises=Object.create(null);
+ let queue=Promise.resolve(),derniereReprise=0;
+ const tracer=e=>{try{RIERR.noter('progression',e)}catch(x){}};
+ const etat=owner=>(etats[owner]||(etats[owner]={secours:null,verifiee:false}));
+ const version=owner=>versions[owner]||0;
+ /* Une file unique évite qu'un ancien effacement efface une copie plus récente. */
+ function ecrire(owner,value,gen){
+  const key=progressBackupKey(owner);
+  queue=queue.then(async()=>{if(version(owner)===gen)await idbPut(key,value)}).catch(e=>tracer(e));
+  return queue;
+ }
+ function enEchec(texte,erreur,owner=progressOwner()){
+  RETELECHARGEABLES.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  try{localStorage.setItem(progressKeyFor(owner),texte);reussie(owner);return}catch(e){}
+  const et=etat(owner);if(!et.secours||et.secours.owner!==owner)tracer(erreur);
+  et.secours={owner,texte};ecrire(owner,JSON.stringify({owner,texte}),versions[owner]=version(owner)+1);
+ }
+ function reussie(owner=progressOwner()){
+  const et=etat(owner);if(!et.secours||et.secours.owner!==owner||!et.verifiee)return;
+  et.secours=null;et.verifiee=false;ecrire(owner,'',versions[owner]=version(owner)+1);
+ }
+ async function reprendre(){
+  const owner=progressOwner(),gen=version(owner),ticket=++derniereReprise,reprise=(reprises[owner]||0)+1;
+  reprises[owner]=reprise;const et=etat(owner);et.verifiee=false;let t=null,lu=false;
+  await queue;
+  if(ticket!==derniereReprise||reprise!==reprises[owner]||gen!==version(owner)||progressOwner()!==owner)return;
+  try{t=await idbGet(progressBackupKey(owner));lu=true}catch(e){tracer(e)}
+  if(ticket!==derniereReprise||reprise!==reprises[owner]||gen!==version(owner)||progressOwner()!==owner)return;
+  if(!lu)return;
+  try{const x=t?JSON.parse(t):null;
+   if(x===null){et.secours=null;et.verifiee=true;return}
+   if(!x||typeof x!=='object'||(x.owner||'')!==owner||typeof x.texte!=='string')return;
+   const d=JSON.parse(x.texte);if(!d||typeof d!=='object'||Array.isArray(d))return;
+   S=Object.assign(load(),d);et.secours={owner,texte:x.texte};et.verifiee=true;
+  }catch(e){tracer(e);et.verifiee=false;return}
+  if(et.secours){save();applyLook();render()}
+ }
+ async function oublier(owner=progressOwner()){
+  const et=etat(owner);et.secours=null;et.verifiee=false;reprises[owner]=(reprises[owner]||0)+1;
+  await ecrire(owner,'',versions[owner]=version(owner)+1);
+ }
+ return{enEchec,reussie,reprendre,oublier};
+})();
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function touchStreak(){const t=today();if(S.streak.last===t)return;const y=new Date(Date.now()-864e5);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak.count=(S.streak.last===ys)?S.streak.count+1:1;S.streak.last=t;save()}
 function levels(){return[[0,Tx('level.1','Recrue')],[500,Tx('level.2','Externe')],[1500,Tx('level.3','Interne')],[3500,Tx('level.4','Major de promo')],[6000,Tx('level.5','Chef de clinique')],[10000,Tx('level.6','Professeur')],[16000,Tx('level.7','Légende de l’INFAS')]]}
@@ -450,7 +499,7 @@ function planStats(){const mats=myMats();let tot=0;mats.forEach(m=>tot+=(QBM[m.i
  let target;if(i<=1){const left=Math.max(0,tot-uniq),weeks=Math.max(1,P.ph[1].t-w+1);target=Math.max(1,Math.ceil((left+thisWeek)/weeks))}else if(i===2){target=Math.max(1,Math.ceil(tot*.5/Math.max(1,P.ph[2].t-P.ph[2].f+1)))}else target=Math.max(1,Math.ceil(tot*.25/Math.max(1,P.ph[3].t-P.ph[3].f+1)));
  return{tot,uniq,thisWeek,target}}
 B('home.step','Mon programme (résumé)',()=>{const {P,i,ph,w}=phaseNow(),st=planStats();return `<div class="card sf step" onclick="tab('programme')"><div class="n" style="background:${ph.c}">${i+1}</div><div class="tx"><small class="muted">${T('home.step.lbl','{prog} · semaine {w}/{tw}',{prog:esc(P.n),w:Math.min(w,P.w),tw:P.w})}</small><b>${esc(ph.n)} — ${esc(ph.o)}</b><small class="muted">${T('home.step.week','Aujourd’hui : {s} séance(s) · cette semaine : {d}/{t} sujet(s) →',{s:plan().filter(x=>x.d===todayIdx()).length,d:st.thisWeek,t:st.target})}</small><div class="bar"><i style="width:${Math.min(100,st.thisWeek/st.target*100)}%"></i></div></div></div>`});
-function matTile(m){const st=mStat(m.id),lv=mLevel(st.pct);return{id:m.id,e:esc(m.emo),l:esc(m.short),n:esc(lv.e+' '+st.pct+'% · '+m.niv),c:m.col,st:S.fav[m.id]?'⭐':'',on:`openMat('${jsq(m.id)}')`}}
+function matTile(m){const st=mStat(m.id),lv=mLevel(st.pct);return{id:m.id,e:esc(m.emo),l:esc(m.short),n:esc(lv.e+' '+st.pct+'% · '+nivLbl(m)),c:m.col,st:S.fav[m.id]?'⭐':'',on:`openMat('${jsq(m.id)}')`}}
 /* une tuile par groupe, deux par ligne ; un toucher ouvre ses cours juste en dessous, un seul groupe à la fois (l'appli retient lequel).
    Éditeur : tous les groupes ouverts, l'un sous l'autre, pour déplacer les tuiles. */
 B('home.mat','Matières par groupe',()=>{const mine=new Set(myMats().map(m=>m.id));const G=groups().map(g=>Object.assign(g,{subs:g.subs.map(s=>Object.assign(s,{mats:s.mats.filter(id=>mine.has(id))})).filter(s=>s.mats.length)})).filter(g=>g.subs.length);
@@ -478,7 +527,7 @@ function profileModal(){if(EDITMODE)return;let o=$('#pmod');if(o)o.remove();o=do
  $('#pmX',o).onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};$('#pmOk',o).onclick=()=>{const v=$('#pmName',o).value.trim();if(v)S.name=v;S.avatar=av;save();o.remove();toast(Tx('toast.profile','Profil enregistré ✅'));render()};setTimeout(()=>$('#pmName',o).focus(),50)}
 
 /* ======================= MATIÈRES ======================= */
-B('matieres.list','Liste des matières',()=>{const mine=new Set(myMats().map(m=>m.id));const L=[];groups().forEach(g=>g.subs.forEach(s=>s.mats.forEach(id=>{if(mine.has(id))L.push(Object.assign({},MATI[id],{_g:g.n+(s.n?' › '+s.n:'')}))})));let lastG='';return L.length?L.map(m=>{const gh=m._g!==lastG?`<div class="sgrp" style="margin-top:12px">${esc(m._g)}</div>`:'';lastG=m._g;return gh+(()=>{const st=mStat(m.id),lv=mLevel(st.pct);return `<div class="li sf" style="background:#fff;box-shadow:var(--sh);padding:14px" onclick="openMat('${jsq(m.id)}')"><span class="em" style="background:${esc(m.col)};color:#fff">${esc(m.emo)}</span><span class="tx"><b>${esc(m.title)}</b><small>${esc((m.fil||[]).join(' · ')+' · '+m.niv)} · ${(QBM[m.id]||[]).length} ${Tx('ui.questions','questions')} · ${lv.e} ${esc(lv.n)}</small></span>${ring(st.pct,m.col)}</div>`})()}).join(''):`<div class="card sf empty">${T('matieres.none','Aucune matière. Ajoute des cours avec le bouton ci-dessous.')}</div>`});
+B('matieres.list','Liste des matières',()=>{const mine=new Set(myMats().map(m=>m.id));const L=[];groups().forEach(g=>g.subs.forEach(s=>s.mats.forEach(id=>{if(mine.has(id))L.push(Object.assign({},MATI[id],{_g:g.n+(s.n?' › '+s.n:'')}))})));let lastG='';return L.length?L.map(m=>{const gh=m._g!==lastG?`<div class="sgrp" style="margin-top:12px">${esc(m._g)}</div>`:'';lastG=m._g;return gh+(()=>{const st=mStat(m.id),lv=mLevel(st.pct);return `<div class="li sf" style="background:#fff;box-shadow:var(--sh);padding:14px" onclick="openMat('${jsq(m.id)}')"><span class="em" style="background:${esc(m.col)};color:#fff">${esc(m.emo)}</span><span class="tx"><b>${esc(m.title)}</b><small>${esc((m.fil||[]).join(' · ')+' · '+nivLbl(m))} · ${(QBM[m.id]||[]).length} ${Tx('ui.questions','questions')} · ${lv.e} ${esc(lv.n)}</small></span>${ring(st.pct,m.col)}</div>`})()}).join(''):`<div class="card sf empty">${T('matieres.none','Aucune matière. Ajoute des cours avec le bouton ci-dessous.')}</div>`});
 B('matieres.more','Ajouter d’autres cours',()=>otherMats().length?`<button class="btn light" onclick="{CAHIER=S.extra.slice();go('autres')}">${T('matieres.more','📒 Accéder à d’autres cours (cahier des cours)')}</button>`:'');
 
 /* ======================= FICHE MATIÈRE (interface contenu appli) ======================= */
@@ -770,7 +819,7 @@ B('profile.colors','Couleurs (étudiant)',()=>{const P=PALETTES();return `<div c
  ${iconesHTML()}</div>`},{after:r=>{$$('[data-th]',r).forEach(b=>b.onclick=()=>{S.theme={pal:+b.dataset.th};save();applyLook();render()});const d=$('#pDef',r);if(d)d.onclick=()=>{S.theme=null;save();applyLook();render()}}});
 B('profile.data','Mes données',()=>`<div class="card sf"><h3>${T('profile.data','💾 Mes données')}</h3><div class="small muted" style="margin-bottom:10px">${T('profile.data.help','Ta progression est enregistrée sur cet appareil. Exporte-la pour la transférer sur un autre téléphone.')}</div>
  <button class="btn" onclick="if(!EDITMODE)exportData()">${T('profile.export','⬇️ Exporter ma progression')}</button><button class="btn light" onclick="if(!EDITMODE)$('#imp').click()">${T('profile.import','⬆️ Importer une progression')}</button>
- <button class="btn ghost" onclick="if(!EDITMODE)askRI('${jsq(Tx('profile.reset.confirm','Effacer toute ta progression ?'))}',function(){localStorage.removeItem(progressKey());S=load();applyLook();tab('home')})">${T('profile.reset','🗑️ Réinitialiser')}</button></div>`);
+ <button class="btn ghost" onclick="if(!EDITMODE)askRI('${jsq(Tx('profile.reset.confirm','Effacer toute ta progression ?'))}',function(){localStorage.removeItem(progressKey());SAUVEGARDE.oublier();S=load();applyLook();tab('home')})">${T('profile.reset','🗑️ Réinitialiser')}</button></div>`);
 function download(name,text,type){const b=new Blob([text],{type:type||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function exportData(){download(APPID+'-progression-'+today()+'.json',JSON.stringify(S),'application/json')}
 
@@ -930,14 +979,14 @@ function iosGuideHTML(){const et=(n,t)=>`<div style="display:flex;gap:8px;align-
  if(iosNavigateur()!=='safari')return `<div><b>${esc(Tx('in.sf0','⚠️ Ouvre d’abord ce lien dans Safari'))}</b></div>`+et(1,esc(Tx('in.sf1','Ici, l’installation n’est pas possible : il faut l’appli Safari (la boussole bleue).')))
   +et(2,esc(Tx('in.sf2','Touche ⋯ ou le menu de cette appli, puis « Ouvrir dans Safari ». Sinon, copie le lien et colle-le dans Safari.')))
   +`<button class="btn coral" style="width:100%;margin-top:6px" onclick="iosCopier()">${esc(Tx('in.cp','📋 Copier le lien'))}</button>`;
- return et(1,esc(Tx('in.i1','Touche le bouton Partager ⬆️ (carré avec une flèche vers le haut), en bas de Safari ou à côté de l’adresse.')))
+ return et(1,esc(Tx('in.i1','Touche le bouton Partager ⬆️ (carré avec une flèche vers le haut), en bas de Safari ou à côté de l’adresse. Sur un iPhone récent, touche d’abord ••• en bas à droite.')))
   +et(2,esc(Tx('in.i2','Fais défiler la liste vers le bas et touche « Sur l’écran d’accueil » ⊞.')))+et(3,esc(Tx('in.i3','Touche « Ajouter » en haut à droite : l’icône Révision INFAS apparaît sur ton écran.')))
   +`<div class="small" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff7ed;color:#9a3412">${esc(Tx('in.warn','⚠️ Ne touche aucun autre choix de cette liste (par exemple « R↓Download » ou d’autres raccourcis) : ils ne viennent pas de Révision INFAS et ouvrent des publicités. Seul « Sur l’écran d’accueil » installe l’appli.'))}</div>`}
 function instAsk(force){try{if(isStandalone()||!/^https?:$/.test(location.protocol)||EDITMODE)return;const RI2=window.riInstallee?riInstallee():{};const man=!BIP&&!isIOS()&&RI2.related===false&&/android/i.test(navigator.userAgent);   /* Android : pas d'installation proposée par Chrome mais appli non installée → mode d'emploi */
  if(!BIP&&!isIOS()&&!man)return;if(!force&&(RI2.related===true||(S.installed&&!BIP)))return;   /* déjà installée sur ce téléphone */
  if(!force&&window.riCompo&&riCompo()&&riCompo().lance)return;   /* jamais pendant une compo */
  if(!force&&S.instAsk&&Date.now()-S.instAsk<6e5)return;   /* « Plus tard » : nouveau rappel 10 minutes après */
- if($('#instAsk'))return;if(!force&&($('#relNote')||$('#rkup')||$('#updBar')||$('#nfAsk'))){setTimeout(()=>instAsk(),4000);return}
+ if($('#instAsk')||$('#riInst'))return;if(!force&&($('#relNote')||$('#rkup')||$('#updBar')||$('#nfAsk'))){setTimeout(()=>instAsk(),4000);return}
  const d=document.createElement('div');d.id='instAsk';d.className='nfask instask';const ios=!BIP&&(isIOS()||man);
  d.innerHTML=`<div class="nfab"><img loading="lazy" decoding="async" src="icons/infirmiere-192-v2.png" alt="" class="instic" onerror="this.style.display='none'"><div><b>${esc(Tx('in.t','📲 Installe l’application Révision INFAS'))}</b><div class="muted small">${esc(Tx('in.s','Installe-la pour y avoir accès en permanence : un seul appui depuis ton écran d’accueil, même sans internet, avec tes rappels de révision. C’est gratuit et léger.'))}</div></div></div>${ios?`<div class="insios">${man?esc(Tx('in.and','Dans Chrome : touche les trois points ⋮ en haut à droite, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».')):iosGuideHTML()}</div><div class="nfab2"><button class="btn light" id="inN" style="width:100%">${esc(Tx('in.okios','J’ai compris'))}</button></div>`:`<div class="nfab2"><button class="btn coral" id="inY">${esc(Tx('in.y','Installer'))}</button><button class="btn light" id="inN">${esc(Tx('in.n','Plus tard'))}</button></div>`}`;
  document.body.appendChild(d);const y=$('#inY',d);if(y)y.onclick=()=>{d.remove();instDo()};$('#inN',d).onclick=()=>{S.instAsk=Date.now();save();d.remove()}}catch(e){}}
@@ -1856,7 +1905,19 @@ B('prepmat.main','Séries de la prépa D.E',()=>{const l=FICHE_LINKS.find(x=>x.m
  const ids=(QBM.xprepade||[]).filter(q=>L.some(x=>x.i===q.c)).map(q=>q.id),lb=Tx('pm.lbl','Prépa D.E · {m}',{m:matOf(ctx.id).short});
  return `<div class="card sf"><div class="muted small">${T('pm.sub','{n} questions d’examen, corrigées et justifiées avec le cours.',{n:ids.length})}</div></div>
  <button class="btn coral" onclick="startTimed('xprepade',shuffle(${JSON.stringify(ids).replace(/"/g,'&quot;')}).slice(0,40),'${jsq(lb)}')">${T('pm.blanc','⏱️ Examen blanc · 40 questions')}</button>
- <div class="card sf">${L.map(x=>{const n=(QBM.xprepade||[]).filter(q=>q.c===x.i),d=n.filter(q=>S.qs[q.id]).length;return `<div class="li" onclick="go('dech',{id:'xprepade',c:${x.i}})"><span class="em">🎓</span><span class="tx"><b>${esc(x.c.slice(l.pre.length))}</b><small>${T('sx.n','{n} questions · {d} déjà faites',{n:n.length,d})}</small></span><span class="go">›</span></div>`}).join('')}</div>`});
+ ${prepPuces(L,l.pre)}<div class="card sf">${prepListe(L,l.pre,ctx.pl)}</div>`});
+/* « L1 · Étude du milieu » : rangé sous LICENCE 1 avec une étiquette de couleur. Une matière sans licence dans ses titres garde sa liste simple. */
+const NIV_GR=[['L1','🌱','LICENCE 1'],['L2','📗','LICENCE 2'],['L3','🎓','LICENCE 3'],['CAS','📋','ÉTUDES DE CAS']];
+const nivEtq=k=>`<span class="nivb ${esc(k)}">${k==='CAS'?esc(Tx('niv.cas','Cas')):esc(k)}</span>`;
+const prepNiv=(x,pre)=>(/^(L[123]|CAS) · /.exec(x.c.slice(pre.length))||[])[1]||'';
+function nivPuces(K,sel,cle){return `<div class="nivf" role="group" aria-label="${esc(Tx('niv.choix','Choisir la licence'))}">${['',...K].map(k=>`<button class="${(sel||'')===k?'on':''}" aria-pressed="${(sel||'')===k}" onclick="ctx.${cle}='${k}';render()">${k?(k==='CAS'?esc(Tx('niv.cas','Cas')):k):esc(Tx('niv.tout','Tout'))}</button>`).join('')}</div>`}
+function prepPuces(L,pre){const K=NIV_GR.map(g=>g[0]).filter(k=>L.some(x=>prepNiv(x,pre)===k));return K.length>1?nivPuces(K,ctx.pl,'pl'):''}
+function prepListe(L,pre,sel){const Q=QBM.xprepade||[];
+ const row=(x,k)=>{const n=Q.filter(q=>q.c===x.i),d=n.filter(q=>S.qs[q.id]).length,nom=x.c.slice(pre.length+(k?k.length+3:0));
+  return `<div class="li${k?' niv'+k:''}" onclick="go('dech',{id:'xprepade',c:${x.i}})"><span class="em">🎓</span><span class="tx"><b>${k?nivEtq(k)+' ':''}${esc(nom)}</b><small>${T('sx.n','{n} questions · {d} déjà faites',{n:n.length,d})}</small></span><span class="go">›</span></div>`};
+ if(!L.some(x=>prepNiv(x,pre)))return L.map(x=>row(x,'')).join('');
+ return NIV_GR.concat([['','📘','AUTRES']]).filter(g=>!sel||g[0]===sel).map(([k,e,t])=>{const G=L.filter(x=>prepNiv(x,pre)===k);
+  return G.length?`<div class="nivh"><span>${e} ${esc(Tx('niv.h.'+(k||'x'),t))}</span><small>${k==='CAS'?T('niv.ncas','{n} cas',{n:G.length}):T('niv.nch','{n} chapitres',{n:G.length})}</small></div>`+G.map(x=>row(x,k)).join(''):''}).join('')}
 function chIdx(mid,rx){return((MATI[mid]||{}).ch||[]).findIndex(c=>rx.test(c))}
 
 /* ---------- 24. SUJETS TYPE EXAMEN : totaux par matière et sujets classés par antenne ---------- */
@@ -2364,7 +2425,7 @@ function bindStatic(){$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)ret
 function boot(){if(!window.RIAuth)return;if(!window.RIAuth.allowed()){window.RIAuth.whenVerified(boot);return}if(window.RI_AUTH_CONFIG?.requireAccess&&!window.RIAccess)return;if(window.RIAccess&&!window.RIAccess.allowed()){window.RIAccess.whenAllowed(boot);return}RO=!window.PORTAIL_EDITOR;S=load();E=normE(EMB);loadXDom();
  if(!RO){let loc=null;try{loc=JSON.parse(localStorage.getItem(EKEY)||'null')}catch(e){}if(loc&&(loc.base||0)>=(EMB.rev||0)){const ff=E.fontFiles;E=normE(loc);if((!E.fontFiles||!E.fontFiles.length)&&ff.length)E.fontFiles=ff}E.base=EMB.rev||0}
  try{const _f=E.studio&&+E.studio.format;if(_f>FORMAT_MAX)console.warn('Révision INFAS : configuration au format '+_f+', ce moteur (version '+MOTEUR_VERSION+') lit jusqu’au format '+FORMAT_MAX+' : réglages inconnus ignorés')}catch(e){}applyContent();document.body.insertAdjacentHTML('afterbegin',SHELL());iconSprite();buildNav();bindStatic();applyLook();touchStreak();VIEW=S.onb?'home':'welcome';render();
- if(!RO)window.PORTAIL_EDITOR.init();window.PORTAIL_READY=true;loadXIdb()}
+ if(!RO)window.PORTAIL_EDITOR.init();window.PORTAIL_READY=true;if(RO)SAUVEGARDE.reprendre();loadXIdb()}
 async function loadXIdb(){const miss=((E.content||{}).newMat||[]).filter(m=>!XD[m.id]);if(!miss.length)return;let n=0;for(const m of miss){try{const x=await idbGet(m.src+':x');if(x){const im=await idbGet(m.src+':img');if(im)Object.assign(IMGR,im);regX(m.id,x);n++}}catch(e){}}if(n){Object.keys(CARDC).forEach(k=>delete CARDC[k]);PLANC=null;applyContent();render()}}
 /* ---------- Sujets en entier, dans l'ordre d'origine ; matières « Sujets d'examen » ; sujets sur l'accueil ; cours sur plusieurs années ----------
    · un sujet s'affiche EN ENTIER (toutes ses questions, on défile) ; la correction apparaît sous la question dès la réponse ;
@@ -2965,7 +3026,7 @@ const RIC={
  window.addEventListener('ri-auth-session',event=>{const prochain=event.detail.session?.user?.id||'',change=prochain!==compteActuel;
   compteActuel=prochain;RIC.session=event.detail.session;RIC.statut=null;
   if(change){RIC.paiements=[];window.__riReps=[];document.querySelectorAll('.pmod').forEach(n=>n.remove());
-   if(window.PORTAIL_READY){FILS=null;clearInterval(FILT);S=load();VIEW=S.onb?'home':'welcome';}
+   if(window.PORTAIL_READY){FILS=null;clearInterval(FILT);S=load();VIEW=S.onb?'home':'welcome';if(next&&RO)SAUVEGARDE.reprendre();}
    window.dispatchEvent(new Event('ri-cloud-account-change'));}
   if(RIC.session){setTimeout(()=>{if(!window.PORTAIL_READY||RICloud.uid()!==prochain)return;render();RIC.syncCompte().catch(()=>{});if(change){flush(true);flushReports();}},0);}
   else if(window.PORTAIL_READY){const a=$('#app');if(a)a.innerHTML='';}});
@@ -3918,9 +3979,8 @@ function riOuvrirResume(id){const m=MATI[id];if(!m)return;const key='matiere:'+i
    (Santé publique, Santé infantile) montre aussi ses séries par chapitre, sous ses sujets. */
 (function(){const b=BLK['home.sujets'];if(!b||typeof prepChs!=='function')return;
  function prepDe(mid){const l=FICHE_LINKS.find(x=>x.mid===mid&&x.k==='prep');return l?{l,L:prepChs(l.pre)}:{L:[]}}
- window.riPrepDocHTML=function(mid){const P=prepDe(mid);if(!P.L.length)return'';const Q=QBM.xprepade||[];
-  return `<div class="rc-sub">${T('hsuj.prep','🎓 Prépa examen D.E · par chapitre')}</div><div class="sf">${P.L.map(x=>{const n=Q.filter(q=>q.c===x.i),d=n.filter(q=>S.qs[q.id]).length;
-   return `<div class="li" onclick="go('dech',{id:'xprepade',c:${x.i}})"><span class="em">🎓</span><span class="tx"><b>${esc(x.c.slice(P.l.pre.length))}</b><small>${T('sx.n','{n} questions · {d} déjà faites',{n:n.length,d})}</small></span><span class="go">›</span></div>`}).join('')}</div>`};
+ window.riPrepDocHTML=function(mid){const P=prepDe(mid);if(!P.L.length)return'';
+  return `<div class="rc-sub">${T('hsuj.prep','🎓 Prépa examen D.E · par chapitre')}</div><div class="sf">${prepListe(P.L,P.l.pre)}</div>`};
  /* Prépa examen D.E en « épreuves corrigées » (Chirurgie : recueil des travaux pratiques) */
  const ATT={};
  function epreuves(mid){const P=plusOf(mid);if(P&&P.prep&&(P.prep.sujets||[]).length)return P.prep.sujets;
@@ -4047,7 +4107,7 @@ window.riAvertirNonValidees=function(suite){const L=riNonValidees();if(!L.length
   const e={t:Date.now(),mid:FILS.mid,k:FILS.k,lab:String(FILS.label||'').slice(0,120),mat:String(m.short||m.title||'').slice(0,60),ok:FILS.ok,n,sc,mode:FILS.mode,ko:koNote()};
   if(FILS.k==null&&FILS.ids.length<=300)e.ids=FILS.ids.slice();FILS.__note=e;S.notes.push(e);
   /* compo terminée : elle n'est plus « en cours » (sinon « Reprendre » proposait de continuer une compo finie) */
-  const EC=S.encours||{};Object.keys(EC).forEach(c=>{const x=EC[c];if(x&&x.mid===FILS.mid&&x.mode===FILS.mode&&(FILS.k!=null?x.k===FILS.k:x.label===FILS.label))delete EC[c]});if(S.notes.length>400)S.notes=S.notes.slice(-400);save()}catch(e){}}
+  const EC=S.encours||{};Object.keys(EC).forEach(c=>{const x=EC[c];if(x&&x.mid===FILS.mid&&x.mode===FILS.mode&&(FILS.k!=null?x.k===FILS.k:x.label===FILS.label))delete EC[c]});if(S.notes.length>400)S.notes=S.notes.slice(-400);save()}catch(e){RIERR.noter('notes',e)}}
  const _fin=filFin;filFin=function(){const avant=FILS&&FILS.fin;const r=_fin.apply(this,arguments);if(FILS&&FILS.fin&&!avant)noter();return r};
  /* résultat final */
  const _bil=filBilanHTML;filBilanHTML=function(){if(!actif())return _bil.apply(this,arguments);return typeof sansNC==='function'?sansNC(bilan,this,arguments):bilan()};
@@ -4935,9 +4995,10 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
   u.onboundary=e=>{if(cur===qid&&e.charIndex!=null)pos=depuis+e.charIndex};
   u.onend=u.onerror=()=>{if(cur===qid&&u.__fin!==1){cur=null;maj()}};cur=qid;maj();speechSynthesis.speak(u);return u}
  let U=null;
- function voix(){let V=[];try{V=speechSynthesis.getVoices()||[]}catch(e){}
+ const VOIX='ri_vox_voix',voixFr=()=>{let V=[];try{V=speechSynthesis.getVoices()||[]}catch(e){}return V.filter(v=>/^fr/i.test(v.lang))};
+ function voix(){const V=voixFr(),c=localStorage.getItem(VOIX),x=c&&V.find(v=>v.voiceURI===c);if(x)return x;
   return V.find(v=>/^fr[-_]FR/i.test(v.lang)&&/google|natural|neural|premium|enhanced/i.test(v.name))||V.find(v=>/^fr[-_]FR/i.test(v.lang))||V.find(v=>/^fr/i.test(v.lang))||null}
- function maj(){const v=vit();document.querySelectorAll('.ri-vox-r').forEach(b=>{const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ function maj(){const v=vit();document.querySelectorAll('.ri-vox-r[data-v]').forEach(b=>{const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('audio.ri-vox-au').forEach(a=>{try{a.playbackRate=v}catch(e){}});
   document.querySelectorAll('.ri-vox-tts').forEach(b=>{const on=b.dataset.q===cur;b.classList.toggle('on',on);
   b.innerHTML=on?'⏹️ '+esc(Tx('vox.stop','Arrêter la lecture')):'🔊 '+esc(Tx('vox.lire','Écouter l’explication'))})}
@@ -4950,11 +5011,18 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
   vitesse(v){if(!VIT.includes(+v))return;try{localStorage.setItem('ri_vox_rate',String(+v))}catch(e){}
    if(cur&&ttsOk()){const q=cur;if(U)U.__fin=1;try{speechSynthesis.cancel()}catch(e){}const d=Math.max(0,txt.lastIndexOf(' ',pos)+1);U=parler(q,d>=txt.length?0:d)}maj()},
   vit,
+  /* l'élève écoute et garde la voix de son téléphone qui lui plaît */
+  choisir(){this.stop();const F=voixFr(),PAYS={FR:'France',CA:'Canada',BE:'Belgique',CH:'Suisse',LU:'Luxembourg'},v=voix();let garde=v?v.voiceURI:'';
+   const o=document.createElement('div');o.className='pmod';o.id='riVoix';o.setAttribute('role','dialog');o.setAttribute('aria-label',Tx('vox.ch','Choisis ta voix'));
+   o.innerHTML=`<div class="pbox"><h3>🗣️ ${esc(Tx('vox.ch','Choisis ta voix'))}</h3><div class="muted" style="font-size:15px;margin-bottom:10px">${F.length?esc(Tx('vox.ch2','Les voix françaises de ton téléphone. Touche « Écouter » pour essayer.')):esc(Tx('vox.ch0','Aucune voix française trouvée. Ajoute-la dans les Paramètres du téléphone, à « Synthèse vocale ».'))}</div>${F.map((x,i)=>`<div class="ri-vl" data-i="${i}"><button type="button" class="ri-vn">Voix ${i+1}<small>${esc([PAYS[(x.lang.split(/[-_]/)[1]||'').toUpperCase()]||'',x.localService?'':'avec internet',x.name.length<34?x.name:''].filter(Boolean).join(' · '))}</small></button><button type="button" class="ri-ve">▶ ${esc(Tx('vox.ess','Écouter'))}</button></div>`).join('')}<button class="btn coral" style="width:100%;margin-top:8px" id="riVoixOk">${F.length?esc(Tx('vox.gar','Garder cette voix')):esc(Tx('out.x','Fermer'))}</button></div>`;
+   document.body.appendChild(o);const marque=()=>o.querySelectorAll('.ri-vl').forEach(d=>{const on=F[+d.dataset.i].voiceURI===garde;d.classList.toggle('on',on);d.firstChild.setAttribute('aria-pressed',on)}),fin=()=>{try{speechSynthesis.cancel()}catch(e){/* pas de voix */}o.remove()};marque();
+   o.onclick=e=>{const d=e.target.closest('.ri-vl');if(d){const x=F[+d.dataset.i];garde=x.voiceURI;marque();if(e.target.closest('.ri-ve')){try{speechSynthesis.cancel()}catch(y){/* rien en cours */}const u=new SpeechSynthesisUtterance('Bonjour, je lis ton cours avec cette voix.');u.lang=x.lang;u.voice=x;u.rate=.95*vit();speechSynthesis.speak(u)}}
+    else if(e.target===o)fin();else if(e.target.id==='riVoixOk'){if(garde)try{localStorage.setItem(VOIX,garde)}catch(y){/* mémoire pleine : la voix habituelle reste */}fin()}}},
   verrou(){RIC.paywall('fonction:notes-vocales',Tx('vox.prem','Notes vocales · Premium'))},
   bloc,auOk};
  function bloc(qid){const q=QI[qid];if(!q||cache())return'';const rec=auOk(q.au),tts=ttsOk()&&!!texte(q);if(!rec&&!tts)return'';
   if(!droit())return`<div class="ri-vox lock"><button type="button" class="ri-vox-b" onclick="riVox.verrou()">🔊 ${esc(Tx('vox.lire','Écouter l’explication'))} <span class="ri-vox-p">🔒 Premium</span></button></div>`;
-  const V=`<div class="ri-vox-v" role="group" aria-label="${esc(Tx('vox.vit','Vitesse'))}"><span>${esc(Tx('vox.vit','Vitesse'))}</span>${VIT.map(v=>`<button type="button" class="ri-vox-r" data-v="${v}" onclick="riVox.vitesse(${v})">${vitTxt(v)}</button>`).join('')}</div>`;
+  const V=`<div class="ri-vox-v" role="group" aria-label="${esc(Tx('vox.vit','Vitesse'))}"><span>${esc(Tx('vox.vit','Vitesse'))}</span>${VIT.map(v=>`<button type="button" class="ri-vox-r" data-v="${v}" onclick="riVox.vitesse(${v})">${vitTxt(v)}</button>`).join('')}${rec?'':`<button type="button" class="ri-vox-r ri-vox-c" onclick="riVox.choisir()">🗣️ ${esc(Tx('vox.voix','Voix'))}</button>`}</div>`;
   if(rec)return`<div class="ri-vox"><div class="ri-vox-h">🎙️ ${esc(Tx('vox.note','Note vocale de l’enseignant'))}</div><audio class="ri-vox-au" controls preload="none" src="${esc(q.au)}" onplay="riVox.stop();this.playbackRate=riVox.vit()" onloadedmetadata="this.playbackRate=riVox.vit()"></audio>${V}</div>`;
   return`<div class="ri-vox"><button type="button" class="ri-vox-b ri-vox-tts" data-q="${esc(qid)}" onclick="riVox.lire('${jsq(qid)}')">🔊 ${esc(Tx('vox.lire','Écouter l’explication'))}</button>${V}</div>`}
  function poser(){if(typeof VIEW==='undefined'||VIEW!=='fil'){if(cur)riVox.stop();return}
@@ -4964,17 +5032,15 @@ function riXtxt(s){return String(s==null?'':s).replace(/\[\/?(?:b|i|u|g|tg|p)\]/
    const d=document.createElement('div');d.innerHTML=h;const el=d.firstElementChild;el.dataset.sig=sig;fb.appendChild(el)});maj()}
  const _r=render;render=function(){const x=_r.apply(this,arguments);try{poser()}catch(e){console.warn('notes vocales',e)}return x};
  if(typeof filMaj==='function'){const _fm=filMaj;filMaj=function(){const x=_fm.apply(this,arguments);try{poser()}catch(e){}return x}}
- if(!document.getElementById('ri-voxcss')){const st=document.createElement('style');st.id='ri-voxcss';st.textContent=`.ri-vox{margin-top:12px;padding:10px 12px;border-radius:14px;background:#EEF6FF;border:1px solid #CFE3FB}
- .ri-vox-h{font-weight:800;font-size:calc(14px*var(--ts,1));margin-bottom:6px;color:#1D4E89}.ri-vox audio{width:100%;height:40px;display:block}
- .ri-vox-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #2B7BD8;background:#fff;color:#1D4E89;font:inherit;font-weight:800;font-size:calc(15px*var(--ts,1));cursor:pointer}
- .ri-vox-b.on{background:#2B7BD8;color:#fff}.ri-vox.lock{background:#F7F5FB;border-color:#E4DDF5}.ri-vox.lock .ri-vox-b{border-color:#B9A6EE;color:#5B3FB8}
- .ri-vox-v{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:calc(13px*var(--ts,1));font-weight:700;color:#1D4E89}
- .ri-vox-r{min-width:52px;min-height:36px;padding:4px 10px;border-radius:999px;border:1.5px solid #9DC3EE;background:#fff;color:#1D4E89;font:inherit;font-weight:800;cursor:pointer}
- .ri-vox-r.on{background:#1F66BA;border-color:#1F66BA;color:#fff}
- [data-theme="dark"] .ri-vox-v{color:#9cc5f5}[data-theme="dark"] .ri-vox-r{background:#0f1b2b;color:#cfe3fb;border-color:#24426a}[data-theme="dark"] .ri-vox-r.on{background:#2B7BD8;color:#fff}
+ if(!document.getElementById('ri-voxcss')){const st=document.createElement('style');st.id='ri-voxcss';st.textContent=`.ri-vox{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--tint2);border:1px solid var(--line)}
+ .ri-vox-h{font-weight:800;font-size:calc(14px*var(--ts,1));margin-bottom:6px;color:var(--h2-tx)}.ri-vox audio{width:100%;height:40px;display:block}
+ .ri-vox-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--h2-tx);background:var(--card);color:var(--h2-tx);font:inherit;font-weight:800;font-size:calc(15px*var(--ts,1));cursor:pointer}
+ .ri-vox-b.on{background:var(--h2);color:#fff}.ri-vox.lock{background:#F7F5FB;border-color:#E4DDF5}.ri-vox.lock .ri-vox-b{border-color:#B9A6EE;color:#5B3FB8}
+ .ri-vox-v{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:calc(13px*var(--ts,1));font-weight:700;color:var(--h2-tx)}
+ .ri-vox-r{min-width:52px;min-height:36px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--h2-tx);font:inherit;font-weight:800;cursor:pointer}
+ .ri-vox-r.on{background:var(--h2);border-color:var(--h2);color:#fff}
  .ri-vox-p{font-size:12px;font-weight:800;background:#F3EEFF;border-radius:999px;padding:2px 8px}
- [data-theme="dark"] .ri-vox{background:#16263c;border-color:#24426a}[data-theme="dark"] .ri-vox-h{color:#9cc5f5}[data-theme="dark"] .ri-vox-b{background:#0f1b2b;color:#cfe3fb}
- [data-theme="dark"] .ri-vox-b.on{background:#2B7BD8;color:#fff}[data-theme="dark"] .ri-vox.lock{background:#1f1a33;border-color:#3a2f63}`;document.head.appendChild(st)}
+ [data-theme="dark"] .ri-vox.lock{background:#1f1a33;border-color:#3a2f63}`;document.head.appendChild(st)}
 })();
 /* ---------- « SIGNALER UNE ERREUR » DÉSACTIVÉ POUR UN SUJET ENTIER ----------
    Correction « suj:<1re question du sujet> » avec {nosig:1} (tableau de bord › Signalements par sujet ou Modifier le sujet) :
@@ -5071,7 +5137,7 @@ const RI_IMG_MASQUEES={xmvkq5cba:["xxmvkq5cba_0", "xxmvkq5cba_1", "xxmvkq5cba_2"
  function types(mid,i){const L=(QBM[mid]||[]).filter(q=>q.c===i);const vf=L.filter(q=>q.t==='vf').length,qc=L.length-vf;return[vf?vf+' QCD':'',qc?qc+' QCM':''].filter(Boolean).join(' · ')}
  function carte(o){return `<button class="auxc" style="--auxc:${esc(o.col)}" onclick="${o.click}"><span class="auxpill">${esc(o.titre)}</span><span class="auxd">${esc(o.desc)}</span><span class="auxfig" aria-hidden="true">${esc(o.emo)}</span></button>`}
  function cartesMatieres(j){const L=auxMats(j);if(!L.length)return j?'':`<div class="empty">${T('de.none2','Bientôt disponibles.')}</div>`;
-  return `<div class="auxst">${L.map((m,k)=>{const V=villes(m);return carte({col:m.col||COUL[k%COUL.length],titre:String(m.title||'').split(' — ')[0],desc:j?Tx('aux.jdesc','{v} sujets J ({l}) · {n} questions corrigées',{v:V.length,l:V.map(v=>v.nom).join(', '),n:(QBM[m.id]||[]).length}):Tx('aux.mdesc','{v} villes · {n} questions corrigées',{v:V.length,n:(QBM[m.id]||[]).length}),emo:m.emo||'📝',click:`go('auxsuj',{id:'${jsq(m.id)}'})`})}).join('')}</div>`}
+  return `<div class="auxst">${L.map((m,k)=>{const V=villes(m);return carte({col:m.col||COUL[k%COUL.length],titre:m.tuile||String(m.title||'').split(' — ')[0],desc:j?Tx('aux.jdesc','{v} sujets J ({l}) · {n} questions corrigées',{v:V.length,l:V.map(v=>v.nom).join(', '),n:(QBM[m.id]||[]).length}):Tx('aux.mdesc','{v} villes · {n} questions corrigées',{v:V.length,n:(QBM[m.id]||[]).length}),emo:m.emo||'📝',click:`go('auxsuj',{id:'${jsq(m.id)}'})`})}).join('')}</div>`}
  const partieJ=()=>{const h=cartesMatieres(1);return h?`<div class="auxjt">${T('aux.jtitre','🎯 PRÉPARATION D.E (LES J)')}</div>${h}`:''};
  function cartesVilles(mid){const m=MATI[mid];if(!m)return'';const V=villes(m),k0=Math.max(0,COUL.indexOf(m.col));
   return `<div class="auxst">${V.map((v,k)=>carte({col:COUL[(k0+k)%COUL.length],titre:v.nom,desc:Tx('aux.vdesc','{n} questions · {t}',{n:v.n,t:types(mid,v.i)}),emo:m.auxJ?'🎯':'📍',click:`riAuxSujet('${jsq(mid)}',${v.i})`})).join('')}</div>`}
